@@ -1,16 +1,15 @@
-import React, { useState } from 'react';
+import React, { useState, type ReactNode } from 'react';
 import { Platform } from 'react-native';
 import { YStack, XStack, Button, Paragraph, Spinner, Text, Card, Input } from 'tamagui';
 import { CheckCircle2, XCircle, Loader, CircleDashed } from 'lucide-react-native';
 import { Screen, SectionTitle, usePalette, type Tone, HIT_SLOP } from '@/shared/ui';
-import { FirstRunCard } from '@/features/onboarding';
 import { useSettingsStore } from '@/shared/state/settingsStore';
 import { useSessionStore } from '@/shared/state/sessionStore';
 import type { ConnState } from '@/shared/state/sessionStore';
 import { useScan } from '../hooks/useScan';
 import { useConnect } from '../hooks/useConnect';
 import { formatEndpoint } from '@/shared/transports/tcp/endpoint';
-import { switchAdapterSource, switchToRealAdapter } from '../api/connectionService';
+import { switchAdapterSource, switchToRealAdapter } from '@/shared/connection/connectionService';
 import { useBluetoothState } from '../hooks/useBluetoothState';
 import { DeviceRow } from './DeviceRow';
 import { BluetoothPrompt } from './BluetoothPrompt';
@@ -19,6 +18,7 @@ import { SppConnect } from './SppConnect';
 import { WebBluetoothConnect } from './WebBluetoothConnect';
 import { Panel } from '../styles/connection.styles';
 import { Trans, useTranslation } from '@/shared/i18n';
+import { asyncHandler } from '@/shared/state/errorLogStore';
 
 const STATUS_CONFIG: Record<ConnState, { icon: React.ElementType; tone: Tone }> = {
   disconnected: { icon: CircleDashed, tone: 'muted' },
@@ -109,7 +109,9 @@ function WifiConnect({ busy, onConnect }: { busy: boolean; onConnect: () => void
   );
 }
 
-export function ConnectionScreen() {
+/** `firstRun` is the onboarding slice's first-run guide, composed in by the Connect route
+ *  (`src/app/index.tsx`) so this slice does not import another feature (plan 36). */
+export function ConnectionScreen({ firstRun }: { firstRun?: ReactNode } = {}) {
   const { t } = useTranslation('connection');
   const adapterSource = useSettingsStore((s) => s.adapterSource);
   // Set once when a stored Classic Bluetooth source was replaced on iOS (plan 27).
@@ -135,7 +137,7 @@ export function ConnectionScreen() {
     <Screen title={t('title')} subtitle={t(`subtitle.${adapterSource}`)}>
       <StatusHero status={status} />
 
-      <FirstRunCard />
+      {firstRun}
 
       {sourceNotice ? (
         <Panel testID="adapter-source-notice">
@@ -171,7 +173,7 @@ export function ConnectionScreen() {
             size="$5"
             disabled={busy}
             icon={busy ? () => <Spinner /> : undefined}
-            onPress={() => connect()}
+            onPress={asyncHandler('connection', () => connect())}
           >
             {t('mock.connect')}
           </Button>
@@ -204,7 +206,9 @@ export function ConnectionScreen() {
                 key={d.id}
                 device={d}
                 disabled={busy}
-                onConnect={() => connect({ deviceId: d.id, deviceName: d.name ?? undefined })}
+                onConnect={asyncHandler('connection', () =>
+                  connect({ deviceId: d.id, deviceName: d.name ?? undefined }),
+                )}
               />
             ))}
             {!scanning && devices.length === 0 ? (
@@ -243,7 +247,9 @@ export function ConnectionScreen() {
                   <Button
                     theme="green"
                     disabled={busy || manualId.trim().length === 0}
-                    onPress={() => connect({ deviceId: manualId.trim().toUpperCase() })}
+                    onPress={asyncHandler('connection', () =>
+                      connect({ deviceId: manualId.trim().toUpperCase() }),
+                    )}
                   >
                     {t('ble.connect')}
                   </Button>

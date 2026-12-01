@@ -1,4 +1,3 @@
-import React from 'react';
 import { YStack, XStack, Paragraph, H4, Button } from 'tamagui';
 import { Screen, HIT_SLOP } from '@/shared/ui';
 import { usePerformanceStore } from '../model/performanceStore';

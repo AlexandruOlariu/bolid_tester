@@ -1,4 +1,3 @@
-import React from 'react';
 import { FeedbackScreen } from '@/features/feedback';
 import { formatAutoScanReport, useScanHistoryStore } from '@/features/module-scan';
 

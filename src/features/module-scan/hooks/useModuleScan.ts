@@ -1,4 +1,5 @@
-import { useCallback, useEffect } from 'react';
+import { useShallow } from 'zustand/react/shallow';
+import { useCallback, useEffect, useMemo } from 'react';
 import {
   isCan,
   isCan11,
@@ -21,10 +22,10 @@ import { useSessionStore } from '@/shared/state/sessionStore';
 import { logError } from '@/shared/state/errorLogStore';
 import { useGarageStore } from '@/shared/state/garageStore';
 import { diagModuleKey, isUserVehicleId, mergeModules, vehicleLabel } from '@/shared/vehicles';
-import { useActiveProfile } from '@/features/vehicle-select/api/activeProfile';
+import { useActiveProfile } from '@/shared/state/activeProfile';
 import { scanModule, clearModule } from '../api/moduleScanService';
 import { discoveredToModule } from '../api/discovery';
-import { useModuleScanStore } from '../model/moduleScanStore';
+import { useModuleScanStore } from '@/shared/state/moduleScanStore';
 import { useScanHistoryStore, buildSavedScan } from '../model/scanHistoryStore';
 import { translate } from '@/shared/i18n';
 
@@ -62,12 +63,38 @@ export const TP20_MONITOR_UNAVAILABLE =
 export function useModuleScan() {
   const session = useSessionStore((s) => s.session);
   const profile = useActiveProfile();
-  const store = useModuleScanStore();
+  const {
+    storedDiscovery,
+    discoveryOwner,
+    setDiscovery,
+    setDiscoveryProgress,
+    setLastScanTs,
+    setProgress,
+    setResults,
+    setRunning,
+    setTp20,
+    setTp20Error,
+    upsertResult,
+  } = useModuleScanStore(
+    useShallow((st) => ({
+      storedDiscovery: st.discovery,
+      discoveryOwner: st.discoveryOwner,
+      setDiscovery: st.setDiscovery,
+      setDiscoveryProgress: st.setDiscoveryProgress,
+      setLastScanTs: st.setLastScanTs,
+      setProgress: st.setProgress,
+      setResults: st.setResults,
+      setRunning: st.setRunning,
+      setTp20: st.setTp20,
+      setTp20Error: st.setTp20Error,
+      upsertResult: st.upsertResult,
+    })),
+  );
 
-  const modules = profile.modules ?? [];
+  const modules = useMemo(() => profile.modules ?? [], [profile.modules]);
   const proto = session?.currentProtocol ?? 'UNKNOWN';
   const available = !!session && modules.length > 0 && isCan(proto);
-  const tp20Modules = modules.filter((m) => m.transport === 'tp20');
+  const tp20Modules = useMemo(() => modules.filter((m) => m.transport === 'tp20'), [modules]);
   const canScanTp20 = !!session && tp20Modules.length > 0 && isCan(proto);
   /** A real adapter runs TP2.0 over raw-CAN monitor mode (`ATMA`), which a Classic Bluetooth (SPP)
    *  link cannot stream (plan 27): the screen explains that instead of offering the scan. The
@@ -82,26 +109,26 @@ export function useModuleScan() {
   const isGarageCar = isUserVehicleId(profile.id);
   /** A discovery from another car (garage switch) or another connection is stale: never shown,
    *  never added to this car's module list, and dropped from the store. */
-  const owner = store.discoveryOwner;
+  const owner = discoveryOwner;
   const discoveryStale =
-    !!store.discovery && (!owner || owner.profileId !== profile.id || owner.session !== session);
-  const discovery = discoveryStale ? null : store.discovery;
+    !!storedDiscovery && (!owner || owner.profileId !== profile.id || owner.session !== session);
+  const discovery = discoveryStale ? null : storedDiscovery;
   useEffect(() => {
     if (discoveryStale) useModuleScanStore.getState().setDiscovery(null);
   }, [discoveryStale]);
 
   const scanAll = useCallback(async () => {
     if (!session || !modules.length || useModuleScanStore.getState().running) return;
-    store.setRunning(true);
-    store.setResults([]);
-    store.setProgress({ done: 0, total: modules.length });
+    setRunning(true);
+    setResults([]);
+    setProgress({ done: 0, total: modules.length });
     try {
       // Wake a possibly-asleep bus first (best-effort; never fails the scan).
       await busWake(session, proto);
       for (let i = 0; i < modules.length; i++) {
         const result = await scanModule(session, modules[i]);
-        store.upsertResult(result);
-        store.setProgress({ done: i + 1, total: modules.length });
+        upsertResult(result);
+        setProgress({ done: i + 1, total: modules.length });
         if (result.state === 'error') {
           logError({
             source: 'module-scan',
@@ -111,7 +138,7 @@ export function useModuleScan() {
           });
         }
       }
-      store.setLastScanTs(Date.now());
+      setLastScanTs(Date.now());
       // Auto-save the completed scan (vehicle-keyed, incl. VIN when known) so it can be diffed
       // against a later scan, re-shared, or searched — the same history idiom historyStore uses.
       try {
@@ -129,29 +156,37 @@ export function useModuleScan() {
         logError({ source: 'module-scan/save', error: e, severity: 'warning' });
       }
     } finally {
-      store.setProgress(null);
-      store.setRunning(false);
+      setProgress(null);
+      setRunning(false);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- store methods are stable zustand actions; modules/proto derive from the listed session+profile (the memoised active profile, so editing a garage car re-creates this)
-  }, [session, profile]);
+  }, [
+    session,
+    profile,
+    modules,
+    proto,
+    setLastScanTs,
+    setProgress,
+    setResults,
+    setRunning,
+    upsertResult,
+  ]);
 
   const clearOne = useCallback(
     /** `key` is `diagModuleKey(module)` — the address alone is ambiguous across transports. */
     async (key: string) => {
       const m = modules.find((x) => diagModuleKey(x) === key);
       if (!session || !m) return;
-      store.setRunning(true);
+      setRunning(true);
       try {
         const result = await clearModule(session, m);
-        store.upsertResult(result);
+        upsertResult(result);
       } catch (e) {
         logError({ source: 'module-scan', error: e, severity: 'error', context: { module: key } });
       } finally {
-        store.setRunning(false);
+        setRunning(false);
       }
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- store methods are stable zustand actions; modules derive from the listed session+profile (memoised active profile)
-    [session, profile],
+    [session, modules, setRunning, upsertResult],
   );
 
   const scanGateway = useCallback(async () => {
@@ -161,11 +196,11 @@ export function useModuleScan() {
     const usingMock = useSettingsStore.getState().adapterSource === 'mock';
     // Raw CAN needs monitor mode; refuse before the adapter is reconfigured (SPP, plan 27).
     if (!usingMock && !session.canMonitor) {
-      store.setTp20Error(TP20_MONITOR_UNAVAILABLE);
+      setTp20Error(TP20_MONITOR_UNAVAILABLE);
       return;
     }
-    store.setRunning(true);
-    store.setTp20Error(null);
+    setRunning(true);
+    setTp20Error(null);
     try {
       const wanted = tp20Modules
         .map((m) => m.tp20Address)
@@ -173,8 +208,8 @@ export function useModuleScan() {
       if (usingMock) {
         const bus = buildTp20BusFromProfile(profile);
         const result = await scanTp20(bus, { wanted, timeoutMs: 400 });
-        store.setTp20(result);
-        store.setTp20Error(result.gatewayError ?? null);
+        setTp20(result);
+        setTp20Error(result.gatewayError ?? null);
       } else {
         // Raw CAN reconfigures the adapter (monitor mode, its own ATSH / ATCRA per frame): the
         // whole probe + scan holds the session (`exclusive`), so no other addressed block (an AI
@@ -184,28 +219,27 @@ export function useModuleScan() {
           // ~1s here instead of burning a full scan's worth of timeouts.
           const probe = await probeTp20Capability(session.client);
           if (!probe.ok) {
-            store.setTp20Error(translate('moduleScan:tp20.noTraffic'));
+            setTp20Error(translate('moduleScan:tp20.noTraffic'));
             return;
           }
           const link = new Elm327RawCanLink(session.client);
           await link.begin();
           try {
             const result = await scanTp20(link, { wanted, timeoutMs: 1500 });
-            store.setTp20(result);
-            store.setTp20Error(result.gatewayError ?? null);
+            setTp20(result);
+            setTp20Error(result.gatewayError ?? null);
           } finally {
             await link.end();
           }
         });
       }
     } catch (e) {
-      store.setTp20Error(e instanceof Error ? e.message : String(e));
+      setTp20Error(e instanceof Error ? e.message : String(e));
       logError({ source: 'module-scan/tp20', error: e, severity: 'warning' });
     } finally {
-      store.setRunning(false);
+      setRunning(false);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- store methods are stable zustand actions; tp20Modules derive from the listed session+profile (memoised active profile)
-  }, [session, profile]);
+  }, [session, profile, setRunning, setTp20, setTp20Error, tp20Modules]);
 
   /** **Discover modules** (plan 25): probe the known VAG UDS id pairs (plus the profile's own) with
    *  `22 F187`, reading the ident of every module that answers. Read-only; addressing restored
@@ -216,16 +250,16 @@ export function useModuleScan() {
     if (!session || !isCan11(session.currentProtocol) || useModuleScanStore.getState().running)
       return;
     const candidates = discoveryCandidates(modules);
-    store.setRunning(true);
-    store.setDiscovery(null);
+    setRunning(true);
+    setDiscovery(null);
     // One probe per distinct id pair (08 / 46 share one), so that is the progress total.
-    store.setDiscoveryProgress({ done: 0, total: groupCandidatesByPair(candidates).length });
+    setDiscoveryProgress({ done: 0, total: groupCandidatesByPair(candidates).length });
     try {
       await busWake(session, proto);
       const found = await discoverUdsModules(session, candidates, {
-        onProgress: (done, total) => store.setDiscoveryProgress({ done, total }),
+        onProgress: (done, total) => setDiscoveryProgress({ done, total }),
       });
-      store.setDiscovery(found, { profileId: profile.id, session });
+      setDiscovery(found, { profileId: profile.id, session });
       for (const f of found.filter((x) => x.state === 'error')) {
         logError({
           source: 'module-scan/discover',
@@ -237,11 +271,10 @@ export function useModuleScan() {
     } catch (e) {
       logError({ source: 'module-scan/discover', error: e, severity: 'warning' });
     } finally {
-      store.setDiscoveryProgress(null);
-      store.setRunning(false);
+      setDiscoveryProgress(null);
+      setRunning(false);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- store methods are stable zustand actions; modules/proto derive from the listed session+profile (memoised active profile)
-  }, [session, profile]);
+  }, [session, profile, modules, proto, setDiscovery, setDiscoveryProgress, setRunning]);
 
   /** Add a discovered module to the active garage car's module list (merged over its base). */
   const addDiscovered = useCallback(

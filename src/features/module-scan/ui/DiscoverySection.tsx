@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { YStack, XStack, Paragraph, H4, Button } from 'tamagui';
 import type { DiscoveredModule, UdsHeaderCandidate } from '@/shared/obd-core';
 import type { DiagModule } from '@/shared/vehicles';
-import { useModuleScanStore } from '../model/moduleScanStore';
+import { useModuleScanStore } from '@/shared/state/moduleScanStore';
 import { diagModuleLiteral, isInModuleList } from '../api/discovery';
 import { HIT_SLOP } from '@/shared/ui';
 import { useTranslation } from '@/shared/i18n';

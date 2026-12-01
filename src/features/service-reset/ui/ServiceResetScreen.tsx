@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { YStack, XStack, Paragraph, H4, Button } from 'tamagui';
 import { Screen, UnlockBadge, VerificationBadge } from '@/shared/ui';
 import { useUnlockStatus } from '@/shared/security';
 import { useServiceResetStore } from '../model/serviceResetStore';
 import { useServiceReset } from '../hooks/useServiceReset';
 import { useTranslation } from '@/shared/i18n';
+import { asyncHandler } from '@/shared/state/errorLogStore';
 
 export function ServiceResetScreen() {
   const { t } = useTranslation('serviceReset');
@@ -55,10 +56,10 @@ export function ServiceResetScreen() {
         flex={1}
         theme="red"
         disabled={running}
-        onPress={async () => {
+        onPress={asyncHandler('service-reset', async () => {
           setConfirming(false);
           await run();
-        }}
+        })}
       >
         {running ? t('resetting') : t('confirm')}
       </Button>

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Sheet, YStack, XStack, Text, Paragraph, Button, Input, TextArea } from 'tamagui';
 import { useGarageStore } from '@/shared/state/garageStore';
 import { SegmentedControl, HIT_SLOP } from '@/shared/ui';

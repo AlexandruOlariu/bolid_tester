@@ -1,10 +1,10 @@
-import React from 'react';
 import { YStack, XStack, Paragraph, Button, Input } from 'tamagui';
 import { Screen, HIT_SLOP } from '@/shared/ui';
 import { MONITOR_UNAVAILABLE_MESSAGE } from '@/shared/obd-core';
 import { useSnifferStore } from '../model/snifferStore';
 import { useSniffer } from '../hooks/useSniffer';
 import { useTranslation } from '@/shared/i18n';
+import { asyncHandler } from '@/shared/state/errorLogStore';
 
 const hex = (b: number[]) => b.map((x) => x.toString(16).padStart(2, '0').toUpperCase()).join(' ');
 
@@ -64,7 +64,10 @@ export function SnifferScreen() {
           </Paragraph>
         </YStack>
       ) : available ? (
-        <Button theme={running ? 'red' : 'green'} onPress={() => (running ? stop() : start())}>
+        <Button
+          theme={running ? 'red' : 'green'}
+          onPress={asyncHandler('can-sniffer', () => (running ? stop() : start()))}
+        >
           {running ? t('stop', { count: totalFrames }) : t('start')}
         </Button>
       ) : (

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { YStack, XStack, Paragraph, Button, Input } from 'tamagui';
 import { HIT_SLOP } from '@/shared/ui';
 import { useSettingsStore } from '@/shared/state/settingsStore';
@@ -23,11 +23,11 @@ export function WifiEndpointSection() {
   // The address these fields last showed or saved. When the stored address changes from elsewhere
   // (a data restore, another setWifi caller) the fields follow it instead of keeping stale text —
   // otherwise the next keystroke would pair with the stale other field and overwrite the restore.
-  const shown = useRef(formatEndpoint(wifi));
+  const shownRef = useRef(formatEndpoint(wifi));
   useEffect(() => {
     const stored = formatEndpoint(wifi);
-    if (stored === shown.current) return;
-    shown.current = stored;
+    if (stored === shownRef.current) return;
+    shownRef.current = stored;
     setHost(wifi.host);
     setPort(String(wifi.port));
   }, [wifi]);
@@ -40,7 +40,7 @@ export function WifiEndpointSection() {
     setPort(nextPort);
     const ep = parseEndpoint(`${nextHost.trim()}:${nextPort.trim()}`);
     if (ep) {
-      shown.current = formatEndpoint(ep);
+      shownRef.current = formatEndpoint(ep);
       setWifi(ep);
     }
   };

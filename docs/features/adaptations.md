@@ -39,7 +39,8 @@ true` (a `2B` login is required before writing), `session` (KWP session byte, de
 - UDS channels are offered on a CAN link, KWP channels on a K-line link; the rest stay hidden.
 - Value math is pure + unit-tested: `obd-core/coding/adaptationValue.ts`
   (`decodeAdaptationRaw` / `encodeAdaptationValue`, clamped big-endian).
-- `adaptationsStore` (Zustand): `unlocked`, `values`, `backups` (last 50), `lastResult`, `running`.
+- `adaptationsStore` (`src/shared/state/adaptationsStore.ts` since plan 36 — Coding's adaptation
+  restore is gated on the same unlock; Zustand): `unlocked`, `values`, `backups` (last 50), `lastResult`, `running`.
 
 ## Label packs (`src/shared/labels/`)
 
@@ -165,7 +166,8 @@ write and restore controls appear and the write unlocks the module first. See
 
 ## api / hooks / UI
 
-- `adaptationService.readChannel/writeChannel` — header addressing + `codeModule` (backup →
+- `adaptationService.readChannel/writeChannel` (`src/shared/adaptations/adaptationService.ts` since
+  plan 36; Coding's backup and restore use it too) — header addressing + `codeModule` (backup →
   write → verify) reuse for UDS; the KWP path above for `transport: 'kwp'`. A `security` channel is
   written only with `writeChannel(…, { seedToKey })` — the routine `useAdaptations.write/restore`
   (and the backup restore panel) resolved from an installed plugin; the module is then unlocked

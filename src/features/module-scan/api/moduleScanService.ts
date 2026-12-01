@@ -10,7 +10,7 @@ import {
   isModuleUnreachableError,
 } from '@/shared/obd-core';
 import type { DiagModule } from '@/shared/vehicles';
-import type { ModuleScanResult } from '../model/moduleScanStore';
+import type { ModuleScanResult } from '@/shared/state/moduleScanStore';
 import { translate } from '@/shared/i18n';
 
 export async function scanModule(

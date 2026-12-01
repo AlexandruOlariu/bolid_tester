@@ -1,4 +1,3 @@
-import React from 'react';
 import { Text } from 'react-native';
 import { act, render, screen, waitFor } from '@testing-library/react-native';
 import { useSettingsStore } from '@/shared/state/settingsStore';
@@ -16,9 +15,14 @@ describe('useLanguageSync (plan 11)', () => {
 
   it('waits (not ready, still English) until the settings file has hydrated', async () => {
     let finish: (() => void) | null = null;
-    jest.spyOn(useSettingsStore.persist, 'hasHydrated').mockReturnValue(false);
+    // As in zustand's persist: the flag flips to true, then the finish listeners run.
+    let hydrated = false;
+    jest.spyOn(useSettingsStore.persist, 'hasHydrated').mockImplementation(() => hydrated);
     jest.spyOn(useSettingsStore.persist, 'onFinishHydration').mockImplementation((fn) => {
-      finish = () => fn(useSettingsStore.getState());
+      finish = () => {
+        hydrated = true;
+        fn(useSettingsStore.getState());
+      };
       return () => undefined;
     });
     useSettingsStore.setState({ language: 'ro' });

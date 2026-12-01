@@ -34,7 +34,7 @@ describe('useAdaptations — KWP session cache', () => {
   it('is shared by every hook under the screen provider: one 10 85 for the header', async () => {
     const cache = newKwpSessionCache();
     const wrapper = ({ children }: { children: React.ReactNode }) => (
-      <KwpSessionCacheContext.Provider value={cache}>{children}</KwpSessionCacheContext.Provider>
+      <KwpSessionCacheContext value={cache}>{children}</KwpSessionCacheContext>
     );
     expect(await sessionStarts(wrapper)).toBe(1);
     expect([...cache.headers]).toEqual([idle.reqHeader]);

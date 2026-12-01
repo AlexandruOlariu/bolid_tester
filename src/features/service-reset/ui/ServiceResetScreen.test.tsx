@@ -1,6 +1,5 @@
 /** Service reset verification badge (plan 25): the Golf's illustrative cluster routine shows the
  *  amber badge, and the blue one once the descriptor carries confirmation evidence. */
-import React from 'react';
 import { screen, within } from '@testing-library/react-native';
 import { renderWithProviders } from '@test/renderWithProviders';
 import { connectSimulator } from '@test/simulator';

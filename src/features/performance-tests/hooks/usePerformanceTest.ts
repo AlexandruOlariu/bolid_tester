@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { computeAccelRun, computeDragRun, computeBrakeRun, SpeedSample } from '@/shared/obd-core';
 import { useSessionStore } from '@/shared/state/sessionStore';
 import { getActiveProfile } from '@/shared/state/activeProfile';
-import { logError } from '@/shared/state/errorLogStore';
+import { logError, asyncHandler } from '@/shared/state/errorLogStore';
 import { usePerformanceStore } from '../model/performanceStore';
 
 const SPEED_PID = '010D';
@@ -24,6 +24,7 @@ export function usePerformanceTest() {
     samplesRef.current = [];
     let launched = state === 'running';
     let loggedError = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
 
     const loop = async () => {
       if (cancelled) return;
@@ -42,11 +43,12 @@ export function usePerformanceTest() {
           logError({ source: 'performance-tests', error: e, severity: 'warning' });
         }
       }
-      if (!cancelled) setTimeout(loop, 100);
+      if (!cancelled) timer = setTimeout(asyncHandler('performance-tests', loop), 100);
     };
-    loop();
+    loop().catch((error: unknown) => logError({ source: 'performance-tests', error }));
     return () => {
       cancelled = true;
+      clearTimeout(timer);
     };
   }, [state, session, setState]);
 

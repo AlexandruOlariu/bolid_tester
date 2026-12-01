@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.app.json",
+  "//": "Type information for `npm run lint` only (plan 36): every linted file, the `*.test.ts` files included — tsconfig.json covers only the core folders and tsconfig.app.json excludes `*.test.ts`, so about a hundred store / service tests were in neither.",
+  "include": [
+    "src/**/*.ts",
+    "src/**/*.tsx",
+    "tamagui.config.ts",
+    "test/**/*.ts",
+    "test/**/*.tsx",
+    "jest.setup.ui.ts"
+  ],
+  "exclude": ["node_modules"]
+}

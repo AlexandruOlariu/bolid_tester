@@ -4,6 +4,8 @@ const item = (n: number) => [Math.floor(n / 256), n % 256];
 
 describe('IUPR decode', () => {
   it('decodes a compression-ignition (diesel) report with ratios', () => {
+    // One record per row.
+    // prettier-ignore
     const data = [
       0x49, 0x0b, 0x10,
       ...item(1500), ...item(1800), // OBDCOND, IGNCNTR
@@ -19,7 +21,12 @@ describe('IUPR decode', () => {
     expect(r?.variant).toBe('compression');
     expect(r?.obdConditions).toBe(1500);
     expect(r?.ignitionCycles).toBe(1800);
-    expect(r?.monitors[0]).toEqual({ name: 'NMHC catalyst', completions: 300, conditions: 400, ratio: 0.75 });
+    expect(r?.monitors[0]).toEqual({
+      name: 'NMHC catalyst',
+      completions: 300,
+      conditions: 400,
+      ratio: 0.75,
+    });
     expect(r?.monitors[2].ratio).toBeNull(); // 0/0 guarded
     expect(r?.monitors[6].name).toBe('Boost pressure');
   });

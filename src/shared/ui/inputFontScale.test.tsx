@@ -1,6 +1,5 @@
 /** Plan 20 manual check: at the largest font size a fixed-height `Input` clipped its text, so
  *  `tamagui.config.ts` caps every Input's font scaling at 1.5x through `defaultProps`. */
-import React from 'react';
 import { TextInput } from 'react-native';
 import { Input } from 'tamagui';
 import { screen } from '@testing-library/react-native';

@@ -5,6 +5,38 @@ other docs; this file is the "what we did" history.)
 
 ---
 
+## Code practices: enforced formatting, stricter lint, layering (plan 36) (2026-12-01)
+
+- **Why:** a best-practices review found the code disciplined and CI green, but the conventions
+  were not enforced: Prettier never ran in CI (39 files drifted; a Windows checkout read as ~580
+  because there was no `.gitattributes`), ESLint 8 ran without type information, and 19 slices
+  plus `AppSplash` broke the "features import only `@/shared/*`" rule
+  ([plan 36](./plans/36-code-practices.md)).
+- **Formatting:** `.gitattributes` (LF everywhere), `npm run format:check` in `npm run ci` and the CI
+  workflow, the drifted files formatted (`// prettier-ignore` keeps the hand-aligned VIN / WMI tables
+  and byte fixtures). A raw NUL byte in `errorLogStore.ts` that made git show the file as binary is
+  now `\u0000`. `.syncprobe*` and the generated `.tamagui/` are untracked and ignored.
+- **Lint:** ESLint 10 flat config (`eslint.config.mjs`) with type-aware `typescript-eslint`
+  (`tsconfig.eslint.json`), `@eslint-react` and the React Compiler rules of
+  `eslint-plugin-react-hooks` 7; floating / misused promises and non-exhaustive switches are errors;
+  `npm run lint` fails on warnings. Async callbacks go through the new `asyncHandler(source, fn)`
+  (`errorLogStore.ts`), which logs a rejection instead of dropping it (on native,
+  unhandled rejections were never captured); the BLE scan promises are caught.
+- **React:** lazy `useState` for stable instances, layout-effect ref syncing in the chart gestures,
+  render-time adjustment for state that follows a prop, `useSyncExternalStore` for store hydration,
+  React 19 context syntax, `ScanPicker` hoisted out of `CompareSection`, Error `cause` on Classic
+  Bluetooth failures. `DpfScreen` re-reads when the car or session changes (its suppression hid a
+  stale read). Whole-store zustand subscriptions became `useShallow` selectors, which let eight
+  "store methods are stable" suppressions go.
+- **Layering:** lint-enforced (`no-restricted-imports`). Promoted to shared: `moduleScanStore`,
+  `adaptationsStore`, `adaptationService`, the connection service and its helpers
+  (`src/shared/connection/`), `GuideLinks`, `HintCard`; the vehicle-select re-exports are gone; the
+  Connect route composes `FirstRunCard`, the root layout hands `AppSplash` the maintenance store.
+- **Tests:** `CodingScreen.test.tsx` (lines 11 % → 91 %), `errorLogStore.test.ts`,
+  `test/app/ConnectRoute.test.tsx`; the `useLanguageSync` hydration mock now flips the flag before
+  notifying, as zustand does.
+- **Verified:** `typecheck`, `typecheck:app`, `lint` (0 warnings), `format:check`, `npm test`.
+
 ## Two more registry cars: Tiguan 2.0 TDI, Golf 6 1.4 TSI (plan 35) (2026-11-23)
 
 - **Why:** the owner has access to two more VAG cars but only their registration data (a

@@ -3,7 +3,7 @@
  *  field stops at `MAX_SYMPTOM_CHARS` (300), the length the prompt clamps to. Investigate needs a
  *  typed symptom; neither starts while a run is going or without a connected car.
  *  See docs/features/ai-diagnose.md#agent. */
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Card, XStack, Input, Button } from 'tamagui';
 import { Search, Stethoscope } from 'lucide-react-native';
 import { MAX_SYMPTOM_CHARS } from '@/shared/obd-core';

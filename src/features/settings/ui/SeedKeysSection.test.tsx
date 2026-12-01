@@ -3,7 +3,6 @@
  *  with the reason and nothing is installed, Delete asks first. The modules are faked at
  *  `loadSeedKeyModules` (in-memory file system). The plugin is a TEST VECTOR (seed XOR 0xFFFF),
  *  not a routine for any real module. */
-import React from 'react';
 import { Alert } from 'react-native';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { renderWithProviders } from '@test/renderWithProviders';

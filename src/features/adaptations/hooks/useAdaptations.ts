@@ -1,4 +1,5 @@
-import { createContext, useCallback, useContext, useMemo, useRef } from 'react';
+import { useShallow } from 'zustand/react/shallow';
+import { createContext, use, useCallback, useMemo, useState } from 'react';
 import { isCan, isKLine, decodeAdaptationRaw, encodeAdaptationValue } from '@/shared/obd-core';
 import { adaptationLabel } from '@/shared/labels';
 import { useLabelPackFinder } from '@/shared/state/labelPackStore';
@@ -7,13 +8,13 @@ import { useGarageStore } from '@/shared/state/garageStore';
 import { logError } from '@/shared/state/errorLogStore';
 import { securityDecisionForActiveCar } from '@/shared/security';
 import type { AdaptationChannel, LoginCodeEntry } from '@/shared/vehicles';
-import { useActiveProfile } from '@/features/vehicle-select/api/activeProfile';
+import { useActiveProfile } from '@/shared/state/activeProfile';
 import {
   isKwpChannel,
   readChannel,
   writeChannel,
   type WriteOutcome,
-} from '../api/adaptationService';
+} from '@/shared/adaptations/adaptationService';
 import {
   forgetLoginCode,
   loginFor,
@@ -21,12 +22,9 @@ import {
   rememberLoginCode,
   userCodeBook,
 } from '../api/codeBook';
-import { useAdaptationsStore } from '../model/adaptationsStore';
+import { useAdaptationsStore } from '@/shared/state/adaptationsStore';
 import { useLoginBookStore } from '../model/loginBookStore';
-import {
-  scannedPartNumber,
-  useModuleScanStore,
-} from '@/features/module-scan/model/moduleScanStore';
+import { scannedPartNumber, useModuleScanStore } from '@/shared/state/moduleScanStore';
 import { translate } from '@/shared/i18n';
 
 /** A KWP login for one write: the code, the workshop code, and whether to remember it. */
@@ -76,7 +74,15 @@ export function useAdaptations() {
   const session = useSessionStore((s) => s.session);
   const vin = useSessionStore((s) => s.info?.vin ?? null);
   const profile = useActiveProfile();
-  const store = useAdaptationsStore();
+  const { addBackup, setLastResult, setRunning, setValue, unlocked } = useAdaptationsStore(
+    useShallow((st) => ({
+      addBackup: st.addBackup,
+      setLastResult: st.setLastResult,
+      setRunning: st.setRunning,
+      setValue: st.setValue,
+      unlocked: st.unlocked,
+    })),
+  );
   const garage = useGarageStore((s) => s.vehicles);
   const book = useLoginBookStore((s) => s.byVehicle);
   // Best-effort label enrichment from the live-scanned part number (module-scan results), so the
@@ -85,9 +91,9 @@ export function useAdaptations() {
   // KWP: module headers whose diagnostic session this screen session already opened (reads skip
   // the `10 xx`), shared by every row through the screen's provider; emptied when the link
   // changes. Writes always re-enter the session.
-  const sharedKwpCache = useContext(KwpSessionCacheContext);
-  const ownKwpCache = useRef<KwpSessionCache | null>(null);
-  const kwpCache = sharedKwpCache ?? (ownKwpCache.current ??= newKwpSessionCache());
+  const sharedKwpCache = use(KwpSessionCacheContext);
+  const [ownKwpCache] = useState(newKwpSessionCache);
+  const kwpCache = sharedKwpCache ?? ownKwpCache;
 
   const proto = session?.currentProtocol ?? 'UNKNOWN';
   const declared = useMemo(() => profile.adaptations ?? [], [profile]);
@@ -137,7 +143,7 @@ export function useAdaptations() {
   const read = useCallback(
     async (ch: AdaptationChannel) => {
       if (!session) return null;
-      store.setRunning(true);
+      setRunning(true);
       const open = openHeaders(kwpCache, session);
       try {
         const kwp = isKwpChannel(ch);
@@ -145,21 +151,18 @@ export function useAdaptations() {
           sessionOpen: kwp && open.has(ch.reqHeader),
         });
         if (kwp) open.add(ch.reqHeader);
-        if (raw) store.setValue(ch.did, raw);
+        if (raw) setValue(ch.did, raw);
         return raw;
       } catch (e) {
         open.delete(ch.reqHeader);
         logError({ source: 'adaptations/read', error: e, context: { did: ch.did } });
-        store.setLastResult(
-          translate('adaptations:msg.readFailed', { error: (e as Error).message }),
-        );
+        setLastResult(translate('adaptations:msg.readFailed', { error: (e as Error).message }));
         return null;
       } finally {
-        store.setRunning(false);
+        setRunning(false);
       }
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- store methods are stable zustand actions; session and the cache are the reactive inputs
-    [session, kwpCache],
+    [session, kwpCache, setLastResult, setRunning, setValue],
   );
 
   /** Run one guarded write and settle the code book: a code the user asked to remember is stored
@@ -202,11 +205,11 @@ export function useAdaptations() {
       login?: LoginInput,
     ): Promise<WriteOutcome> => {
       const refused = (message: string): WriteOutcome => {
-        store.setLastResult(message);
+        setLastResult(message);
         return { ok: false, message };
       };
       if (!session) return refused(translate('adaptations:msg.notConnected'));
-      if (!store.unlocked) return refused(translate('adaptations:msg.locked'));
+      if (!unlocked) return refused(translate('adaptations:msg.locked'));
       if (ch.min !== undefined && displayValue < ch.min) {
         return refused(translate('adaptations:msg.min', { min: `${ch.min}${ch.unit ?? ''}` }));
       }
@@ -214,13 +217,13 @@ export function useAdaptations() {
         return refused(translate('adaptations:msg.max', { max: `${ch.max}${ch.unit ?? ''}` }));
       }
       const newRaw = encodeAdaptationValue(displayValue, ch);
-      store.setRunning(true);
+      setRunning(true);
       try {
         const res = await runWrite(ch, newRaw, login);
         if (res.backup) {
-          store.addBackup({ did: ch.did, module: ch.module, raw: res.backup, at: Date.now() });
+          addBackup({ did: ch.did, module: ch.module, raw: res.backup, at: Date.now() });
         }
-        if (res.ok) store.setValue(ch.did, newRaw);
+        if (res.ok) setValue(ch.did, newRaw);
         else
           logError({
             source: 'adaptations/write',
@@ -232,31 +235,29 @@ export function useAdaptations() {
               newRaw: newRaw.map((b) => b.toString(16).padStart(2, '0')).join(''),
             },
           });
-        store.setLastResult(res.message);
+        setLastResult(res.message);
         return res;
       } finally {
-        store.setRunning(false);
+        setRunning(false);
       }
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- store methods are stable zustand actions; reactive inputs (session, unlock, runWrite) are listed
-    [session, store.unlocked, runWrite],
+    [session, unlocked, runWrite, addBackup, setLastResult, setRunning, setValue],
   );
 
   const restore = useCallback(
     async (ch: AdaptationChannel, raw: number[], login?: LoginInput): Promise<WriteOutcome> => {
       if (!session) return { ok: false, message: translate('adaptations:msg.notConnected') };
-      store.setRunning(true);
+      setRunning(true);
       try {
         const res = await runWrite(ch, raw, login);
-        if (res.ok) store.setValue(ch.did, raw);
-        store.setLastResult(res.ok ? 'Restored.' : res.message);
+        if (res.ok) setValue(ch.did, raw);
+        setLastResult(res.ok ? 'Restored.' : res.message);
         return res;
       } finally {
-        store.setRunning(false);
+        setRunning(false);
       }
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- store methods are stable zustand actions; session and runWrite are the reactive inputs
-    [session, runWrite],
+    [session, runWrite, setLastResult, setRunning, setValue],
   );
 
   const display = useCallback(

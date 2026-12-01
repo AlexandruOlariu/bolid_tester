@@ -1,6 +1,5 @@
 /** The security-access badge (plan 23): the three states through the real `useUnlockStatus`
  *  hook, which re-renders when a plugin is installed or deleted and honours pinning. */
-import React from 'react';
 import { act, screen } from '@testing-library/react-native';
 import { renderWithProviders } from '@test/renderWithProviders';
 import { useSeedKeyStore, type SeedKeyIndexEntry } from '@/shared/state/seedKeyStore';

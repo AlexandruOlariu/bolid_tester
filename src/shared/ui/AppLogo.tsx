@@ -1,4 +1,3 @@
-import React from 'react';
 import Svg, { Circle, Line, Path, Polyline, Rect } from 'react-native-svg';
 import palette from './palette.json';
 

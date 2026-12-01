@@ -2,7 +2,6 @@
  *  draws the whole closed loop) and an `ok` GPS-vs-OBD verdict; the overlay switch recolours the segments and swaps the
  *  legend; a tap near the track shows that fix's time, speed and RPM; a trip recorded before GPS
  *  existed (no `#TRACK` section) opens with "No GPS track" and its stats. */
-import React from 'react';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { Line } from 'react-native-svg';
 import { renderWithProviders } from '@test/renderWithProviders';

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { YStack, XStack, Card, Text, Paragraph, Button, Spinner } from 'tamagui';
 import { useRouter } from 'expo-router';
 import { Share2, FileText, FileStack } from 'lucide-react-native';
@@ -12,7 +12,7 @@ import {
   AccessibleSwitch,
 } from '@/shared/ui';
 import { useSessionStore } from '@/shared/state/sessionStore';
-import { useActiveProfile } from '@/features/vehicle-select/api/activeProfile';
+import { useActiveProfile } from '@/shared/state/activeProfile';
 import { curatedProfileId, vehicleLabel } from '@/shared/vehicles';
 import { matchFaultGuide } from '@/shared/vehicles/faultGuides';
 import {
@@ -29,8 +29,10 @@ import { useDtcs } from '../hooks/useDtcs';
 import { useDtcExport } from '../hooks/useDtcExport';
 import { useCoachStore } from '../model/coachStore';
 import { DtcDetailSheet } from './DtcDetailSheet';
-import { CodeFreezeFrame, GuideLinks } from './DtcGuideParts';
+import { CodeFreezeFrame } from './DtcGuideParts';
+import { GuideLinks } from '@/shared/ui';
 import { useTranslation } from '@/shared/i18n';
+import { asyncHandler } from '@/shared/state/errorLogStore';
 
 /** A single DTC: tap the code (or description) for the detail sheet; the inline **Guide** (6b.7)
  *  shows the note, deep-links to related data / routine and the captured freeze frame. */
@@ -313,7 +315,11 @@ export function FaultCodesScreen() {
   }
 
   return (
-    <Screen title={t('title')} onRefresh={refresh} refreshing={loading}>
+    <Screen
+      title={t('title')}
+      onRefresh={asyncHandler('fault-codes', refresh)}
+      refreshing={loading}
+    >
       {error ? <Paragraph color="$statusError">{error}</Paragraph> : null}
       {readiness ? <ReadinessPanel readiness={readiness} /> : null}
       <CoachPanel readiness={readiness} />
@@ -343,7 +349,11 @@ export function FaultCodesScreen() {
       ))}
 
       <XStack gap="$3" marginTop="$2">
-        <Button flex={1} onPress={refresh} icon={loading ? () => <Spinner /> : undefined}>
+        <Button
+          flex={1}
+          onPress={asyncHandler('fault-codes', refresh)}
+          icon={loading ? () => <Spinner /> : undefined}
+        >
           {t('actions.reread')}
         </Button>
         <Button flex={1} theme="red" onPress={confirmClear} disabled={loading}>
@@ -353,7 +363,7 @@ export function FaultCodesScreen() {
       <XStack gap="$3" marginTop="$2">
         <Button
           flex={1}
-          onPress={onExport}
+          onPress={asyncHandler('fault-codes', onExport)}
           disabled={exporting}
           icon={exporting ? () => <Spinner /> : <Share2 size={18} color={palette.accent} />}
         >
@@ -361,7 +371,7 @@ export function FaultCodesScreen() {
         </Button>
         <Button
           flex={1}
-          onPress={onShareReport}
+          onPress={asyncHandler('fault-codes', onShareReport)}
           disabled={exporting}
           icon={exporting ? () => <Spinner /> : <FileText size={18} color={palette.accent} />}
         >

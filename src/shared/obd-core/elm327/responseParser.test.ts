@@ -54,7 +54,8 @@ describe('parseElmResponse', () => {
   // Multi-frame (ISO-TP) printouts — the format a REAL ELM327 uses for responses > 7 bytes.
   describe('multi-frame reassembly', () => {
     it('reassembles the datasheet VIN example (spaces on)', () => {
-      const raw = '014\r0: 49 02 01 31 44 34\r1: 47 50 30 30 52 35 35\r2: 42 31 32 33 34 35 36\r\r>';
+      const raw =
+        '014\r0: 49 02 01 31 44 34\r1: 47 50 30 30 52 35 35\r2: 42 31 32 33 34 35 36\r\r>';
       const r = parseElmResponse(raw);
       expect(r.notice).toBeNull();
       expect(r.bytes.length).toBe(0x14);
@@ -96,7 +97,8 @@ describe('parseElmResponse', () => {
     });
 
     it('an ISO-TP printout is ONE frame, not one frame per segment line', () => {
-      const raw = '014\r0: 49 02 01 31 44 34\r1: 47 50 30 30 52 35 35\r2: 42 31 32 33 34 35 36\r\r>';
+      const raw =
+        '014\r0: 49 02 01 31 44 34\r1: 47 50 30 30 52 35 35\r2: 42 31 32 33 34 35 36\r\r>';
       const r = parseElmResponse(raw);
       // A single ECU's >7-byte answer is one logical (reassembled) message — never split per line.
       expect(r.frames).toHaveLength(1);

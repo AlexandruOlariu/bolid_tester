@@ -43,14 +43,29 @@ describe('errorLog core', () => {
 
   describe('buildLoggedError', () => {
     it('defaults severity to error and assigns id/ts', () => {
-      const rec = buildLoggedError({ source: 'connection', error: new Error('nope') }, { id: 'x', ts: 1000 });
-      expect(rec).toMatchObject({ id: 'x', ts: 1000, severity: 'error', source: 'connection', message: 'nope' });
+      const rec = buildLoggedError(
+        { source: 'connection', error: new Error('nope') },
+        { id: 'x', ts: 1000 },
+      );
+      expect(rec).toMatchObject({
+        id: 'x',
+        ts: 1000,
+        severity: 'error',
+        source: 'connection',
+        message: 'nope',
+      });
       expect(rec.stack).toBeDefined();
     });
 
     it('prefers an explicit message and keeps non-empty context', () => {
       const rec = buildLoggedError(
-        { source: 'ai', error: 'raw', message: 'friendly', severity: 'warning', context: { url: 'http://x' } },
+        {
+          source: 'ai',
+          error: 'raw',
+          message: 'friendly',
+          severity: 'warning',
+          context: { url: 'http://x' },
+        },
         { id: 'y', ts: 2000 },
       );
       expect(rec.message).toBe('friendly');
@@ -101,10 +116,17 @@ describe('errorLog core', () => {
 
   describe('errorsToJson', () => {
     it('round-trips the records', () => {
-      const errors: LoggedError[] = [{ id: '1', ts: 5, severity: 'fatal', source: 'global', message: 'x' }];
+      const errors: LoggedError[] = [
+        { id: '1', ts: 5, severity: 'fatal', source: 'global', message: 'x' },
+      ];
       const parsed = JSON.parse(errorsToJson(errors));
       expect(parsed.count).toBe(1);
-      expect(parsed.errors[0]).toMatchObject({ id: '1', severity: 'fatal', source: 'global', message: 'x' });
+      expect(parsed.errors[0]).toMatchObject({
+        id: '1',
+        severity: 'fatal',
+        source: 'global',
+        message: 'x',
+      });
     });
   });
 });

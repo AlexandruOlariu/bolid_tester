@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSessionStore } from '@/shared/state/sessionStore';
-import { logError } from '@/shared/state/errorLogStore';
+import { logError, asyncHandler } from '@/shared/state/errorLogStore';
 import { fileStamp, saveTextFile } from '@/shared/lib/saveFile';
 import type { ExtendedPid } from '@/shared/vehicles';
 import {
@@ -83,7 +83,8 @@ export function useMeasuringLog(): MeasuringLog {
             setSampleCount((n) => n + 1);
           }
         }
-        if (!cancelledRef.current) timerRef.current = setTimeout(sweep, SAMPLE_INTERVAL_MS);
+        if (!cancelledRef.current)
+          timerRef.current = setTimeout(asyncHandler('extended-pids', sweep), SAMPLE_INTERVAL_MS);
       };
       void sweep();
     },
@@ -114,13 +115,14 @@ export function useMeasuringLog(): MeasuringLog {
   }, [stopLoop]);
 
   // End recording if the session drops (disconnect) — the buffer is kept so a stop can still export.
+  // The state follows during render; the effect stops the sweep timer.
+  if (!session && recording) {
+    setRecording(false);
+    setLatest({});
+  }
   useEffect(() => {
-    if (!session && recording) {
-      stopLoop();
-      setRecording(false);
-      setLatest({});
-    }
-  }, [session, recording, stopLoop]);
+    if (!session) stopLoop();
+  }, [session, stopLoop]);
 
   // Stop the sweep if the screen unmounts mid-log.
   useEffect(() => () => stopLoop(), [stopLoop]);

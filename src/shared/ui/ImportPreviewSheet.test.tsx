@@ -1,7 +1,6 @@
 /** The import preview (plan 13): a refused file lists the validator's first three errors and
  *  changes nothing; a profile imports as a garage car; a second import offers Replace / Keep both;
  *  a label pack shows its counts and the overlap with the bundled pack. */
-import React from 'react';
 import * as fs from 'fs';
 import * as path from 'path';
 import { act, fireEvent, screen } from '@testing-library/react-native';

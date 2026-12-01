@@ -107,6 +107,12 @@ New registry cars, written from what the owner can prove about them (see
 | --- | --------------------------------------------------------------------------------------- | ---------- | ---------------------------------- |
 | 35  | [Two more registry cars: Tiguan 2.0 TDI, Golf 6 1.4 TSI](./35-tiguan-golf6-profiles.md) | —          | First on-car session with each car |
 
+### Engineering
+
+| #   | Plan                                                                                   | Depends on | Deferred / owner part |
+| --- | -------------------------------------------------------------------------------------- | ---------- | --------------------- |
+| 36  | [Code practices: enforced formatting, stricter lint, layering](./36-code-practices.md) | —          | —                     |
+
 ## Repo rules the plans assume
 
 - **Docs first.** Specs live in `docs/features/<slug>.md` and map 1:1 to `src/features/<slug>`
@@ -115,22 +121,27 @@ New registry cars, written from what the owner can prove about them (see
 - **Simulator first.** Any new command the app sends must be answered by `MockTransport`
   (`src/shared/obd-core/transport/MockTransport.ts`) and covered by a test before it goes near a car.
 - **Layering.** `src/shared/obd-core` has no React Native imports and is typechecked by
-  `tsconfig.json` (core) — keep it pure. Features import only `@/shared/*`; the single exception is
-  `features/engine-host`, which composes several feature stores. New cross-feature needs go through
-  a shared store or EngineHost, never feature → feature.
+  `tsconfig.json` (core) — keep it pure. Features import only `@/shared/*`, and shared code never
+  imports a feature; the exceptions are the composition points (`engine-host`, `report`, `backup`,
+  `history`) and the routes in `src/app/`. ESLint enforces it (plan 36). New cross-feature needs go
+  through `src/shared/*` (a store, a service, a component) or a route that composes them, never
+  feature → feature.
 - **Persistence.** Durable stores use `zustand/persist` with `fileStateStorage` from
   `src/shared/state/persistStorage.ts`, a `name` of the form `bolid.<area>`, an explicit `version`,
   and a `migrate`/`merge` when the shape changes. Never persist secrets outside `secureApiKey.ts`.
   A new persisted store also gets a row in `PERSISTED_STORES` (`src/features/backup/api/registry.ts`),
   the one list backup / restore reads; `storeVersions.test.ts` fails without it (plan 18).
 - **Errors.** Recoverable failures go through `logError({ source, error, severity?, context? })`
-  from `src/shared/state/errorLogStore.ts`; never `console.*`.
+  from `src/shared/state/errorLogStore.ts`; never `console.*`. An async function passed to a void
+  callback (`onPress`, `setTimeout`, a listener) is wrapped in `asyncHandler(source, fn)` from the
+  same module (plan 36; lint rejects an unhandled promise).
 - **Native modules** that may be absent in tests are imported with a variable specifier
   (`await import('expo-sharing' as string)`) — copy the pattern in
   `src/features/error-log/hooks/useErrorLogExport.ts`.
 - **Writes to the car** stay gated: backup → write → verify, `resetAddressing()` in `finally`,
   interlocks fail closed, never immobilizer / airbag / cluster-mileage. Never ship a seed/key.
-- **Style.** `npm run format` (Prettier) before committing; `eslint` must be 0; no `any`, no TODOs.
+- **Style.** `npm run format` (Prettier) before committing — CI runs `npm run format:check`;
+  `npm run lint` must pass with 0 warnings; no `any`, no TODOs.
 - **Commits.** Imperative subject (`feat: …`, `fix: …`, `docs: …`, `test: …`), one logical change
   each. Append an entry to `docs/implementation-log.md` (newest first) when a plan lands, and flip
   its item in `docs/roadmap.md` to ✅. Do not commit `android/` (gitignored), keystores, or `.env`.

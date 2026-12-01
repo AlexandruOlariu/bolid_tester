@@ -1,4 +1,4 @@
-import React from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { useRouter } from 'expo-router';
 import { YStack, Paragraph, Button } from 'tamagui';
 import { Screen, SegmentedControl, LabeledSwitch, type SegmentOption } from '@/shared/ui';
@@ -8,13 +8,14 @@ import { useLabelPackStore } from '@/shared/state/labelPackStore';
 import { useSeedKeyStore } from '@/shared/state/seedKeyStore';
 import { LABEL_PACKS } from '@/shared/labels';
 import { AI_PROVIDER_PRESETS } from '@/shared/obd-core';
-import { connectionService } from '@/features/connection';
+import * as connectionService from '@/shared/connection/connectionService';
 import { APP_BUILD, APP_VERSION } from '@/shared/lib/appInfo';
 import { isCrashReportingAvailable } from '@/shared/telemetry/crashReporting';
 import { initI18n, useTranslation, type TFunction } from '@/shared/i18n';
 import type { LanguagePref } from '@/shared/lib/i18nResolve';
 import { SectionLabel, SegGroup } from './parts';
 import { SettingsRow, SettingsRowGroup } from './SettingsRow';
+import { asyncHandler } from '@/shared/state/errorLogStore';
 
 const pollOptions = (t: TFunction): SegmentOption<number>[] =>
   [250, 500, 1000, 2000].map((ms) => ({
@@ -101,7 +102,16 @@ function GeneralSection() {
  *  one-line hint (the details are in docs/features/settings.md). */
 function ConnectionSection() {
   const { t } = useTranslation('settings');
-  const s = useSettingsStore();
+  const s = useSettingsStore(
+    useShallow((st) => ({
+      autoReconnect: st.autoReconnect,
+      autoSelectByVin: st.autoSelectByVin,
+      pollIntervalMs: st.pollIntervalMs,
+      setAutoReconnect: st.setAutoReconnect,
+      setAutoSelectByVin: st.setAutoSelectByVin,
+      setPollInterval: st.setPollInterval,
+    })),
+  );
   return (
     <YStack gap="$2">
       <SectionLabel>{t('connection.title')}</SectionLabel>
@@ -238,7 +248,10 @@ export function SettingsScreen() {
       <PageRows />
 
       {status === 'connected' ? (
-        <Button theme="red" onPress={() => connectionService.disconnect()}>
+        <Button
+          theme="red"
+          onPress={asyncHandler('settings', () => connectionService.disconnect())}
+        >
           {t('disconnect')}
         </Button>
       ) : null}

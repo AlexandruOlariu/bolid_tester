@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { ActivityIndicator, Animated, Easing, StyleSheet, Text } from 'react-native';
 import { useTranslation } from '@/shared/i18n';
 import { AppLogo } from './AppLogo';
@@ -7,8 +7,7 @@ import palette from './palette.json';
 import { useSettingsStore } from '@/shared/state/settingsStore';
 import { useHistoryStore } from '@/shared/state/historyStore';
 import { useGarageStore } from '@/shared/state/garageStore';
-import { useVehicleStore } from '@/features/vehicle-select/model/vehicleStore';
-import { useMaintenanceStore } from '@/features/maintenance/model/maintenanceStore';
+import { useVehicleStore } from '@/shared/state/vehicleStore';
 
 /** Brand green screen with the title and subtitle in ink: 7.3:1 (white on the green was 2.6:1,
  *  plan 20). Both stay fully opaque — ink faded to half over the green drops to about 2.4:1. */
@@ -20,50 +19,55 @@ const FADE_MS = 380;
 /** The fade under Reduce motion: still a fade (not a jump cut), just short. */
 const REDUCED_FADE_MS = 150;
 
-/** The persisted (file-backed) zustand stores whose hydration means "the app's saved data is ready".
+/** A persisted (file-backed) zustand store whose hydration means "the app's saved data is ready".
  *  Typed structurally so the heterogeneous store hooks line up without fighting their generics. */
-interface Hydratable {
+export interface Hydratable {
   persist: { hasHydrated: () => boolean; onFinishHydration: (fn: () => void) => () => void };
 }
-const PERSISTED = [
+/** The shared stores the splash always waits for; the root layout adds feature stores through
+ *  `extraStores` (plan 36: shared code does not import features). */
+const SHARED_PERSISTED = [
   useSettingsStore,
   useHistoryStore,
   useVehicleStore,
   useGarageStore,
-  useMaintenanceStore,
 ] as unknown as Hydratable[];
+const NO_EXTRA_STORES: readonly Hydratable[] = [];
 
-/** True once every persisted store has finished rehydrating from disk. Resolves immediately on
+/** True once every given store has finished rehydrating from disk. Resolves immediately on
  *  platforms without storage (e.g. web), where hydration completes synchronously. */
-function useStoresHydrated(): boolean {
-  const [hydrated, setHydrated] = useState(() => PERSISTED.every((s) => s.persist.hasHydrated()));
-  useEffect(() => {
-    if (hydrated) return;
-    const check = () => {
-      if (PERSISTED.every((s) => s.persist.hasHydrated())) setHydrated(true);
-    };
-    const unsubs = PERSISTED.map((s) => s.persist.onFinishHydration(check));
-    check(); // in case a store hydrated between the initial state and subscribing
-    return () => {
-      for (const u of unsubs) u?.();
-    };
-  }, [hydrated]);
-  return hydrated;
+function useStoresHydrated(stores: readonly Hydratable[]): boolean {
+  const subscribe = useCallback(
+    (onChange: () => void) => {
+      const unsubs = stores.map((s) => s.persist.onFinishHydration(onChange));
+      return () => {
+        for (const u of unsubs) u?.();
+      };
+    },
+    [stores],
+  );
+  const allHydrated = useCallback(() => stores.every((s) => s.persist.hasHydrated()), [stores]);
+  return useSyncExternalStore(subscribe, allHydrated);
 }
 
 /** Animated branded launch screen. Overlays the whole app at startup and fades out once the persisted
  *  stores have hydrated AND a minimum display time has elapsed. Pure presentation plus a hydration
  *  gate — no navigation deps — so the root layout renders it as a sibling above the navigator. Uses
  *  React Native's built-in Animated (no extra native dependency). `ready` is an extra gate from the
- *  root layout: the UI language has been applied (plan 11), so the app never flashes English. */
-export function AppSplash({ ready: languageReady = true }: { ready?: boolean } = {}) {
+ *  root layout: the UI language has been applied (plan 11), so the app never flashes English.
+ *  `extraStores` are feature stores to wait for as well (handed in by the root layout). */
+export function AppSplash({
+  ready: languageReady = true,
+  extraStores = NO_EXTRA_STORES,
+}: { ready?: boolean; extraStores?: readonly Hydratable[] } = {}) {
   const { t } = useTranslation();
-  const hydrated = useStoresHydrated();
+  const stores = useMemo(() => [...SHARED_PERSISTED, ...extraStores], [extraStores]);
+  const hydrated = useStoresHydrated(stores);
   const [minElapsed, setMinElapsed] = useState(false);
   const [gone, setGone] = useState(false);
 
-  const fade = useRef(new Animated.Value(1)).current; // whole-overlay opacity
-  const pulse = useRef(new Animated.Value(0)).current; // logo pulse, 0..1
+  const [fade] = useState(() => new Animated.Value(1)); // whole-overlay opacity
+  const [pulse] = useState(() => new Animated.Value(0)); // logo pulse, 0..1
   const reduceMotion = useReducedMotion();
 
   // Gentle, looping logo pulse while we wait — none under Reduce motion (plan 20).

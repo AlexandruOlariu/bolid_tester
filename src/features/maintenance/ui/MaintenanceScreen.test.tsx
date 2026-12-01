@@ -1,6 +1,5 @@
 /** Per-car logbook on screen (plan 06): an entry logged while car A is active is not shown for car
  *  B, and switching back shows it again with A's odometer. */
-import React from 'react';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { renderWithProviders } from '@test/renderWithProviders';
 import { useVehicleStore } from '@/shared/state/vehicleStore';

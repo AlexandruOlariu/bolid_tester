@@ -14,7 +14,7 @@ import { DiagnosticSession } from '@/shared/obd-core';
 import { MockTransport } from '@/shared/obd-core/transport/MockTransport';
 import { buildScenario } from '@/shared/obd-core/transport/scenarios';
 import { useSessionStore } from '@/shared/state/sessionStore';
-import { useVehicleStore } from '@/features/vehicle-select/model/vehicleStore';
+import { useVehicleStore } from '@/shared/state/vehicleStore';
 import { lookupDtc } from '@/shared/obd-core/obd/dtc';
 import { describeForMake, readAll } from './dtcService';
 

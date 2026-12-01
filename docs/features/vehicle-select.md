@@ -132,7 +132,7 @@ in [exchange-formats.md](../exchange-formats.md).
 `resolveProfile(id, garage)` (`src/shared/vehicles/resolve.ts`, pure): registry hit → that profile;
 else a garage car → `buildUserProfile(car, getVehicleProfile(car.baseProfileId))`; else `generic`.
 `src/shared/state/activeProfile.ts` wraps it for the app (it lives in shared state so a feature
-reads the active car without importing this slice; `api/activeProfile.ts` here re-exports it):
+reads the active car without importing this slice; plan 36 removed the old re-export here):
 
 - `getActiveProfile()` — non-hook (services, EngineHost's loop, event handlers);
 - `useActiveProfile()` — hook, re-resolved when the selection or the garage changes.
@@ -177,8 +177,8 @@ See [simulator.md](../simulator.md).
 ## model
 
 - `vehicleStore` (`src/shared/state/vehicleStore.ts`, Zustand, persisted `bolid.vehicle` v1):
-  `selectedProfileId` (defaults to `generic`), `select(id)` — registry or `user:` ids.
-  `model/vehicleStore.ts` re-exports it for the older call sites; new code imports the shared path.
+  `selectedProfileId` (defaults to `generic`), `select(id)` — registry or `user:` ids. Every reader
+  imports the shared path (plan 36 removed the slice's re-export).
 - `garageStore` (`src/shared/state/garageStore.ts`, persisted `bolid.garage` v1): `vehicles`,
   `add` (returns the car with a `user:` id), `update` (bumps `updatedAt`), `replace` (an imported
   profile over an existing car: every field replaced, id / `createdAt` / code book kept, plan 13),

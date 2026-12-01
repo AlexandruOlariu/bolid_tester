@@ -2,8 +2,7 @@
  *  and the garage (`resolveProfile`). Every feature reads the car through these two helpers instead
  *  of `getVehicleProfile(selectedProfileId)`, so a garage car (`user:` id) behaves like a registry
  *  profile everywhere. Lives in shared/state so a feature reads the active car without importing
- *  the vehicle-select slice (`features/vehicle-select/api/activeProfile.ts` re-exports it). See
- *  docs/features/vehicle-select.md. */
+ *  the vehicle-select slice. See docs/features/vehicle-select.md. */
 import { useMemo } from 'react';
 import { useGarageStore } from '@/shared/state/garageStore';
 import { resolveProfile } from '@/shared/vehicles/resolve';

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Platform } from 'react-native';
 import { ScrollView, YStack, XStack, Text, Paragraph, Button, Card, Input } from 'tamagui';
 import { HIT_SLOP } from '@/shared/ui';

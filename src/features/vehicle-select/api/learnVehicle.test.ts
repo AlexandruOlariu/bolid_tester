@@ -15,15 +15,15 @@ jest.mock('@/shared/transports/ble/permissions', () => ({
   requestBlePermissions: jest.fn(async () => false),
 }));
 
-import { connect, disconnect } from '@/features/connection/api/connectionService';
+import { connect, disconnect } from '@/shared/connection/connectionService';
 import { useSessionStore } from '@/shared/state/sessionStore';
 import { useSettingsStore } from '@/shared/state/settingsStore';
 import { useGarageStore } from '@/shared/state/garageStore';
 import { useHistoryStore, historyVehicleKey } from '@/shared/state/historyStore';
 import { getVehicleProfile } from '@/shared/vehicles';
 import { readAll } from '@/features/fault-codes/api/dtcService';
-import { useVehicleStore } from '../model/vehicleStore';
-import { getActiveProfile } from './activeProfile';
+import { useVehicleStore } from '@/shared/state/vehicleStore';
+import { getActiveProfile } from '@/shared/state/activeProfile';
 import {
   autoSelectGarageCarForVin,
   deleteGarageVehicle,

@@ -69,7 +69,9 @@ describe('udsCoding', () => {
 
   it('throws UdsError on a negative response (no security)', async () => {
     const m = fakeModule('F1A0', [0x00], { requireSecurity: true });
-    await expect(codeModule(m.send, { did: 'F1A0', newData: [0x01] })).rejects.toBeInstanceOf(UdsError);
+    await expect(codeModule(m.send, { did: 'F1A0', newData: [0x01] })).rejects.toBeInstanceOf(
+      UdsError,
+    );
   });
 
   it('throws on a missing response', async () => {
@@ -78,7 +80,12 @@ describe('udsCoding', () => {
   });
   it('runs a KWP-transport service reset (routine)', async () => {
     const m = fakeModule('F1A0', [0x00]);
-    const res = await serviceReset(m.send, { transport: 'kwp', method: 'routine', routineId: '01', session: 0x85 });
+    const res = await serviceReset(m.send, {
+      transport: 'kwp',
+      method: 'routine',
+      routineId: '01',
+      session: 0x85,
+    });
     expect(res.ok).toBe(true);
     expect(res.method).toBe('routine');
   });

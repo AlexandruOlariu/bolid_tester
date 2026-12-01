@@ -1,10 +1,11 @@
+import { useShallow } from 'zustand/react/shallow';
 import { useCallback, useEffect, useRef } from 'react';
 import { isCan } from '@/shared/obd-core';
 import { useSessionStore } from '@/shared/state/sessionStore';
-import { logError } from '@/shared/state/errorLogStore';
+import { logError, asyncHandler } from '@/shared/state/errorLogStore';
 import { securityDecisionForActiveCar } from '@/shared/security';
 import type { GuidedRoutine } from '@/shared/vehicles';
-import { useActiveProfile } from '@/features/vehicle-select/api/activeProfile';
+import { useActiveProfile } from '@/shared/state/activeProfile';
 import {
   checkInterlocks,
   checkInterlocksDuringRun,
@@ -28,47 +29,54 @@ const TICK_MS = 1500;
 export function useRoutines() {
   const session = useSessionStore((s) => s.session);
   const profile = useActiveProfile();
-  const store = useRoutinesStore();
-  const timers = useRef<{ tick?: ReturnType<typeof setInterval> }>({});
-  const ticking = useRef(false);
+  const { setActive, setInterlockFailures, setLiveValues, setMessage, unlocked } = useRoutinesStore(
+    useShallow((st) => ({
+      setActive: st.setActive,
+      setInterlockFailures: st.setInterlockFailures,
+      setLiveValues: st.setLiveValues,
+      setMessage: st.setMessage,
+      unlocked: st.unlocked,
+    })),
+  );
+  const timersRef = useRef<{ tick?: ReturnType<typeof setInterval> }>({});
+  const tickingRef = useRef(false);
 
   const routines = profile.routines ?? [];
   const available =
     !!session && routines.length > 0 && isCan(session?.currentProtocol ?? 'UNKNOWN');
 
   const clearTimers = () => {
-    if (timers.current.tick) clearInterval(timers.current.tick);
-    timers.current = {};
-    ticking.current = false;
+    if (timersRef.current.tick) clearInterval(timersRef.current.tick);
+    timersRef.current = {};
+    tickingRef.current = false;
   };
 
   const stop = useCallback(
     async (routine: GuidedRoutine, finalPhase: 'done' | 'error' = 'done', message?: string) => {
       clearTimers();
       if (session) await stopRoutine(session, routine);
-      store.setActive(null, finalPhase);
-      store.setLiveValues([]);
-      if (message) store.setMessage(message);
+      setActive(null, finalPhase);
+      setLiveValues([]);
+      if (message) setMessage(message);
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- store methods are stable zustand actions; session is the only reactive input
-    [session],
+    [session, setActive, setLiveValues, setMessage],
   );
 
   const start = useCallback(
     async (routine: GuidedRoutine) => {
       if (!session) return;
-      if (!store.unlocked) {
-        store.setMessage(translate('routines:msg.locked'));
+      if (!unlocked) {
+        setMessage(translate('routines:msg.locked'));
         return;
       }
-      store.setMessage(null);
-      store.setActive(routine.id, 'checking');
-      store.setInterlockFailures([]);
+      setMessage(null);
+      setActive(routine.id, 'checking');
+      setInterlockFailures([]);
       try {
         const check = await checkInterlocks(session, routine);
         if (!check.ok) {
-          store.setInterlockFailures(check.failures);
-          store.setActive(null, 'blocked');
+          setInterlockFailures(check.failures);
+          setActive(null, 'blocked');
           return;
         }
         // SecurityAccess (plan 23): unlock with an installed plugin when there is one; without
@@ -81,38 +89,41 @@ export function useRoutines() {
           routine,
           decision.kind === 'unlock' ? { seedToKey: decision.security.seedToKey } : {},
         );
-        store.setActive(routine.id, 'running');
-        store.setMessage(
+        setActive(routine.id, 'running');
+        setMessage(
           routine.service === '2F'
             ? translate('routines:msg.outputRunning')
             : translate('routines:msg.started'),
         );
-        timers.current.tick = setInterval(async () => {
-          if (ticking.current) return; // previous tick still on the wire (slow BLE) — skip
-          ticking.current = true;
-          try {
-            await keepAlive(session, routine).catch(() => undefined);
-            const values = await readLiveValues(session, routine, profile.extendedPids ?? []);
-            store.setLiveValues(values);
-            // SAFETY: interlocks hold for the routine's whole life, not just its start — someone
-            // starting the engine or moving off mid-test must stop it.
-            if (hasInterlocks(routine)) {
-              const check = await checkInterlocksDuringRun(session, routine);
-              if (!check.ok) {
-                store.setInterlockFailures(check.failures);
-                await stop(
-                  routine,
-                  'error',
-                  translate('routines:msg.interlockStop', { failure: check.failures[0] }),
-                );
+        timersRef.current.tick = setInterval(
+          asyncHandler('routines', async () => {
+            if (tickingRef.current) return; // previous tick still on the wire (slow BLE) — skip
+            tickingRef.current = true;
+            try {
+              await keepAlive(session, routine).catch(() => undefined);
+              const values = await readLiveValues(session, routine, profile.extendedPids ?? []);
+              setLiveValues(values);
+              // SAFETY: interlocks hold for the routine's whole life, not just its start — someone
+              // starting the engine or moving off mid-test must stop it.
+              if (hasInterlocks(routine)) {
+                const check = await checkInterlocksDuringRun(session, routine);
+                if (!check.ok) {
+                  setInterlockFailures(check.failures);
+                  await stop(
+                    routine,
+                    'error',
+                    translate('routines:msg.interlockStop', { failure: check.failures[0] }),
+                  );
+                }
               }
+            } catch {
+              // transient read errors are tolerated; the next tick retries
+            } finally {
+              tickingRef.current = false;
             }
-          } catch {
-            // transient read errors are tolerated; the next tick retries
-          } finally {
-            ticking.current = false;
-          }
-        }, TICK_MS);
+          }),
+          TICK_MS,
+        );
       } catch (e) {
         logError({
           source: 'routines',
@@ -122,8 +133,7 @@ export function useRoutines() {
         await stop(routine, 'error', describeRoutineFailure(e, routine));
       }
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- store methods are stable; profile is the memoised active profile, so editing a garage car re-creates this
-    [session, store.unlocked, profile, stop],
+    [session, unlocked, profile, stop, setActive, setInterlockFailures, setLiveValues, setMessage],
   );
 
   // Safety: never leave a routine running when the screen unmounts.

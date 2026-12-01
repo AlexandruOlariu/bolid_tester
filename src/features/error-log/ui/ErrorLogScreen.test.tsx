@@ -1,7 +1,6 @@
 /** The Error log's Export button in the browser (plan 28 acceptance "error-log export downloads a
  *  .md file"), through the real button path: Export → the in-app format chooser (react-native-web's
  *  `Alert.alert` is a no-op) → Markdown → a download. */
-import React from 'react';
 import { Platform } from 'react-native';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { renderWithProviders } from '@test/renderWithProviders';

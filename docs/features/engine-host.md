@@ -137,27 +137,24 @@ The [architecture](../architecture.md#ui-feature-sliced) rule is that features i
 (`vehicle-select`, `live-data`, `alerts`, `notifications`, `trip-recording`, the `fault-codes`
 coach store) is its job, so it is allowed to read them all.
 
-The rest of the code does not follow the rule yet. As of 2026-11-09 (after plan 06), 19 other
-slices import another feature (production code, tests excluded):
+The rest of the code follows the rule since plan 36 (2026-12-01), and ESLint holds it there
+(`no-restricted-imports` on `@/features/*` for every slice but the composition points; tests are
+exempt). Plan 36 cleared the last 19 feature → feature imports:
 
-- 16 read `vehicle-select` — its `model/vehicleStore` (the selected id) or, since plan 06, its
-  `api/activeProfile` (`getActiveProfile` / `useActiveProfile`, the selection resolved over the
-  registry and the garage): adaptations, ai-diagnose, can-sniffer, coding, dpf, extended-pids,
-  fault-codes, live-data, module-scan, onboarding, routines, sensor-tests,
-  service-reset, settings, trip-recording. Since plan 06 both modules live in `src/shared/state/`
-  (`vehicleStore.ts`, `activeProfile.ts`) and the vehicle-select paths only re-export them, so each
-  of these is fixed by switching the import to the shared path; `maintenance` already does;
-- 8 other imports: adaptations → `module-scan` store, coding → `adaptations` service,
-  connection → `onboarding` (`FirstRunCard`), history → `fault-codes` (`useDtcExport`),
-  live-charts → `onboarding` (`HintCard`),
-  settings → `connection` (`connectionService`). Plan 14 moved two stores to `src/shared/state/`
-  so it adds no feature → feature import: the chart panel store (`chartsStore.ts`, for the Extended
-  PIDs screen's "Chart this") and the live-value store (`liveDataStore.ts`, for its DID
-  registrations; this also removed live-charts' old import of the `live-data` store). The feature
-  paths only re-export them.
+- the `vehicle-select` re-export modules were deleted, every reader imports
+  `@/shared/state/vehicleStore` / `@/shared/state/activeProfile`;
+- shared by two or more slices, so promoted: the module-scan results store
+  (`src/shared/state/moduleScanStore.ts`), the adaptations unlock store
+  (`src/shared/state/adaptationsStore.ts`) and channel service
+  (`src/shared/adaptations/adaptationService.ts`), the connection service with its pure helpers
+  (`src/shared/connection/`), the fault-guide deep links (`GuideLinks`) and the onboarding `HintCard`
+  (`src/shared/ui/`);
+- composed by the app layer: the Connect route (`src/app/index.tsx`) hands `ConnectionScreen` the
+  onboarding slice's `FirstRunCard`, and the root layout hands `AppSplash` the maintenance store to
+  wait for.
 
-This is layering debt, not a pattern to copy. A new cross-cutting engine goes here (or into a
-shared store), never into a new feature → feature import.
+A new cross-cutting engine goes here (or into a shared store), never into a new feature → feature
+import.
 
 The [report](./report.md) slice (plan 15) is the second sanctioned composition point: building one
 document for the whole car is its job, so it reads the module-scan, inspection, battery, AI and

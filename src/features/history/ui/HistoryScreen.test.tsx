@@ -1,7 +1,6 @@
 /** History — the per-car timeline (plan 16): every source on one list grouped by day, the car /
  *  kind / text filters, the deep links (scan compare, trip detail, maintenance), the AI report
  *  sheet, report re-share, and what Clear deletes. */
-import React from 'react';
 import { Alert } from 'react-native';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { renderWithProviders } from '@test/renderWithProviders';

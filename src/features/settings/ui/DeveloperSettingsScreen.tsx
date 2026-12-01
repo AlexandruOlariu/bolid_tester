@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import { useShallow } from 'zustand/react/shallow';
+import { useState } from 'react';
 import { Platform } from 'react-native';
 import { useRouter } from 'expo-router';
 import { YStack, XStack, Paragraph, Button, Input, Spinner } from 'tamagui';
@@ -16,7 +17,7 @@ import { useGarageStore } from '@/shared/state/garageStore';
 import { useOnboardingStore } from '@/shared/state/onboardingStore';
 import { logError } from '@/shared/state/errorLogStore';
 import { VEHICLE_PROFILES } from '@/shared/vehicles';
-import { connectionService } from '@/features/connection';
+import * as connectionService from '@/shared/connection/connectionService';
 import {
   crashReportingReady,
   isCrashReportingAvailable,
@@ -321,7 +322,13 @@ export function DeveloperSettingsScreen({ resetAppData }: { resetAppData?: Reset
   const { t } = useTranslation('settings');
   useBackToSettings();
   const router = useRouter();
-  const s = useSettingsStore();
+  const s = useSettingsStore(
+    useShallow((st) => ({
+      adapterSource: st.adapterSource,
+      setSimulatedVehicle: st.setSimulatedVehicle,
+      simulatedVehicleId: st.simulatedVehicleId,
+    })),
+  );
   const garage = useGarageStore((st) => st.vehicles);
 
   return (

@@ -15,6 +15,8 @@ interface CardGridProps {
  *  windows (plan 21). Used by More's sections and the Vehicle screen's garage / built-in lists. */
 export function CardGrid({ children, gap = 8, testID }: CardGridProps) {
   const layout = useLayoutClass();
+  // Each child gets its own grid cell, so the grid needs them as a list (toArray keys them).
+  // eslint-disable-next-line @eslint-react/no-children-to-array -- layout wrapper over arbitrary cards
   const items = React.Children.toArray(children).filter(Boolean);
   if (!isTwoPane(layout)) return <YStack gap={gap}>{items}</YStack>;
   return (

@@ -107,7 +107,15 @@ export class FakeTp20Bus implements RawCanLink {
         id: TP20_SETUP_ID + dest, // canonical: the module answers on 0x200 + its address
         // Canonical byte order: [0x00, D0, modTx_lo, modTx_hi, modRx_lo, modRx_hi, app] — the id
         // the module transmits on first (tester rx), then the id the tester must transmit on.
-        data: [0x00, TP_CTRL.SETUP_RESP, mod.txId & 0xff, mod.txId >> 8, mod.rxId & 0xff, mod.rxId >> 8, 0x01],
+        data: [
+          0x00,
+          TP_CTRL.SETUP_RESP,
+          mod.txId & 0xff,
+          mod.txId >> 8,
+          mod.rxId & 0xff,
+          mod.rxId >> 8,
+          0x01,
+        ],
       });
       return;
     }
@@ -116,13 +124,19 @@ export class FakeTp20Bus implements RawCanLink {
 
     // Channel params.
     if (frame.data[0] === TP_CTRL.PARAM_REQ) {
-      this.emit({ id: mod.txId, data: [TP_CTRL.PARAM_RESP, mod.blockSize ?? 0x0f, 0x8a, 0xff, 0x4a, 0xff] });
+      this.emit({
+        id: mod.txId,
+        data: [TP_CTRL.PARAM_RESP, mod.blockSize ?? 0x0f, 0x8a, 0xff, 0x4a, 0xff],
+      });
       return;
     }
     // Keep-alive channel test.
     if (frame.data[0] === TP_CTRL.CHANNEL_TEST) {
       this.a3Count++;
-      this.emit({ id: mod.txId, data: [TP_CTRL.PARAM_RESP, mod.blockSize ?? 0x0f, 0x8a, 0xff, 0x4a, 0xff] });
+      this.emit({
+        id: mod.txId,
+        data: [TP_CTRL.PARAM_RESP, mod.blockSize ?? 0x0f, 0x8a, 0xff, 0x4a, 0xff],
+      });
       return;
     }
     if (frame.data[0] === TP_CTRL.DISCONNECT) {

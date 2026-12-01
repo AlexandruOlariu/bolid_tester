@@ -1,3 +1,4 @@
+import { useShallow } from 'zustand/react/shallow';
 import { useCallback, useEffect } from 'react';
 import { logError } from '@/shared/state/errorLogStore';
 import { useDtcStore } from '@/shared/state/dtcStore';
@@ -16,7 +17,21 @@ export function useDtcs() {
     clearResults,
     setLoading,
     setError,
-  } = useDtcStore();
+  } = useDtcStore(
+    useShallow((st) => ({
+      stored: st.stored,
+      pending: st.pending,
+      permanent: st.permanent,
+      readiness: st.readiness,
+      freezeFrames: st.freezeFrames,
+      loading: st.loading,
+      error: st.error,
+      set: st.set,
+      clearResults: st.clearResults,
+      setLoading: st.setLoading,
+      setError: st.setError,
+    })),
+  );
 
   const refresh = useCallback(async () => {
     setLoading(true);

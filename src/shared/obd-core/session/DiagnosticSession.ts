@@ -99,7 +99,7 @@ export class DiagnosticSession {
     // The AT setup above is answered by the adapter itself; `0100` is the first request that has to
     // reach the car's ECU. If it gets no reply, every later read would fail the same way — so stop
     // here with an actionable message instead of grinding through more timeouts on "Initializing…".
-    let probed = false;
+    let probed: boolean;
     try {
       probed = await this.client.probe();
     } catch {

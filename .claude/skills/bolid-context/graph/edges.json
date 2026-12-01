@@ -2665,11 +2665,6 @@
     "imports"
   ],
   [
-    "core:tp20/tp20Scan",
-    "doc:features/module-scan",
-    "named"
-  ],
-  [
     "core:tp20/vagModules",
     "doc:plans/34c-ai-agent-playbooks",
     "named"
@@ -3191,17 +3186,7 @@
   ],
   [
     "feature:adaptations",
-    "core:coding/udsCoding",
-    "imports"
-  ],
-  [
-    "feature:adaptations",
     "core:obd/protocols",
-    "imports"
-  ],
-  [
-    "feature:adaptations",
-    "core:session/DiagnosticSession",
     "imports"
   ],
   [
@@ -3211,17 +3196,17 @@
   ],
   [
     "feature:adaptations",
-    "feature:module-scan",
-    "imports"
-  ],
-  [
-    "feature:adaptations",
-    "feature:vehicle-select",
-    "imports"
-  ],
-  [
-    "feature:adaptations",
     "lib:format",
+    "imports"
+  ],
+  [
+    "feature:adaptations",
+    "store:activeProfile",
+    "imports"
+  ],
+  [
+    "feature:adaptations",
+    "store:adaptationsStore",
     "imports"
   ],
   [
@@ -3242,6 +3227,11 @@
   [
     "feature:adaptations",
     "store:labelPackStore",
+    "imports"
+  ],
+  [
+    "feature:adaptations",
+    "store:moduleScanStore",
     "imports"
   ],
   [
@@ -3406,16 +3396,6 @@
   ],
   [
     "feature:ai-diagnose",
-    "feature:fault-codes",
-    "imports"
-  ],
-  [
-    "feature:ai-diagnose",
-    "feature:vehicle-select",
-    "imports"
-  ],
-  [
-    "feature:ai-diagnose",
     "lib:agentShare",
     "imports"
   ],
@@ -3546,11 +3526,6 @@
   ],
   [
     "feature:backup",
-    "feature:connection",
-    "imports"
-  ],
-  [
-    "feature:backup",
     "feature:dpf",
     "imports"
   ],
@@ -3632,6 +3607,11 @@
   [
     "feature:backup",
     "store:labelPackStore",
+    "imports"
+  ],
+  [
+    "feature:backup",
+    "store:moduleScanStore",
     "imports"
   ],
   [
@@ -3746,11 +3726,6 @@
   ],
   [
     "feature:can-sniffer",
-    "feature:vehicle-select",
-    "imports"
-  ],
-  [
-    "feature:can-sniffer",
     "lib:appInfo",
     "imports"
   ],
@@ -3767,6 +3742,11 @@
   [
     "feature:can-sniffer",
     "store:sessionStore",
+    "imports"
+  ],
+  [
+    "feature:can-sniffer",
+    "store:vehicleStore",
     "imports"
   ],
   [
@@ -3826,27 +3806,22 @@
   ],
   [
     "feature:coding",
-    "feature:adaptations",
-    "imports"
-  ],
-  [
-    "feature:coding",
-    "feature:module-scan",
-    "imports"
-  ],
-  [
-    "feature:coding",
-    "feature:vehicle-select",
-    "imports"
-  ],
-  [
-    "feature:coding",
     "lib:format",
     "imports"
   ],
   [
     "feature:coding",
     "lib:saveFile",
+    "imports"
+  ],
+  [
+    "feature:coding",
+    "store:activeProfile",
+    "imports"
+  ],
+  [
+    "feature:coding",
+    "store:adaptationsStore",
     "imports"
   ],
   [
@@ -3862,6 +3837,11 @@
   [
     "feature:coding",
     "store:labelPackStore",
+    "imports"
+  ],
+  [
+    "feature:coding",
+    "store:moduleScanStore",
     "imports"
   ],
   [
@@ -3891,53 +3871,8 @@
   ],
   [
     "feature:connection",
-    "core:elm327/Elm327Client",
-    "imports"
-  ],
-  [
-    "feature:connection",
-    "core:obd/protocols",
-    "imports"
-  ],
-  [
-    "feature:connection",
-    "core:session/DiagnosticSession",
-    "imports"
-  ],
-  [
-    "feature:connection",
-    "core:transport/MockTransport",
-    "imports"
-  ],
-  [
-    "feature:connection",
-    "core:transport/Transport",
-    "imports"
-  ],
-  [
-    "feature:connection",
-    "core:transport/recordingTransport",
-    "imports"
-  ],
-  [
-    "feature:connection",
-    "core:transport/scenarios",
-    "imports"
-  ],
-  [
-    "feature:connection",
     "doc:features/connection",
     "named"
-  ],
-  [
-    "feature:connection",
-    "feature:onboarding",
-    "imports"
-  ],
-  [
-    "feature:connection",
-    "store:activeProfile",
-    "imports"
   ],
   [
     "feature:connection",
@@ -3947,11 +3882,6 @@
   [
     "feature:connection",
     "store:errorLogStore",
-    "imports"
-  ],
-  [
-    "feature:connection",
-    "store:garageStore",
     "imports"
   ],
   [
@@ -3971,22 +3901,7 @@
   ],
   [
     "feature:connection",
-    "store:toastStore",
-    "imports"
-  ],
-  [
-    "feature:connection",
-    "transport:BleTransport",
-    "imports"
-  ],
-  [
-    "feature:connection",
     "transport:SppTransport",
-    "imports"
-  ],
-  [
-    "feature:connection",
-    "transport:TcpTransport",
     "imports"
   ],
   [
@@ -4002,11 +3917,6 @@
   [
     "feature:connection",
     "transport:permissions",
-    "imports"
-  ],
-  [
-    "feature:connection",
-    "vehicle:resolve",
     "imports"
   ],
   [
@@ -4376,17 +4286,17 @@
   ],
   [
     "feature:fault-codes",
-    "feature:vehicle-select",
-    "imports"
-  ],
-  [
-    "feature:fault-codes",
     "lib:dtcReport",
     "imports"
   ],
   [
     "feature:fault-codes",
     "lib:saveFile",
+    "imports"
+  ],
+  [
+    "feature:fault-codes",
+    "store:activeProfile",
     "imports"
   ],
   [
@@ -4711,11 +4621,6 @@
   ],
   [
     "feature:live-charts",
-    "feature:onboarding",
-    "imports"
-  ],
-  [
-    "feature:live-charts",
     "lib:format",
     "imports"
   ],
@@ -4788,11 +4693,6 @@
     "feature:live-data",
     "doc:features/live-data",
     "named"
-  ],
-  [
-    "feature:live-data",
-    "feature:vehicle-select",
-    "imports"
   ],
   [
     "feature:live-data",
@@ -4981,22 +4881,17 @@
   ],
   [
     "feature:module-scan",
-    "doc:features/module-scan",
-    "named"
-  ],
-  [
-    "feature:module-scan",
-    "feature:vehicle-select",
-    "imports"
-  ],
-  [
-    "feature:module-scan",
     "lib:format",
     "imports"
   ],
   [
     "feature:module-scan",
     "lib:saveFile",
+    "imports"
+  ],
+  [
+    "feature:module-scan",
+    "store:activeProfile",
     "imports"
   ],
   [
@@ -5012,6 +4907,11 @@
   [
     "feature:module-scan",
     "store:historyStore",
+    "imports"
+  ],
+  [
+    "feature:module-scan",
+    "store:moduleScanStore",
     "imports"
   ],
   [
@@ -5081,11 +4981,6 @@
   ],
   [
     "feature:onboarding",
-    "feature:vehicle-select",
-    "imports"
-  ],
-  [
-    "feature:onboarding",
     "store:dtcStore",
     "imports"
   ],
@@ -5097,6 +4992,11 @@
   [
     "feature:onboarding",
     "store:sessionStore",
+    "imports"
+  ],
+  [
+    "feature:onboarding",
+    "store:vehicleStore",
     "imports"
   ],
   [
@@ -5301,7 +5201,7 @@
   ],
   [
     "feature:routines",
-    "feature:vehicle-select",
+    "store:activeProfile",
     "imports"
   ],
   [
@@ -5371,12 +5271,12 @@
   ],
   [
     "feature:sensor-tests",
-    "feature:vehicle-select",
+    "lib:format",
     "imports"
   ],
   [
     "feature:sensor-tests",
-    "lib:format",
+    "store:activeProfile",
     "imports"
   ],
   [
@@ -5411,7 +5311,7 @@
   ],
   [
     "feature:service-reset",
-    "feature:vehicle-select",
+    "store:activeProfile",
     "imports"
   ],
   [
@@ -5452,11 +5352,6 @@
   [
     "feature:settings",
     "core:transport/logReplay",
-    "imports"
-  ],
-  [
-    "feature:settings",
-    "feature:connection",
     "imports"
   ],
   [
@@ -5636,11 +5531,6 @@
   ],
   [
     "feature:trip-recording",
-    "feature:vehicle-select",
-    "imports"
-  ],
-  [
-    "feature:trip-recording",
     "lib:format",
     "imports"
   ],
@@ -5692,6 +5582,11 @@
   [
     "feature:trip-recording",
     "store:toastStore",
+    "imports"
+  ],
+  [
+    "feature:trip-recording",
+    "store:vehicleStore",
     "imports"
   ],
   [
@@ -5787,11 +5682,6 @@
   [
     "feature:vehicle-select",
     "service:notify",
-    "imports"
-  ],
-  [
-    "feature:vehicle-select",
-    "store:activeProfile",
     "imports"
   ],
   [
@@ -6120,6 +6010,11 @@
     "imports"
   ],
   [
+    "lib:storeLinks",
+    "ui:GuideLinks",
+    "named"
+  ],
+  [
     "lib:timeline",
     "doc:plans/16-per-car-timeline",
     "named"
@@ -6181,6 +6076,11 @@
   ],
   [
     "screen:_layout",
+    "feature:maintenance",
+    "serves"
+  ],
+  [
+    "screen:_layout",
     "store:errorLogStore",
     "imports"
   ],
@@ -6218,6 +6118,11 @@
     "screen:adaptations",
     "feature:adaptations",
     "serves"
+  ],
+  [
+    "screen:adaptations",
+    "store:adaptationsStore",
+    "named"
   ],
   [
     "screen:adapter-health",
@@ -6267,11 +6172,6 @@
   [
     "screen:ai-diagnose",
     "feature:coding",
-    "serves"
-  ],
-  [
-    "screen:ai-diagnose",
-    "feature:connection",
     "serves"
   ],
   [
@@ -6445,6 +6345,11 @@
     "serves"
   ],
   [
+    "screen:index",
+    "feature:onboarding",
+    "serves"
+  ],
+  [
     "screen:info",
     "doc:features/vehicle-info",
     "named"
@@ -6498,16 +6403,6 @@
     "screen:maintenance",
     "feature:maintenance",
     "serves"
-  ],
-  [
-    "screen:module-scan",
-    "core:tp20/tp20Scan",
-    "named"
-  ],
-  [
-    "screen:module-scan",
-    "doc:features/module-scan",
-    "named"
   ],
   [
     "screen:module-scan",
@@ -6745,6 +6640,11 @@
     "imports"
   ],
   [
+    "store:adaptationsStore",
+    "doc:features/adaptations",
+    "named"
+  ],
+  [
     "store:dtcStore",
     "core:obd/dtc",
     "imports"
@@ -6933,6 +6833,31 @@
     "store:liveDataStore",
     "doc:features/live-data",
     "named"
+  ],
+  [
+    "store:moduleScanStore",
+    "core:tp20/tp20Scan",
+    "imports"
+  ],
+  [
+    "store:moduleScanStore",
+    "core:uds/discoverModules",
+    "imports"
+  ],
+  [
+    "store:moduleScanStore",
+    "core:uds/udsModule",
+    "imports"
+  ],
+  [
+    "store:moduleScanStore",
+    "vehicle:types",
+    "imports"
+  ],
+  [
+    "store:moduleScanStore",
+    "vehicle:userVehicle",
+    "imports"
   ],
   [
     "store:onboardingStore",
@@ -7196,16 +7121,6 @@
   ],
   [
     "ui:AppSplash",
-    "feature:maintenance",
-    "imports"
-  ],
-  [
-    "ui:AppSplash",
-    "feature:vehicle-select",
-    "imports"
-  ],
-  [
-    "ui:AppSplash",
     "store:garageStore",
     "imports"
   ],
@@ -7217,6 +7132,11 @@
   [
     "ui:AppSplash",
     "store:settingsStore",
+    "imports"
+  ],
+  [
+    "ui:AppSplash",
+    "store:vehicleStore",
     "imports"
   ],
   [
@@ -7241,6 +7161,41 @@
   ],
   [
     "ui:Gauge",
+    "ui:usePalette",
+    "imports"
+  ],
+  [
+    "ui:GuideLinks",
+    "doc:plans/19-ai-provider-presets",
+    "named"
+  ],
+  [
+    "ui:GuideLinks",
+    "doc:plans/README",
+    "named"
+  ],
+  [
+    "ui:GuideLinks",
+    "ui:SegmentedControl",
+    "imports"
+  ],
+  [
+    "ui:GuideLinks",
+    "vehicle:faultGuides",
+    "imports"
+  ],
+  [
+    "ui:HintCard",
+    "store:onboardingStore",
+    "imports"
+  ],
+  [
+    "ui:HintCard",
+    "ui:SegmentedControl",
+    "imports"
+  ],
+  [
+    "ui:HintCard",
     "ui:usePalette",
     "imports"
   ],

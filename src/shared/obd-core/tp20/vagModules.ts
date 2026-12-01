@@ -21,5 +21,7 @@ export const VAG_MODULE_NAMES: Record<number, string> = {
 };
 
 export function vagModuleName(address: number): string {
-  return VAG_MODULE_NAMES[address] ?? `Address ${address.toString(16).padStart(2, '0').toUpperCase()}`;
+  return (
+    VAG_MODULE_NAMES[address] ?? `Address ${address.toString(16).padStart(2, '0').toUpperCase()}`
+  );
 }

@@ -62,7 +62,9 @@ Initializing… / Connected / Error` with an icon and colour per `ConnState`;
 ## First run
 
 The Connect tab shows a three-step **first-run card** (`FirstRunCard`, see
-[onboarding](./onboarding.md)) in place of the old "Getting started" hint:
+[onboarding](./onboarding.md)) in place of the old "Getting started" hint. The route composes it in:
+`src/app/index.tsx` renders `<ConnectionScreen firstRun={<FirstRunCard />} />`, so this slice does
+not import the onboarding slice (plan 36):
 
 1. **Pick your car** — done when `vehicleStore.selectedProfileId !== 'generic'`, or when the user taps
    **Use Auto / Generic** on the card (recorded as the dismissed hint id `first-run-generic-ok`).
@@ -120,7 +122,9 @@ no-op.
 
 ## api (service layer)
 
-- `connectionService` (`api/connectionService.ts`, exported as a namespace from the slice) —
+- `connectionService` (`src/shared/connection/connectionService.ts`; Settings and the backup slice
+  use it too, so it lives in shared since plan 36 — import it as
+  `import * as connectionService from '@/shared/connection/connectionService'`) —
   `connect(target?: ConnectTarget)` builds the `Transport` (`BleTransport` for `{ deviceId }`, a
   `TcpTransport` to `settings.wifi` for the Wi-Fi source, an `SppTransport` to the paired
   `{ deviceId }` for the Classic Bluetooth source, or a `MockTransport` over the simulated car per
@@ -141,9 +145,9 @@ no-op.
   `setWebBluetooth(bt?)` (the browser build and its test seam, plan 28), and the
   simulator dev hooks under `__sim`
   (Settings → Developer & simulator). Link-loss, auto-reconnect and the flap guard live here too (below).
-- Pure helpers, unit-tested: `reconnect.ts` (`runReconnect`), `flapGuard.ts`
-  (`pruneDrops`, `shouldAutoReconnect`), `diagnoseFailure.ts` (`diagnoseFailure`,
-  `formatDiagnosticsReport`, `formatLogLine`).
+- Pure helpers, unit-tested, beside the service in `src/shared/connection/`: `reconnect.ts`
+  (`runReconnect`), `flapGuard.ts` (`pruneDrops`, `shouldAutoReconnect`), `diagnoseFailure.ts`
+  (`diagnoseFailure`, `formatDiagnosticsReport`, `formatLogLine`).
 
 ## model
 
@@ -169,7 +173,7 @@ no-op.
   device, the link kind and the start time), `setStage` and `setLink`. Written by
   `connectionService.connectInternal`; read by the diagnostics panel and by the adapter-health
   JSON report (`link`, `service`, `writeWithoutResponse`, `mtu`). `ConnectStage` is defined here
-  and re-exported by `api/diagnoseFailure.ts`.
+  and re-exported by `shared/connection/diagnoseFailure.ts`.
 
 ## Behavior
 
@@ -223,7 +227,7 @@ no-op.
     injected timers. When all three attempts fail the session ends in `error` (so the diagnostics
     panel stays up) with "Auto-reconnect failed after 3 attempts. … Last error: _cause_" — the last
     attempt's message is kept so the classifier can still name the cause.
-- **Flap guard** (`api/flapGuard.ts`, pure): `handleUnexpectedDrop()` pushes `Date.now()` onto a
+- **Flap guard** (`shared/connection/flapGuard.ts`, pure): `handleUnexpectedDrop()` pushes `Date.now()` onto a
   module-level `dropsAt`, prunes it to the last `FLAP_WINDOW_MS` (60 s), and only starts
   auto-reconnect while `shouldAutoReconnect(dropsAt, now)` — fewer than `MAX_DROPS_PER_WINDOW` (3)
   drops in the window, counting the one being handled. So the 1st and 2nd drop in a minute
@@ -473,7 +477,7 @@ optionalServices: OBD_SERVICE_UUIDS })` — the four ELM327 services now live in
   Classic Bluetooth attempt, and the furthest stage reached, with
   **Copy details**
   (`Share.share({ message })` — no clipboard dependency) and **Open error log** (`/error-log`).
-- The rules are the pure `api/diagnoseFailure.ts` (`diagnoseFailure(input): FailureDiagnosis`),
+- The rules are the pure `shared/connection/diagnoseFailure.ts` (`diagnoseFailure(input): FailureDiagnosis`),
   first match wins. Stages: `bluetooth | transport | init | probe | identify` (the `transport` chip
   reads "Wi-Fi link" for the Wi-Fi source and "Classic Bluetooth link" for the Classic Bluetooth
   source — `stageLabel(stage, source)`).

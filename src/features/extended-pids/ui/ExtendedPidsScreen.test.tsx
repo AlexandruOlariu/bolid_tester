@@ -2,7 +2,6 @@
  *  measuring groups (resolved from the simulated engine part number), "Chart group" / "Chart this"
  *  adding chart panels, "Log group" recording only that group's DIDs, cards going back to live
  *  values once a log stops, and no DID registration while the screen is not focused. */
-import React from 'react';
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react-native';
 import { renderWithProviders } from '@test/renderWithProviders';
 import { connectSimulator, settleFirstPollSweep } from '@test/simulator';

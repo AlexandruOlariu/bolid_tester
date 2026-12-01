@@ -1,7 +1,6 @@
 /** The notification permission flow (plan 09). iOS shows the system prompt exactly once; after a
  *  denial `requestPermissionsAsync` does nothing, so the screen reads the live state on open and,
  *  when the OS will not ask again, offers "Open settings" instead of a dead "Enable" button. */
-import React from 'react';
 import { Linking, Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';

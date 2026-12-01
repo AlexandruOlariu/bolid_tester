@@ -1,4 +1,3 @@
-import React from 'react';
 import { Screen } from '@/shared/ui';
 import { useTranslation } from '@/shared/i18n';
 import { useBackToSettings } from '../hooks/useBackToSettings';

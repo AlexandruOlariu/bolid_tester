@@ -24,18 +24,23 @@ export interface BluetoothState {
  *  the browser's chooser reports the radio itself (plan 28) — to avoid touching native BLE. */
 export function useBluetoothState(enabled = true): BluetoothState {
   const [state, setState] = useState<State>(State.Unknown);
+  // Switching off forgets the last radio state (adjusted during render, not in the effect).
+  const [wasEnabled, setWasEnabled] = useState(enabled);
+  if (wasEnabled !== enabled) {
+    setWasEnabled(enabled);
+    if (!enabled) setState(State.Unknown);
+  }
 
   useEffect(() => {
-    if (!enabled) {
-      setState(State.Unknown);
-      return;
-    }
+    if (!enabled) return;
     let sub: { remove: () => void } | undefined;
     try {
       sub = getBleManager().onStateChange((s) => setState(s), true);
     } catch (e) {
       // BleManager can throw on unsupported platforms (e.g. web/Expo Go without the native module).
       logError({ source: 'connection/bluetooth', error: e, severity: 'warning' });
+      // The native module's own answer: there is no radio to subscribe to.
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- result of the platform call
       setState(State.Unsupported);
     }
     return () => sub?.remove();

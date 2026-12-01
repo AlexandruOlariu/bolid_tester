@@ -1,4 +1,3 @@
-import React from 'react';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { renderWithProviders } from '@test/renderWithProviders';
 import { NOT_ON_WEB_YET, hideToast, showToast } from '@/shared/state/toastStore';

@@ -1,6 +1,5 @@
 /** Charts (plan 14): the panel picker offers the Golf's extended DIDs next to the Mode 01 PIDs, a
  *  picked DID plots live with its label, and a car without DIDs offers none. */
-import React from 'react';
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react-native';
 import { renderWithProviders } from '@test/renderWithProviders';
 import { setMockWindow, TABLET_WINDOW } from '@test/mocks/window';

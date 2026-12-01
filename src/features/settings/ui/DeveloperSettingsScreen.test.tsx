@@ -1,7 +1,6 @@
 /** Settings → Developer & simulator (plan 07, `/settings-developer`): the adapter source and its
  *  sections, the simulator controls, the adapter log and its replay-fixture export, the feedback
  *  bundle preview, the test crash report, Show hints again and Reset all app data. */
-import React from 'react';
 import { Alert, Platform } from 'react-native';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { renderWithProviders } from '@test/renderWithProviders';
@@ -9,7 +8,7 @@ import { mockPush } from '@test/mocks/router';
 import { connectSimulator } from '@test/simulator';
 import { useSettingsStore } from '@/shared/state/settingsStore';
 import { useSessionStore } from '@/shared/state/sessionStore';
-import { connect, disconnect } from '@/features/connection/api/connectionService';
+import { connect, disconnect } from '@/shared/connection/connectionService';
 import { APP_VERSION } from '@/shared/lib/appInfo';
 import {
   ADAPTER_LOG_CAPACITY,

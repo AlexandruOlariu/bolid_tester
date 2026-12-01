@@ -17,7 +17,7 @@ import { buildScenario } from '@/shared/obd-core/transport/scenarios';
 import { setLanguage } from '@/shared/i18n';
 import { useSessionStore } from '@/shared/state/sessionStore';
 import { useSettingsStore } from '@/shared/state/settingsStore';
-import { useVehicleStore } from '@/features/vehicle-select/model/vehicleStore';
+import { useVehicleStore } from '@/shared/state/vehicleStore';
 import { runTriageOnly, startAgentRun } from './agentService';
 import { createDriverGate } from './driverGate';
 

@@ -2,8 +2,8 @@ import { useCallback, useState } from 'react';
 import { useRouter } from 'expo-router';
 import { useSessionStore } from '@/shared/state/sessionStore';
 import { useSettingsStore } from '@/shared/state/settingsStore';
-import * as connectionService from '../api/connectionService';
-import type { ConnectTarget } from '../api/connectionService';
+import * as connectionService from '@/shared/connection/connectionService';
+import type { ConnectTarget } from '@/shared/connection/connectionService';
 
 export function useConnect() {
   const router = useRouter();

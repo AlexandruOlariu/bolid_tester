@@ -2,7 +2,6 @@
  *  lands a moment later, so the splash shows no words and stays up until the root layout reports the
  *  language applied — a Romanian phone never reads an English frame. Plain React Native (no Tamagui),
  *  so it renders without the providers. */
-import React from 'react';
 import { act, render, screen } from '@testing-library/react-native';
 import { i18n } from '@/shared/i18n';
 import { AppSplash } from './AppSplash';

@@ -3,7 +3,6 @@
  *  no DIDs (a stale chart panel on the Punto) or on the K-line Passat. A throwing extended read
  *  never costs the sweep its Mode 01 values, and the engine part number is read when the active
  *  profile gains DIDs after connect. */
-import React from 'react';
 import { act, render, waitFor } from '@testing-library/react-native';
 import { connectSimulator } from '@test/simulator';
 import { adapterLogSnapshot } from '@/shared/state/adapterLog';

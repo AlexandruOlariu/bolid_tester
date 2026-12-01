@@ -1,7 +1,6 @@
 /** Trips screen per-car filter (plan 06): the chips filter the saved trips, and a filter whose car
  *  loses its last trip falls back to "All cars" instead of leaving an empty, unclearable list. Open
  *  goes to the trip detail screen (plan 17); distances are metric only. */
-import React from 'react';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { renderWithProviders } from '@test/renderWithProviders';
 import { mockPush } from '@test/mocks/router';

@@ -1,8 +1,10 @@
-import React from 'react';
 import { YStack, Button, Paragraph, Spinner, Text } from 'tamagui';
 import { HIT_SLOP } from '@/shared/ui';
 import { useTranslation } from '@/shared/i18n';
-import { isWebBluetoothSupported, switchAdapterSource } from '../api/connectionService';
+import {
+  isWebBluetoothSupported,
+  switchAdapterSource,
+} from '@/shared/connection/connectionService';
 import { Panel } from '../styles/connection.styles';
 
 /** The browser-support note under the Web Bluetooth button (an i18n key, plan 11). */

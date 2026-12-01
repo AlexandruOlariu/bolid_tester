@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Sheet, YStack, XStack, Text, Paragraph, Button, Input } from 'tamagui';
 import { HIT_SLOP } from '@/shared/ui';
 import { Check } from 'lucide-react-native';
@@ -74,7 +74,7 @@ export function LoginForm({
   onCancel: () => void;
 }) {
   const { t } = useTranslation('adaptations');
-  const [code, setCode] = useState(prefill ? formatLoginCode(prefill.code) : '');
+  const [code, setCode] = useState(() => (prefill ? formatLoginCode(prefill.code) : ''));
   const [wsc, setWsc] = useState(prefill?.wsc ? String(prefill.wsc) : '');
   const [reveal, setReveal] = useState(false);
   const [remember, setRemember] = useState(false);

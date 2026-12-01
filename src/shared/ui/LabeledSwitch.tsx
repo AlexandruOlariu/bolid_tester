@@ -1,4 +1,3 @@
-import React from 'react';
 import { Paragraph, Switch, XStack, type SizeTokens } from 'tamagui';
 import { HIT_SLOP } from './SegmentedControl';
 

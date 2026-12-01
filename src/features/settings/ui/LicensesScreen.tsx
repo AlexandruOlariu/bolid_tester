@@ -1,9 +1,9 @@
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Linking, Platform } from 'react-native';
 import { YStack, XStack, Card, Text, Paragraph, Button, Input } from 'tamagui';
 import { Screen, HIT_SLOP, monoFontFamily } from '@/shared/ui';
 import { LICENSES_URL } from '@/shared/lib/appInfo';
-import { logError } from '@/shared/state/errorLogStore';
+import { logError, asyncHandler } from '@/shared/state/errorLogStore';
 import { formatNumber } from '@/shared/lib/format';
 import { useTranslation } from '@/shared/i18n';
 import {
@@ -145,11 +145,11 @@ export function LicensesScreen({ data = THIRD_PARTY_LICENSES }: { data?: License
         size="$3"
         hitSlop={HIT_SLOP}
         accessibilityLabel={t('licenses.onlineA11y')}
-        onPress={() =>
+        onPress={asyncHandler('settings', () =>
           Linking.openURL(LICENSES_URL).catch((e: unknown) =>
             logError({ source: 'settings/licenses', error: e, severity: 'warning' }),
-          )
-        }
+          ),
+        )}
       >
         {t('licenses.online')}
       </Button>

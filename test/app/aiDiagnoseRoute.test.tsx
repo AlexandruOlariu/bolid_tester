@@ -12,7 +12,7 @@ import {
 } from '@/shared/obd-core';
 import { getVehicleProfile } from '@/shared/vehicles';
 import { AGENT_CONTRIBUTIONS, SIM_REV_HOLD_MS, onDriverAnswer } from '@/app/ai-diagnose';
-import { connectionService } from '@/features/connection';
+import * as connectionService from '@/shared/connection/connectionService';
 
 /** The 21 capability skills of the spec's catalog (plan 34b): one per app feature the agent reads. */
 const CAPABILITY_SKILLS = [

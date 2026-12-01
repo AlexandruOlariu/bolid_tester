@@ -16,7 +16,7 @@ import {
   type UserVehicle,
 } from '@/shared/vehicles';
 import { simulatorSourceFor } from '@/shared/vehicles/resolve';
-import { useVehicleStore } from '../model/vehicleStore';
+import { useVehicleStore } from '@/shared/state/vehicleStore';
 import { translate } from '@/shared/i18n';
 
 /** Requires a connected session. Creates a garage car from the live `SessionInfo` (or re-learns

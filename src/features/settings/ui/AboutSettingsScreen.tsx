@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Linking, Platform } from 'react-native';
 import { useRouter } from 'expo-router';
 import { YStack, Text, Paragraph } from 'tamagui';
 import { Screen } from '@/shared/ui';
-import { logError } from '@/shared/state/errorLogStore';
+import { logError, asyncHandler } from '@/shared/state/errorLogStore';
 import {
   ANDROID_PACKAGE,
   APP_BUILD,
@@ -92,11 +92,11 @@ export function AboutSettingsScreen() {
           title={t('about.docs')}
           accessibilityLabel={t('about.docsA11y')}
           trailing="↗"
-          onPress={() =>
+          onPress={asyncHandler('settings', () =>
             Linking.openURL(DOCS_URL).catch((e: unknown) =>
               logError({ source: 'settings/about', error: e, severity: 'warning' }),
-            )
-          }
+            ),
+          )}
         />
       </SettingsRowGroup>
 

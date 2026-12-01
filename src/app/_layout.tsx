@@ -1,4 +1,3 @@
-import React from 'react';
 import { Platform, useColorScheme, View } from 'react-native';
 import { Tabs } from 'expo-router';
 import { useTranslation } from '@/shared/i18n';
@@ -26,10 +25,14 @@ import {
   useLayoutClass,
   usesSideRail,
 } from '@/shared/ui';
-import { AppSplash } from '@/shared/ui/AppSplash';
+import { AppSplash, type Hydratable } from '@/shared/ui/AppSplash';
+import { useMaintenanceStore } from '@/features/maintenance/model/maintenanceStore';
 import { useLanguageSync } from '@/shared/i18n/useLanguageSync';
 import { EngineHost } from '@/features/engine-host';
 import { SimulatorBanner } from '@/features/connection';
+
+/** Feature stores the splash waits for besides the shared ones (the maintenance logbook). */
+const SPLASH_FEATURE_STORES: readonly Hydratable[] = [useMaintenanceStore];
 
 // Capture uncaught errors & unhandled rejections into the in-app error log, once, at app start.
 installGlobalErrorHandlers();
@@ -294,7 +297,7 @@ export default function RootLayout() {
             <Toast />
             {/* The browser's Alert.alert (react-native-web's is a no-op); nothing on the phone. */}
             <AlertDialog />
-            <AppSplash ready={languageReady} />
+            <AppSplash ready={languageReady} extraStores={SPLASH_FEATURE_STORES} />
           </RootErrorBoundary>
         </View>
       </Theme>

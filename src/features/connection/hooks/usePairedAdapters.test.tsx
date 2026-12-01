@@ -7,10 +7,10 @@ import {
   checkClassicBluetoothPermissions,
   requestClassicBluetoothPermissions,
 } from '@/shared/transports/ble/permissions';
-import { listPairedAdapters } from '../api/connectionService';
+import { listPairedAdapters } from '@/shared/connection/connectionService';
 import { usePairedAdapters } from './usePairedAdapters';
 
-jest.mock('../api/connectionService', () => ({
+jest.mock('@/shared/connection/connectionService', () => ({
   listPairedAdapters: jest.fn(async () => [{ address: '00:11:22:33:44:55', name: 'OBDII' }]),
 }));
 

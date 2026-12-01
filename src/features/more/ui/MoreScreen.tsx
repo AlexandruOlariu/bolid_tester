@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { YStack, XStack, Paragraph, H4, Spinner, Text, Input } from 'tamagui';
 import { useRouter } from 'expo-router';
 import {
@@ -39,6 +39,7 @@ import {
   type MoreEntry,
 } from '../model/sections';
 import { useTranslation } from '@/shared/i18n';
+import { asyncHandler } from '@/shared/state/errorLogStore';
 
 /** The lucide icon for each `IconName` (kept here so the model stays icon-free and node-testable). */
 const ICONS: Record<IconName, typeof LineChart> = {
@@ -164,7 +165,7 @@ export function MoreScreen() {
       if (result === 'available') {
         appAlert(t('updates.availableTitle'), t('updates.availableBody'), [
           { text: t('updates.later'), style: 'cancel' },
-          { text: t('updates.update'), onPress: () => fetchAndReload() },
+          { text: t('updates.update'), onPress: asyncHandler('more', fetchAndReload) },
         ]);
       } else if (result === 'up-to-date') {
         appAlert(t('updates.upToDateTitle'), t('updates.upToDateBody'));
@@ -177,7 +178,8 @@ export function MoreScreen() {
   };
 
   const pressFor = (entry: MoreEntry): (() => void) | undefined => {
-    if (entry.action === 'check-updates') return checking ? undefined : onCheckUpdates;
+    if (entry.action === 'check-updates')
+      return checking ? undefined : asyncHandler('more', onCheckUpdates);
     const route = entry.route;
     return route ? () => router.push(route) : undefined;
   };

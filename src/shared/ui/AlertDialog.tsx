@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 import { Pressable, View } from 'react-native';
 import { XStack, YStack, Text, Paragraph, Button } from 'tamagui';
 import { HIT_SLOP } from './SegmentedControl';

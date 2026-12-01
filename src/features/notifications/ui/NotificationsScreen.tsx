@@ -1,4 +1,3 @@
-import React from 'react';
 import { YStack, Paragraph, H4, Button } from 'tamagui';
 import { Screen, LabeledSwitch } from '@/shared/ui';
 import { useNotificationsStore } from '../model/notificationsStore';

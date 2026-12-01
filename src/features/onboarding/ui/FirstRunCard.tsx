@@ -1,9 +1,9 @@
-import React, { useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { useRouter } from 'expo-router';
 import { Button, Card, Paragraph, Text, XStack, YStack } from 'tamagui';
 import { CheckCircle2, ChevronRight, Circle, X } from 'lucide-react-native';
 import { useSessionStore } from '@/shared/state/sessionStore';
-import { useVehicleStore } from '@/features/vehicle-select/model/vehicleStore';
+import { useVehicleStore } from '@/shared/state/vehicleStore';
 import { useDtcStore } from '@/shared/state/dtcStore';
 import { useOnboardingStore } from '@/shared/state/onboardingStore';
 import {
@@ -40,11 +40,11 @@ export function FirstRunCard() {
   const complete = firstRunComplete(input);
   // Whether every step was already done on the previous render: auto-dismiss on the change to
   // complete only, not merely because the steps are done (see the doc comment).
-  const wasComplete = useRef(complete);
+  const wasCompleteRef = useRef(complete);
 
   useEffect(() => {
-    if (complete && !wasComplete.current && !hidden) dismiss(FIRST_RUN_HINT_ID);
-    wasComplete.current = complete;
+    if (complete && !wasCompleteRef.current && !hidden) dismiss(FIRST_RUN_HINT_ID);
+    wasCompleteRef.current = complete;
   }, [complete, hidden, dismiss]);
 
   const palette = usePalette();

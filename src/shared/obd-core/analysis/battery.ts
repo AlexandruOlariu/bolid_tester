@@ -44,7 +44,14 @@ export function analyzeBattery(samples: VSample[]): BatteryReport {
   const notes: string[] = [];
   const vs = samples.map((s) => s.v).filter((v) => Number.isFinite(v) && v > 0);
   if (vs.length === 0) {
-    return { restingV: null, crankingDipV: null, chargingV: null, socPct: null, verdict: 'unknown', notes: ['No voltage samples.'] };
+    return {
+      restingV: null,
+      crankingDipV: null,
+      chargingV: null,
+      socPct: null,
+      verdict: 'unknown',
+      notes: ['No voltage samples.'],
+    };
   }
 
   const firstChargeIdx = samples.findIndex((s) => s.v >= CHARGING_MIN);
@@ -79,8 +86,10 @@ export function analyzeBattery(samples: VSample[]): BatteryReport {
 
   if (chargingV != null) {
     const chargingOk = chargingV >= 13.6 && chargingV <= 14.8;
-    if (chargingV < 13.6) notes.push(`Charging only ${chargingV.toFixed(1)} V — possible weak alternator/regulator.`);
-    else if (chargingV > 14.8) notes.push(`Charging ${chargingV.toFixed(1)} V — high; check the regulator.`);
+    if (chargingV < 13.6)
+      notes.push(`Charging only ${chargingV.toFixed(1)} V — possible weak alternator/regulator.`);
+    else if (chargingV > 14.8)
+      notes.push(`Charging ${chargingV.toFixed(1)} V — high; check the regulator.`);
     else notes.push(`Alternator charging at ${chargingV.toFixed(1)} V — normal.`);
     // With no resting/cranking data, base the verdict on the charging voltage alone.
     if (verdict === 'unknown') verdict = chargingOk ? 'good' : 'fair';

@@ -1,10 +1,10 @@
-import React, { useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { YStack, XStack, Paragraph, H4, Button, Input } from 'tamagui';
 import { useRouter } from 'expo-router';
 import { Screen, UnlockBadge, VerificationBadge, HIT_SLOP, AccessibleSwitch } from '@/shared/ui';
 import { useUnlockStatus } from '@/shared/security';
 import type { AdaptationChannel } from '@/shared/vehicles';
-import { useAdaptationsStore } from '../model/adaptationsStore';
+import { useAdaptationsStore } from '@/shared/state/adaptationsStore';
 import {
   KwpSessionCacheContext,
   newKwpSessionCache,
@@ -14,6 +14,7 @@ import {
 import { LoginSheet } from './LoginSheet';
 import { useTranslation } from '@/shared/i18n';
 import { formatTime } from '@/shared/lib/format';
+import { asyncHandler } from '@/shared/state/errorLogStore';
 
 /** The honest K-line limit (plan 22): shown on a K-line link, where only KWP2000 modules answer. */
 export const KWP1281_LIMIT =
@@ -147,7 +148,12 @@ function ChannelRow({ ch }: { ch: AdaptationChannel }) {
         </XStack>
       ) : null}
       <XStack gap="$2">
-        <Button size="$3" hitSlop={HIT_SLOP} disabled={running} onPress={() => read(ch)}>
+        <Button
+          size="$3"
+          hitSlop={HIT_SLOP}
+          disabled={running}
+          onPress={asyncHandler('adaptations', () => read(ch))}
+        >
           {t('row.read')}
         </Button>
         {!writable ? (
@@ -201,7 +207,7 @@ function ChannelRow({ ch }: { ch: AdaptationChannel }) {
                   hitSlop={HIT_SLOP}
                   theme="red"
                   disabled={running}
-                  onPress={confirmWrite}
+                  onPress={asyncHandler('adaptations', confirmWrite)}
                 >
                   {t('row.confirmWrite')}
                 </Button>
@@ -270,7 +276,7 @@ export function AdaptationsScreen() {
   const lastResult = useAdaptationsStore((s) => s.lastResult);
   const router = useRouter();
   // One KWP session cache for this screen session, shared by every row (plan 22).
-  const kwpCache = useRef(newKwpSessionCache()).current;
+  const [kwpCache] = useState(newKwpSessionCache);
 
   const kwp1281 = kline ? (
     <YStack gap="$2">
@@ -317,11 +323,11 @@ export function AdaptationsScreen() {
       </XStack>
       {kwp1281}
       {lastResult ? <Paragraph>{lastResult}</Paragraph> : null}
-      <KwpSessionCacheContext.Provider value={kwpCache}>
+      <KwpSessionCacheContext value={kwpCache}>
         {channels.map((ch) => (
           <ChannelRow key={`${ch.reqHeader}:${ch.did}`} ch={ch} />
         ))}
-      </KwpSessionCacheContext.Provider>
+      </KwpSessionCacheContext>
     </Screen>
   );
 }

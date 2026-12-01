@@ -11,7 +11,7 @@ jest.mock('expo-file-system/legacy', () => ({
 // The trip CSV goes through the same legacy entry point: no document directory, so stopRecording
 // skips the file and keeps the summary.
 
-import { useVehicleStore } from '@/features/vehicle-select/model/vehicleStore';
+import { useVehicleStore } from '@/shared/state/vehicleStore';
 import { stopRecording } from '../hooks/useTripRecorder';
 import {
   tripCarKey,

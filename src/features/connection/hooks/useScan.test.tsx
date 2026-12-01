@@ -11,8 +11,8 @@ import { scanBlockedMessage, useScan } from './useScan';
 function fakeManager(state: State) {
   return {
     state: jest.fn(async () => state),
-    startDeviceScan: jest.fn(),
-    stopDeviceScan: jest.fn(),
+    startDeviceScan: jest.fn(async () => undefined),
+    stopDeviceScan: jest.fn(async () => undefined),
     connectedDevices: jest.fn(async () => []),
   } as unknown as BleManager;
 }

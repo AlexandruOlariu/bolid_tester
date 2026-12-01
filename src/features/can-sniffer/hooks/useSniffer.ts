@@ -12,7 +12,7 @@ export function useSniffer() {
   const session = useSessionStore((s) => s.session);
   const status = useSessionStore((s) => s.status);
   const { exportCapture, busy } = useSnifferExport();
-  const controller = useRef<SnifferController | null>(null);
+  const controllerRef = useRef<SnifferController | null>(null);
 
   const available = !!session && status === 'connected';
   // Over Classic Bluetooth (SPP) the link only carries prompt-terminated replies, so ATMA cannot
@@ -24,19 +24,19 @@ export function useSniffer() {
   useEffect(() => {
     if (!session) return;
     const c = new SnifferController(session);
-    controller.current = c;
+    controllerRef.current = c;
     return () => {
       c.dispose();
-      if (controller.current === c) controller.current = null;
+      if (controllerRef.current === c) controllerRef.current = null;
     };
   }, [session]);
 
   const start = useCallback(async () => {
-    await controller.current?.start();
+    await controllerRef.current?.start();
   }, []);
 
   const stop = useCallback(async () => {
-    await controller.current?.stop();
+    await controllerRef.current?.stop();
   }, []);
 
   /** Share the finished capture. Refused (null) while running and when nothing was captured. */

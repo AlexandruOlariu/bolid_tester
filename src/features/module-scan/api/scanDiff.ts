@@ -46,7 +46,10 @@ export interface ScanDiff {
 /** DTC identity within a module: SAE code + failure-type suffix (its display form). */
 const dtcKey = (d: SavedScanDtc): string => d.display;
 
-function faultDelta(from: SavedScanDtc[], to: SavedScanDtc[]): { appeared: SavedScanDtc[]; cleared: SavedScanDtc[] } {
+function faultDelta(
+  from: SavedScanDtc[],
+  to: SavedScanDtc[],
+): { appeared: SavedScanDtc[]; cleared: SavedScanDtc[] } {
   const fromKeys = new Set(from.map(dtcKey));
   const toKeys = new Set(to.map(dtcKey));
   return {
@@ -55,7 +58,10 @@ function faultDelta(from: SavedScanDtc[], to: SavedScanDtc[]): { appeared: Saved
   };
 }
 
-function diffModule(before: SavedScanModule | undefined, after: SavedScanModule | undefined): ModuleDiff {
+function diffModule(
+  before: SavedScanModule | undefined,
+  after: SavedScanModule | undefined,
+): ModuleDiff {
   // Added: only in the newer scan.
   if (!before && after) {
     return {
@@ -87,7 +93,8 @@ function diffModule(before: SavedScanModule | undefined, after: SavedScanModule 
     (a.partNumber ?? undefined) !== (b.partNumber ?? undefined)
       ? { before: a.partNumber, after: b.partNumber }
       : undefined;
-  const changed = appeared.length > 0 || cleared.length > 0 || !!codingChanged || !!partNumberChanged;
+  const changed =
+    appeared.length > 0 || cleared.length > 0 || !!codingChanged || !!partNumberChanged;
   return {
     address: b.address,
     name: b.name,

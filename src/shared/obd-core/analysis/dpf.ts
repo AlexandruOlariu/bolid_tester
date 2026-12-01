@@ -31,33 +31,58 @@ export function assessDpf(i: DpfInput): DpfReport {
   const flags: string[] = [];
   const sootPct = i.sootPct ?? null;
 
-  if (i.ashMassG != null && i.ashMassG > 0) flags.push(`Ash load ${i.ashMassG.toFixed(1)} g (lifetime — not removed by regen).`);
+  if (i.ashMassG != null && i.ashMassG > 0)
+    flags.push(`Ash load ${i.ashMassG.toFixed(1)} g (lifetime — not removed by regen).`);
   if (i.regenCount != null) flags.push(`${i.regenCount} lifetime regenerations.`);
   if (i.kmSinceRegen != null) flags.push(`${Math.round(i.kmSinceRegen)} km since last regen.`);
   if (i.egtC != null) flags.push(`Exhaust temp ${Math.round(i.egtC)} °C.`);
 
-  const active = i.regenActive === true || (i.egtC != null && i.egtC >= REGEN_EGT_C && (sootPct ?? 0) > 0);
+  const active =
+    i.regenActive === true || (i.egtC != null && i.egtC >= REGEN_EGT_C && (sootPct ?? 0) > 0);
   if (active) {
     return {
       status: 'regenerating',
       sootPct,
-      advice: 'Regeneration in progress — keep driving at steady speed until it completes; do not switch off.',
+      advice:
+        'Regeneration in progress — keep driving at steady speed until it completes; do not switch off.',
       flags,
     };
   }
 
   if (sootPct == null) {
-    return { status: 'unknown', sootPct, advice: 'No soot-load reading available for this car.', flags };
+    return {
+      status: 'unknown',
+      sootPct,
+      advice: 'No soot-load reading available for this car.',
+      flags,
+    };
   }
 
   if (sootPct >= 90) {
-    return { status: 'high', sootPct, advice: 'Soot load very high — a forced/service regeneration may be needed; sustained motorway driving can help.', flags };
+    return {
+      status: 'high',
+      sootPct,
+      advice:
+        'Soot load very high — a forced/service regeneration may be needed; sustained motorway driving can help.',
+      flags,
+    };
   }
   if (sootPct >= 70) {
-    return { status: 'regen-due', sootPct, advice: 'Soot load high — a regeneration is due; a 15–20 min steady drive at speed usually triggers it.', flags };
+    return {
+      status: 'regen-due',
+      sootPct,
+      advice:
+        'Soot load high — a regeneration is due; a 15–20 min steady drive at speed usually triggers it.',
+      flags,
+    };
   }
   if (sootPct >= 45) {
-    return { status: 'filling', sootPct, advice: 'Soot load building normally — no action needed.', flags };
+    return {
+      status: 'filling',
+      sootPct,
+      advice: 'Soot load building normally — no action needed.',
+      flags,
+    };
   }
   return { status: 'ok', sootPct, advice: 'Soot load low — filter healthy.', flags };
 }

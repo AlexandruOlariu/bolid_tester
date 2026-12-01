@@ -30,7 +30,7 @@ import {
 } from '@/shared/obd-core';
 import { useSessionStore } from '@/shared/state/sessionStore';
 import { useSettingsStore } from '@/shared/state/settingsStore';
-import { logError } from '@/shared/state/errorLogStore';
+import { logError, asyncHandler } from '@/shared/state/errorLogStore';
 import { notify, setNotifPrefs } from '@/shared/notify';
 import { livePidFilter } from '@/shared/vehicles';
 import { getActiveProfile, useActiveProfile } from '@/shared/state/activeProfile';
@@ -208,7 +208,7 @@ export function EngineHost(): null {
       // Nothing demanded and not recording → idle this sweep, re-check next tick.
       if (pids.length === 0 && dids.length === 0) {
         useLiveDataStore.getState().setPolling(false);
-        if (!cancelled) timer = setTimeout(loop, intervalMs);
+        if (!cancelled) timer = setTimeout(asyncHandler('engine-host', loop), intervalMs);
         return;
       }
       useLiveDataStore.getState().setPolling(true);
@@ -272,10 +272,10 @@ export function EngineHost(): null {
       }
       if (!cancelled) {
         const elapsed = Date.now() - startedAt;
-        timer = setTimeout(loop, Math.max(0, intervalMs - elapsed));
+        timer = setTimeout(asyncHandler('engine-host', loop), Math.max(0, intervalMs - elapsed));
       }
     };
-    loop();
+    loop().catch((error: unknown) => logError({ source: 'engine-host', error }));
 
     return () => {
       cancelled = true;
@@ -323,9 +323,9 @@ export function EngineHost(): null {
       } catch (e) {
         logError({ source: 'readiness-coach', error: e, severity: 'warning' });
       }
-      if (!cancelled) timer = setTimeout(tick, COACH_POLL_MS);
+      if (!cancelled) timer = setTimeout(asyncHandler('engine-host', tick), COACH_POLL_MS);
     };
-    tick();
+    tick().catch((error: unknown) => logError({ source: 'engine-host', error }));
 
     return () => {
       cancelled = true;

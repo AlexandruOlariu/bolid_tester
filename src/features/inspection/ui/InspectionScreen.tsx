@@ -1,9 +1,9 @@
-import React from 'react';
 import { YStack, XStack, Paragraph, H2, H4, Button, Card, Text } from 'tamagui';
 import { Screen } from '@/shared/ui';
 import { useSessionStore } from '@/shared/state/sessionStore';
 import { useInspection } from '../hooks/useInspection';
 import { useTranslation } from '@/shared/i18n';
+import { asyncHandler } from '@/shared/state/errorLogStore';
 
 /** Verdict colours; the labels are `inspection:verdict.<verdict>` (plan 11). */
 const VERDICT: Record<string, { color: string }> = {
@@ -34,7 +34,7 @@ export function InspectionScreen() {
 
   return (
     <Screen title={t('title')} subtitle={t('subtitle')}>
-      <Button theme="blue" onPress={run} disabled={running}>
+      <Button theme="blue" onPress={asyncHandler('inspection', run)} disabled={running}>
         {running ? t('running') : t('run')}
       </Button>
 

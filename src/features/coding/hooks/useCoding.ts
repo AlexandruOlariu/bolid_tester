@@ -18,11 +18,8 @@ import { useLabelPackFinder } from '@/shared/state/labelPackStore';
 import { useSessionStore } from '@/shared/state/sessionStore';
 import { logError } from '@/shared/state/errorLogStore';
 import { activeSeedKeyVehicleKeys, decideSecurity, resolveSeedKey } from '@/shared/security';
-import { useActiveProfile } from '@/features/vehicle-select/api/activeProfile';
-import {
-  scannedPartNumber,
-  useModuleScanStore,
-} from '@/features/module-scan/model/moduleScanStore';
+import { useActiveProfile } from '@/shared/state/activeProfile';
+import { scannedPartNumber, useModuleScanStore } from '@/shared/state/moduleScanStore';
 import { useCodingStore } from '../model/codingStore';
 import { codingFieldsFor } from '../api/codingRead';
 import { translate } from '@/shared/i18n';

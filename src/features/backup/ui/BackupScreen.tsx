@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { YStack, XStack, Card, Text, Paragraph, Button, Spinner } from 'tamagui';
 import { SquareCheck, Square } from 'lucide-react-native';
 import { Screen, appAlert, usePalette, HIT_SLOP } from '@/shared/ui';
@@ -15,6 +15,7 @@ import { useBackup } from '../hooks/useBackup';
 import { isWebRuntime } from '@/shared/lib/webRuntime';
 import { translate, useTranslation } from '@/shared/i18n';
 import { formatDateTime } from '@/shared/lib/format';
+import { asyncHandler } from '@/shared/state/errorLogStore';
 
 const fmtDate = (ts: number) => (ts > 0 ? formatDateTime(ts) : translate('backup:unknownDate'));
 /** A store's name in the UI language (`backup:store.<name without "bolid.">`, plan 11). */
@@ -366,11 +367,11 @@ export function BackupScreen() {
             {
               text: t('restore.restore'),
               style: 'destructive',
-              onPress: async () => {
+              onPress: asyncHandler('backup', async () => {
                 const res = await restore(bundleToRestore, stores, withTrips);
                 setPending(null);
                 setResult(res);
-              },
+              }),
             },
           ]),
       },
@@ -482,7 +483,7 @@ export function BackupScreen() {
                 record={r}
                 busy={busy !== null}
                 onShare={() => void share(r)}
-                onRestore={async () => accept(r.fileName, await open(r))}
+                onRestore={asyncHandler('backup', async () => accept(r.fileName, await open(r)))}
                 onDelete={() => onDelete(r)}
               />
             ))

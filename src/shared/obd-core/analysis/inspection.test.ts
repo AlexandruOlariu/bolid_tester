@@ -104,7 +104,6 @@ describe('used-car inspection', () => {
   });
 });
 
-
 describe('IUPR checks', () => {
   const baseInput = {
     vinValid: true,
@@ -114,13 +113,23 @@ describe('IUPR checks', () => {
     permanent: [],
   };
   const monitors = (ratio: number | null, conditions = 400) => [
-    { name: 'PM filter', completions: ratio === null ? 0 : Math.round(ratio * conditions), conditions, ratio },
+    {
+      name: 'PM filter',
+      completions: ratio === null ? 0 : Math.round(ratio * conditions),
+      conditions,
+      ratio,
+    },
   ];
 
   it('warns on near-zero counters (recently cleared memory)', () => {
     const r = assessInspection({
       ...baseInput,
-      iupr: { variant: 'compression', obdConditions: 8, ignitionCycles: 12, monitors: monitors(0.5) },
+      iupr: {
+        variant: 'compression',
+        obdConditions: 8,
+        ignitionCycles: 12,
+        monitors: monitors(0.5),
+      },
     });
     const c = r.checks.find((c) => c.id === 'iupr');
     expect(c?.status).toBe('warn');
@@ -130,7 +139,12 @@ describe('IUPR checks', () => {
   it('passes with healthy counters and flags low ratios as info', () => {
     const pass = assessInspection({
       ...baseInput,
-      iupr: { variant: 'compression', obdConditions: 1500, ignitionCycles: 1800, monitors: monitors(0.75) },
+      iupr: {
+        variant: 'compression',
+        obdConditions: 1500,
+        ignitionCycles: 1800,
+        monitors: monitors(0.75),
+      },
     });
     expect(pass.checks.find((c) => c.id === 'iupr')?.status).toBe('pass');
 

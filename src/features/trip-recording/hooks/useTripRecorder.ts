@@ -19,7 +19,7 @@ import {
   tripStats,
 } from '@/shared/obd-core';
 import { useSessionStore } from '@/shared/state/sessionStore';
-import { useVehicleStore } from '@/features/vehicle-select/model/vehicleStore';
+import { useVehicleStore } from '@/shared/state/vehicleStore';
 import { logError } from '@/shared/state/errorLogStore';
 import { isWebRuntime } from '@/shared/lib/webRuntime';
 import { NOT_ON_WEB_YET, showToast } from '@/shared/state/toastStore';

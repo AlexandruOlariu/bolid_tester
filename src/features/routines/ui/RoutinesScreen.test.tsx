@@ -1,6 +1,5 @@
 /** Routines screen verification badge (plan 25): each routine row carries the badge instead of the
  *  old "⚠ experimental" suffix, amber while illustrative and blue once confirmed. */
-import React from 'react';
 import { screen, within } from '@testing-library/react-native';
 import { renderWithProviders } from '@test/renderWithProviders';
 import { connectSimulator } from '@test/simulator';

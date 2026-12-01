@@ -9,7 +9,7 @@ import {
 import { useSessionStore } from '@/shared/state/sessionStore';
 import { logError } from '@/shared/state/errorLogStore';
 import { activeSeedKeyVehicleKeys, decideSecurity, resolveSeedKey } from '@/shared/security';
-import { useActiveProfile } from '@/features/vehicle-select/api/activeProfile';
+import { useActiveProfile } from '@/shared/state/activeProfile';
 import { useServiceResetStore } from '../model/serviceResetStore';
 import { translate } from '@/shared/i18n';
 

@@ -3,7 +3,7 @@
  *  the Trips list (`/trip-detail?id=<trip id>`); samples and track are read once from the trip's CSV
  *  (`loadTrip`). Trips recorded without GPS (no `#TRACK` section) show "No GPS track" plus the stats
  *  that exist. Metric only. See docs/features/trip-recording.md → "Trip detail". */
-import React, { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Button, Card, H4, Paragraph, Spinner, Text, XStack, YStack } from 'tamagui';
 import { Screen, ValueCard, HIT_SLOP } from '@/shared/ui';
@@ -33,14 +33,15 @@ export function TripDetailScreen() {
   const id = Array.isArray(params.id) ? params.id[0] : params.id;
   const summary = useTripStore((s) => s.trips.find((t) => t.header.id === id));
   const header = summary?.header;
-  const [loaded, setLoaded] = useState<LoadedTrip | null>(null);
+  // Kept with the header it was loaded for, so another trip's data never shows while the next loads.
+  const [loadedFor, setLoadedFor] = useState<{ header: typeof header; trip: LoadedTrip | null }>();
+  const loaded = loadedFor && loadedFor.header === header ? loadedFor.trip : null;
 
   useEffect(() => {
-    setLoaded(null);
     if (!header) return;
     let cancelled = false;
-    void loadTrip(header).then((r) => {
-      if (!cancelled) setLoaded(r);
+    void loadTrip(header).then((trip) => {
+      if (!cancelled) setLoadedFor({ header, trip });
     });
     return () => {
       cancelled = true;

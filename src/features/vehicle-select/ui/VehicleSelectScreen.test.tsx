@@ -1,4 +1,3 @@
-import React from 'react';
 import { Alert } from 'react-native';
 import { act, fireEvent, screen, within } from '@testing-library/react-native';
 import { renderWithProviders } from '@test/renderWithProviders';
@@ -7,7 +6,7 @@ import { setMockWindow, TABLET_WINDOW } from '@test/mocks/window';
 import { connectSimulator } from '@test/simulator';
 import { VEHICLE_PROFILES } from '@/shared/vehicles';
 import { useGarageStore } from '@/shared/state/garageStore';
-import { useVehicleStore } from '../model/vehicleStore';
+import { useVehicleStore } from '@/shared/state/vehicleStore';
 import { VehicleSelectScreen, GARAGE_COPY } from './VehicleSelectScreen';
 import { translate } from '@/shared/i18n';
 import { EditorBody } from './VehicleEditorSheet';

@@ -1,9 +1,8 @@
-import React from 'react';
 import { Linking } from 'react-native';
 import { YStack, Paragraph, Button } from 'tamagui';
 import { Screen, appAlert, LabeledSwitch, HIT_SLOP } from '@/shared/ui';
 import { useSettingsStore } from '@/shared/state/settingsStore';
-import { logError } from '@/shared/state/errorLogStore';
+import { logError, asyncHandler } from '@/shared/state/errorLogStore';
 import { PRIVACY_POLICY_URL } from '@/shared/lib/appInfo';
 import { isCrashReportingAvailable } from '@/shared/telemetry/crashReporting';
 import { useTranslation } from '@/shared/i18n';
@@ -64,11 +63,11 @@ export function PrivacySettingsScreen() {
             hitSlop={HIT_SLOP}
             alignSelf="flex-start"
             accessibilityLabel={t('privacy.readPolicyA11y')}
-            onPress={() =>
+            onPress={asyncHandler('settings', () =>
               Linking.openURL(PRIVACY_POLICY_URL).catch((e: unknown) =>
                 logError({ source: 'settings/privacy', error: e, severity: 'warning' }),
-              )
-            }
+              ),
+            )}
           >
             {t('privacy.readPolicy')}
           </Button>

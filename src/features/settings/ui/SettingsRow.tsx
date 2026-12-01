@@ -60,6 +60,8 @@ export function SettingsRow({
 /** Rows in one bordered card, divided by hairlines (the look of the old Notifications row, stacked
  *  without gaps so the hub stays short). `null` children are skipped. */
 export function SettingsRowGroup({ children }: { children: React.ReactNode }) {
+  // A divider goes between rows, so the group needs its children as a list (toArray keys them).
+  // eslint-disable-next-line @eslint-react/no-children-to-array -- layout wrapper over arbitrary rows
   const rows = React.Children.toArray(children);
   return (
     <YStack
@@ -70,7 +72,7 @@ export function SettingsRowGroup({ children }: { children: React.ReactNode }) {
       overflow="hidden"
     >
       {rows.map((row, i) => (
-        <React.Fragment key={i}>
+        <React.Fragment key={React.isValidElement(row) && row.key != null ? row.key : i}>
           {i > 0 ? <Separator borderColor="$borderColor" /> : null}
           {row}
         </React.Fragment>

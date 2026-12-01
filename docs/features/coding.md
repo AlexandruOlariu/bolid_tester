@@ -274,7 +274,7 @@ partNumberPrefix? }`, `seedBytes` / `keyBytes` of 2 or 4, and a `program`), spec
   A plugin naming a prefix never matches a module whose part number is unknown or different — fail
   closed, because each wrong key counts toward the module's lockout (NRC `0x36`). The part number is
   always the one the **live module scan** read (F187, `scannedPartNumber` in
-  `module-scan/model/moduleScanStore.ts`) — never a profile's static `partNumber`, which is
+  `src/shared/state/moduleScanStore.ts`) — never a profile's static `partNumber`, which is
   illustrative — on every surface (coding cards, tweaks, adaptations, the backup restore panel), so
   until a scan reads it a prefix-scoped plugin matches nothing.
 - **Every write surface** resolves through the same helpers (`decideSecurity`,

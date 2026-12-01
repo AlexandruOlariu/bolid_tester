@@ -5,7 +5,6 @@
  *  timeline (plan 16) re-opens a saved run's report with `AiReportView` (exported through the
  *  slice's `index.ts`), with the run's stored investigation trail when it has one (plan 34d). See
  *  docs/features/ai-diagnose.md. */
-import React from 'react';
 import { YStack, XStack, Card, Text, Paragraph } from 'tamagui';
 import {
   Sparkles,
@@ -24,7 +23,7 @@ import type { AiReport, AiFinding, AiAction, DiagSeverity, OverallHealth } from 
 import { GENERIC_GUIDE, matchFaultGuide, type FaultGuide } from '@/shared/vehicles/faultGuides';
 // The fault guide's deep-link buttons, from the fault-codes public index (same buttons as on the
 // Faults screen).
-import { GuideLinks } from '@/features/fault-codes';
+import { GuideLinks } from '@/shared/ui';
 import { usePalette, type Tone, SectionTitle } from '@/shared/ui';
 import { useTranslation } from '@/shared/i18n';
 import { formatDateTime } from '@/shared/lib/format';

@@ -25,7 +25,7 @@ import type {
 } from '@/shared/obd-core';
 import { verificationState } from '@/shared/vehicles';
 import type { AdaptationChannel, VehicleProfile } from '@/shared/vehicles';
-import { isKwpChannel, readChannelReadOnly } from '../api/adaptationService';
+import { isKwpChannel, readChannelReadOnly } from '@/shared/adaptations/adaptationService';
 import adaptationsReadSkill from './adaptations_read.skill.json';
 
 /** Most channels one call reads. */

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useRouter } from 'expo-router';
 import { YStack, XStack, Paragraph, H4, Button } from 'tamagui';
 import { Screen, SegmentedControl, HIT_SLOP } from '@/shared/ui';
@@ -41,9 +41,8 @@ export function TripScreen() {
   const activeKey =
     carKey !== 'all' && cars.length > 1 && cars.some((c) => c.key === carKey) ? carKey : 'all';
   // Drop the stale choice too, so the filter does not spring back when that car records again.
-  useEffect(() => {
-    if (carKey !== activeKey) setCarKey('all');
-  }, [carKey, activeKey]);
+  // Adjusted during render: React's pattern for state that follows other state.
+  if (carKey !== activeKey) setCarKey('all');
   const shown = activeKey === 'all' ? trips : trips.filter((t) => tripCarKey(t) === activeKey);
 
   // Metric only (plan 07 decision): km with two decimals.

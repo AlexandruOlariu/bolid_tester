@@ -1,4 +1,3 @@
-import React from 'react';
 import Svg, { Circle, G } from 'react-native-svg';
 import { YStack, Text } from 'tamagui';
 import { useTranslation } from '@/shared/i18n';

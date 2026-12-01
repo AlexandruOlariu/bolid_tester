@@ -13,13 +13,17 @@ const allOn: NotifPrefs = {
 
 describe('deriveDiagnosticEvents', () => {
   it('establishes a baseline with no events on first observation', () => {
-    expect(deriveDiagnosticEvents(null, { status: 'connected', milOn: true, dtcCount: 2 })).toHaveLength(0);
+    expect(
+      deriveDiagnosticEvents(null, { status: 'connected', milOn: true, dtcCount: 2 }),
+    ).toHaveLength(0);
   });
 
   it('emits one event on the MIL rising edge, not per poll', () => {
     const prev = { status: 'connected' as const, milOn: false, dtcCount: 0 };
     const e1 = deriveDiagnosticEvents(prev, { status: 'connected', milOn: true, dtcCount: 1 });
-    expect(e1.some((e) => e.category === 'diagnostic' && e.title.includes('Check-engine'))).toBe(true);
+    expect(e1.some((e) => e.category === 'diagnostic' && e.title.includes('Check-engine'))).toBe(
+      true,
+    );
     // Still on next tick → no new MIL event.
     const e2 = deriveDiagnosticEvents(
       { status: 'connected', milOn: true, dtcCount: 1 },
@@ -30,7 +34,10 @@ describe('deriveDiagnosticEvents', () => {
 
   it('emits connect/disconnect transitions', () => {
     expect(
-      deriveDiagnosticEvents({ status: 'connecting', milOn: false, dtcCount: 0 }, { status: 'connected', milOn: false, dtcCount: 0 })[0].category,
+      deriveDiagnosticEvents(
+        { status: 'connecting', milOn: false, dtcCount: 0 },
+        { status: 'connected', milOn: false, dtcCount: 0 },
+      )[0].category,
     ).toBe('connection');
   });
 });
@@ -58,7 +65,13 @@ describe('quiet hours + filtering', () => {
       { id: 'x', category: 'connection', severity: 'info', title: 'c', ts: 1 },
     ];
     expect(filterNotifications(events, allOn, new Date(2026, 0, 1, 12, 0))).toHaveLength(1);
-    expect(filterNotifications(events, { ...allOn, categories: { ...allOn.categories, connection: false } }, new Date(2026, 0, 1, 12, 0))).toHaveLength(0);
+    expect(
+      filterNotifications(
+        events,
+        { ...allOn, categories: { ...allOn.categories, connection: false } },
+        new Date(2026, 0, 1, 12, 0),
+      ),
+    ).toHaveLength(0);
     expect(filterNotifications(events, { ...allOn, muted: true })).toHaveLength(0);
   });
 });
@@ -78,7 +91,11 @@ describe('dueReminders', () => {
   });
 
   it('fires mileage reminders when within the km lead', () => {
-    const due = dueReminders([{ id: 'm', title: 'oil', dueMileageKm: 150000, leadKm: 500 }], now, 149600);
+    const due = dueReminders(
+      [{ id: 'm', title: 'oil', dueMileageKm: 150000, leadKm: 500 }],
+      now,
+      149600,
+    );
     expect(due).toHaveLength(1);
   });
 });

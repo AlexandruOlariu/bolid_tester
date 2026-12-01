@@ -52,7 +52,10 @@ describe('coding presets against the simulated Golf', () => {
     await session.setHeader(bcm.reqHeader);
     await session.setRxFilter(bcm.rxFilter);
     const before = (await session.readExtended(bcm.codingDid)) ?? [];
-    const wrote = await codeModule(send, { did: bcm.codingDid, newData: applyPreset(before, needle) });
+    const wrote = await codeModule(send, {
+      did: bcm.codingDid,
+      newData: applyPreset(before, needle),
+    });
     await session.resetAddressing();
 
     expect(wrote.verified).toBe(true);
@@ -63,7 +66,10 @@ describe('coding presets against the simulated Golf', () => {
     await session.setHeader(bcm.reqHeader);
     await session.setRxFilter(bcm.rxFilter);
     const now = (await session.readExtended(bcm.codingDid)) ?? [];
-    const reverted = await codeModule(send, { did: bcm.codingDid, newData: revertPreset(now, needle) });
+    const reverted = await codeModule(send, {
+      did: bcm.codingDid,
+      newData: revertPreset(now, needle),
+    });
     await session.resetAddressing();
     expect(reverted.verified).toBe(true);
     expect(detectPresetState(await readCoding(session), needle)).toBe('off');

@@ -7,7 +7,7 @@ import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import { fileStateStorage, debouncedStorage } from '@/shared/state/persistStorage';
 import type { HistoryVehicle } from '@/shared/state/historyStore';
-import type { ModuleScanResult } from './moduleScanStore';
+import type { ModuleScanResult } from '@/shared/state/moduleScanStore';
 import type { Tp20ModuleResult } from '@/shared/obd-core';
 
 /** One fault in a saved scan (the fields the report / diff / search need). */

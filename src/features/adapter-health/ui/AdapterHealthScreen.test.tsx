@@ -1,7 +1,6 @@
 /** Simulator → Adapter health → Share JSON (plan 29 acceptance): the run grades the simulated
  *  adapter, the screen says there are no community reports for it, and the JSON share hands a
  *  schema-v1 report (link "mock") to the save / share path. */
-import React from 'react';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { renderWithProviders } from '@test/renderWithProviders';
 import { connectSimulator } from '@test/simulator';

@@ -1,6 +1,6 @@
 /** Speed-over-time strip for the trip detail screen (plan 17): an SVG polyline of `speedProfile`
  *  (010D, else GPS speed; at most 300 points) with metric axis labels. */
-import React, { useState } from 'react';
+import { useState } from 'react';
 import type { LayoutChangeEvent } from 'react-native';
 import Svg, { Line, Polyline } from 'react-native-svg';
 import { Paragraph, Text, XStack, YStack } from 'tamagui';

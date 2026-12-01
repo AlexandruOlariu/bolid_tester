@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Sheet, YStack, XStack, Text, Paragraph, Button } from 'tamagui';
 import { PROTOCOL_LABELS } from '@/shared/obd-core/obd/protocols';
 import { vinSuffix } from '@/shared/vehicles/userVehicle';

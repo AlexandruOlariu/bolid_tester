@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { PanResponder, View, type LayoutChangeEvent } from 'react-native';
 import { YStack, XStack, Paragraph, H4, Button, Text } from 'tamagui';
 import Svg, { Polyline, Line, Circle } from 'react-native-svg';
@@ -9,8 +9,8 @@ import {
   usePalette,
   type PaletteColors,
   HIT_SLOP,
+  HintCard,
 } from '@/shared/ui';
-import { HintCard } from '@/features/onboarding';
 import { isCan } from '@/shared/obd-core';
 import { livePidFilter } from '@/shared/vehicles';
 import { useSessionStore } from '@/shared/state/sessionStore';
@@ -28,6 +28,7 @@ import {
 } from '../api/chartGeometry';
 import { useTranslation } from '@/shared/i18n';
 import { formatFixed, formatTime } from '@/shared/lib/format';
+import { asyncHandler } from '@/shared/state/errorLogStore';
 
 const MIN_WINDOW = 10_000; //  10 s — most zoomed-in
 const MAX_WINDOW = 600_000; // 10 min — most zoomed-out
@@ -70,22 +71,18 @@ function Panel({ id, pids, windowMs: initialWindowMs }: ChartPanel) {
   const oldestRef = useRef(oldestOffsetMs);
   const screenRef = useRef<{ pid: string; pts: ScreenPoint[] }[]>([]);
   const widthRef = useRef(width);
-  windowRef.current = windowMs;
-  widthRef.current = width;
-  panRef.current = panOffsetMs;
-  oldestRef.current = oldestOffsetMs;
 
   // Per-gesture scratch state + a simple time throttle so setState fires at most ~30 Hz.
-  const startDist = useRef<number | null>(null);
-  const startWindow = useRef(windowMs);
-  const startPan = useRef(panOffsetMs);
-  const twoFinger = useRef(false);
-  const lastEmit = useRef(0);
+  const startDistRef = useRef<number | null>(null);
+  const startWindowRef = useRef(windowMs);
+  const startPanRef = useRef(panOffsetMs);
+  const twoFingerRef = useRef(false);
+  const lastEmitRef = useRef(0);
 
   const emit = useCallback((fn: () => void) => {
     const now = Date.now();
-    if (now - lastEmit.current < 32) return;
-    lastEmit.current = now;
+    if (now - lastEmitRef.current < 32) return;
+    lastEmitRef.current = now;
     fn();
   }, []);
 
@@ -104,30 +101,32 @@ function Panel({ id, pids, windowMs: initialWindowMs }: ChartPanel) {
     setInspect(best);
   }, []);
 
-  const responder = useRef(
+  // PanResponder.create only stores the handlers; they read the refs when a gesture fires.
+  // eslint-disable-next-line react-hooks/refs -- false positive: nothing reads a ref during render
+  const [responder] = useState(() =>
     PanResponder.create({
       onStartShouldSetPanResponder: () => true,
       onMoveShouldSetPanResponder: () => true,
       onPanResponderGrant: () => {
-        twoFinger.current = false;
-        startDist.current = null;
-        startWindow.current = windowRef.current;
-        startPan.current = panRef.current;
+        twoFingerRef.current = false;
+        startDistRef.current = null;
+        startWindowRef.current = windowRef.current;
+        startPanRef.current = panRef.current;
       },
       onPanResponderMove: (e, g) => {
         const touches = e.nativeEvent.touches;
         if (touches.length >= 2) {
           // Pinch → zoom the time window. Fingers apart (dist ↑) shrinks windowMs (zoom in).
-          twoFinger.current = true;
+          twoFingerRef.current = true;
           const [a, b] = touches;
           const dist = Math.hypot(a.pageX - b.pageX, a.pageY - b.pageY);
-          if (startDist.current == null) {
-            startDist.current = dist;
-            startWindow.current = windowRef.current;
+          if (startDistRef.current == null) {
+            startDistRef.current = dist;
+            startWindowRef.current = windowRef.current;
             return;
           }
           const next = clamp(
-            (startWindow.current * startDist.current) / (dist || 1),
+            (startWindowRef.current * startDistRef.current) / (dist || 1),
             MIN_WINDOW,
             MAX_WINDOW,
           );
@@ -136,19 +135,19 @@ function Panel({ id, pids, windowMs: initialWindowMs }: ChartPanel) {
           // One-finger drag → pan the window's end back/forward in time.
           const rate = msPerPx(windowRef.current, widthRef.current);
           const maxOffset = Math.max(0, oldestRef.current - windowRef.current);
-          const next = clamp(startPan.current + g.dx * rate, 0, maxOffset);
+          const next = clamp(startPanRef.current + g.dx * rate, 0, maxOffset);
           emit(() => setPanOffsetMs(next));
         }
       },
       onPanResponderRelease: (e, g) => {
         // A near-stationary single-finger touch is a tap → inspect the nearest sample.
-        if (!twoFinger.current && Math.abs(g.dx) < 6 && Math.abs(g.dy) < 6) {
+        if (!twoFingerRef.current && Math.abs(g.dx) < 6 && Math.abs(g.dy) < 6) {
           inspectAt(e.nativeEvent.locationX);
         }
-        startDist.current = null;
+        startDistRef.current = null;
       },
     }),
-  ).current;
+  );
 
   // Rebuild the screen-space geometry each render for both drawing and tap-inspect.
   const colours = seriesColours(palette);
@@ -156,7 +155,14 @@ function Panel({ id, pids, windowMs: initialWindowMs }: ChartPanel) {
     const { screen, polyline } = toScreen(series[pid] ?? [], width, height);
     return { pid, color: colours[i % colours.length], screen, polyline };
   });
-  screenRef.current = plotted.map((p) => ({ pid: p.pid, pts: p.screen }));
+  // Hand the latest inputs to the gesture handlers after each render (before any touch can land).
+  useLayoutEffect(() => {
+    windowRef.current = windowMs;
+    widthRef.current = width;
+    panRef.current = panOffsetMs;
+    oldestRef.current = oldestOffsetMs;
+    screenRef.current = plotted.map((p) => ({ pid: p.pid, pts: p.screen }));
+  });
 
   const panned = panOffsetMs > 0;
 
@@ -250,7 +256,7 @@ function Panel({ id, pids, windowMs: initialWindowMs }: ChartPanel) {
           hitSlop={HIT_SLOP}
           theme="blue"
           disabled={busy}
-          onPress={() => shareCsv(`chart-${id}`, series, labels)}
+          onPress={asyncHandler('live-charts', () => shareCsv(`chart-${id}`, series, labels))}
         >
           {t('share')}
         </Button>

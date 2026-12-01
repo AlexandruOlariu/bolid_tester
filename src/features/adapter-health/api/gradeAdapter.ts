@@ -58,7 +58,8 @@ export function gradeAdapter(input: AdapterHealthInput): AdapterHealthResult {
   const version = (input.version ?? '').trim();
   const versionLc = version.toLowerCase();
 
-  const cloneSuspected = version.length > 0 && CLONE_VERSION_HINTS.some((h) => versionLc.includes(h));
+  const cloneSuspected =
+    version.length > 0 && CLONE_VERSION_HINTS.some((h) => versionLc.includes(h));
   if (cloneSuspected) {
     notes.push(
       `Firmware "${version}" matches a common clone version string — genuine ELM327 chips are rare; expect occasional protocol quirks.`,
@@ -94,7 +95,9 @@ export function gradeAdapter(input: AdapterHealthInput): AdapterHealthResult {
       notes.push(`Median command latency ${m} ms (${link}) — acceptable but not fast.`);
     } else {
       latencyGrade = 'poor';
-      notes.push(`Median command latency ${m} ms (${link}) — slow; a genuine adapter is usually quicker.`);
+      notes.push(
+        `Median command latency ${m} ms (${link}) — slow; a genuine adapter is usually quicker.`,
+      );
     }
   }
 

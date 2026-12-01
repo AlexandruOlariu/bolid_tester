@@ -82,7 +82,10 @@ function fmtTime(ts: number): string {
 
 /** Render the saved errors as a human-readable Markdown report for export/sharing. Newest-first is
  *  assumed (the store keeps them that way); this does not re-sort. */
-export function formatErrorsForExport(errors: LoggedError[], opts?: { appVersion?: string }): string {
+export function formatErrorsForExport(
+  errors: LoggedError[],
+  opts?: { appVersion?: string },
+): string {
   const lines: string[] = [];
   lines.push('# Bolid Tester — error log');
   lines.push('');

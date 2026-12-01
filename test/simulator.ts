@@ -2,7 +2,7 @@
  *  same path the Connect tab's **Connect to simulator** button takes. The session it publishes is
  *  closed again by the `afterEach` in jest.setup.ui.ts. */
 import { act } from '@testing-library/react-native';
-import { connect } from '@/features/connection/api/connectionService';
+import { connect } from '@/shared/connection/connectionService';
 import { useSettingsStore } from '@/shared/state/settingsStore';
 import { useSessionStore } from '@/shared/state/sessionStore';
 import { useLiveDataStore } from '@/shared/state/liveDataStore';

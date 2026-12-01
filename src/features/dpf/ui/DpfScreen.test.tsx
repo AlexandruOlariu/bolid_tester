@@ -1,13 +1,12 @@
 /** DPF screen subtitle (plan 25): the experimental warning while any DPF / diesel DID is still
  *  illustrative, "All DIDs confirmed on this car" once every one carries confirmation evidence. */
-import React from 'react';
 import { act, screen, waitFor } from '@testing-library/react-native';
 import { renderWithProviders } from '@test/renderWithProviders';
 import { connectSimulator } from '@test/simulator';
 import { confirmItems } from '@test/confirmation';
 import { useVehicleStore } from '@/shared/state/vehicleStore';
 import { useErrorLogStore } from '@/shared/state/errorLogStore';
-import { disconnect } from '@/features/connection/api/connectionService';
+import { disconnect } from '@/shared/connection/connectionService';
 import { getVehicleProfile } from '@/shared/vehicles';
 import { useDpfStore } from '../model/dpfStore';
 import { DpfScreen } from './DpfScreen';

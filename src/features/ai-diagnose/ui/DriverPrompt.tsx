@@ -3,7 +3,6 @@
  *  **Can't** — plus one button per answer choice when the instruction asks a question (each choice
  *  reads `aiDiagnose:agent.driverChoice.<value>`). The run waits for the answer; the stationary
  *  check and the timeout live in the agent loop. See docs/features/ai-diagnose.md#agent. */
-import React from 'react';
 import { Card, XStack, Text, Paragraph, Button } from 'tamagui';
 import { Car } from 'lucide-react-native';
 import { DRIVER_INSTRUCTIONS } from '@/shared/obd-core';

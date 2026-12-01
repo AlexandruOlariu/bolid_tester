@@ -17,7 +17,7 @@ import { APP_VERSION } from '@/shared/lib/appInfo';
 import { MockTransport } from '@/shared/obd-core/transport/MockTransport';
 import { buildScenario } from '@/shared/obd-core/transport/scenarios';
 import { useSessionStore } from '@/shared/state/sessionStore';
-import { useVehicleStore } from '@/features/vehicle-select/model/vehicleStore';
+import { useVehicleStore } from '@/shared/state/vehicleStore';
 import { useSnifferStore } from './snifferStore';
 import { snifferCapture } from './captureSession';
 import { SnifferController, finishedCapture, type SnifferSession } from './snifferController';

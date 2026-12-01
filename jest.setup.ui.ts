@@ -9,7 +9,7 @@
 import { cleanup } from '@testing-library/react-native';
 import { cancelPendingWrites, resetStores } from './test/resetStores';
 import { useSessionStore } from '@/shared/state/sessionStore';
-import { disconnect } from '@/features/connection/api/connectionService';
+import { disconnect } from '@/shared/connection/connectionService';
 import { i18n } from '@/shared/i18n';
 
 // --- Bluetooth: the BLE stack is never touched in tests; the radio reports PoweredOn. -------------
@@ -30,8 +30,8 @@ jest.mock('react-native-ble-plx', () => {
         if (emitCurrent) listener(State.PoweredOn);
         return { remove: jest.fn() };
       }),
-      startDeviceScan: jest.fn(),
-      stopDeviceScan: jest.fn(),
+      startDeviceScan: jest.fn(async () => undefined),
+      stopDeviceScan: jest.fn(async () => undefined),
       connectedDevices: jest.fn(async () => []),
       enable: jest.fn(async () => undefined),
       destroy: jest.fn(),

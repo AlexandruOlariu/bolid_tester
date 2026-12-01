@@ -1,5 +1,4 @@
-import React from 'react';
-import { Linking, Platform } from 'react-native';
+import { Linking, Platform, Text } from 'react-native';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { renderWithProviders } from '@test/renderWithProviders';
 import { mockPush } from '@test/mocks/router';
@@ -7,7 +6,11 @@ import { useSettingsStore } from '@/shared/state/settingsStore';
 import { useSessionStore } from '@/shared/state/sessionStore';
 import * as bleManager from '@/shared/transports/ble/manager';
 import { FakeSocket } from '@/shared/transports/tcp/testing/fakeSocket';
-import { setSppModuleLoader, setTcpSocketFactory, setWebBluetooth } from '../api/connectionService';
+import {
+  setSppModuleLoader,
+  setTcpSocketFactory,
+  setWebBluetooth,
+} from '@/shared/connection/connectionService';
 import {
   FakeWebBluetooth,
   namedError,
@@ -20,12 +23,12 @@ import { SPP_FALLBACK_NOTICE } from '@/shared/state/settingsStore';
 import { ConnectionScreen } from './ConnectionScreen';
 
 describe('ConnectionScreen', () => {
-  it('in simulator mode offers "Connect to simulator" and the first-run guide', () => {
+  it('in simulator mode offers "Connect to simulator" and shows the first-run slot', () => {
     useSettingsStore.setState({ adapterSource: 'mock' });
-    renderWithProviders(<ConnectionScreen />);
+    renderWithProviders(<ConnectionScreen firstRun={<Text>First-run slot</Text>} />);
 
     expect(screen.getByText('Connect to simulator')).toBeTruthy();
-    expect(screen.getByText('Getting started')).toBeTruthy();
+    expect(screen.getByText('First-run slot')).toBeTruthy();
     expect(screen.getByText('Disconnected')).toBeTruthy();
     expect(screen.queryByText('Scan for adapters')).toBeNull();
   });

@@ -1,12 +1,11 @@
 /** Bus sniffer screen over different links (plan 27): the simulator (and BLE / Wi-Fi) offers Start;
  *  a Classic Bluetooth (SPP) session explains that bus monitoring is unavailable instead of failing. */
-import React from 'react';
 import { act, screen } from '@testing-library/react-native';
 import { renderWithProviders } from '@test/renderWithProviders';
 import { connectSimulator } from '@test/simulator';
 import { useSettingsStore } from '@/shared/state/settingsStore';
 import { useSessionStore } from '@/shared/state/sessionStore';
-import { connect, setSppModuleLoader } from '@/features/connection/api/connectionService';
+import { connect, setSppModuleLoader } from '@/shared/connection/connectionService';
 import { bridgeToMock } from '@/shared/obd-core/transport/testing/bridge';
 import { buildScenario } from '@/shared/obd-core/transport/scenarios';
 import { FakeSppModule, sppDeviceOverBridge } from '@/shared/transports/spp/testing/fakeSppModule';

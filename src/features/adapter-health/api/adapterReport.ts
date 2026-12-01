@@ -27,7 +27,9 @@ export function formatAdapterReport(input: AdapterReportInput): string {
   lines.push('====================');
   lines.push(`Grade:     ${GRADE_LABEL[result.grade]}`);
   lines.push(`Firmware:  ${input.version || '(none reported)'}`);
-  lines.push(`Voltage:   ${input.voltage == null ? '(unreadable)' : `${input.voltage.toFixed(1)} V`}`);
+  lines.push(
+    `Voltage:   ${input.voltage == null ? '(unreadable)' : `${input.voltage.toFixed(1)} V`}`,
+  );
   lines.push(`Protocol:  ${input.protocol || 'Unknown'}`);
   if (result.latency) {
     const { min, median, max, count } = result.latency;

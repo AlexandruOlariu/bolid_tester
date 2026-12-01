@@ -1,6 +1,5 @@
 /** Settings → About (plans 07, 08, 30, `/settings-about`): the version, then rows for Rate this app,
  *  the privacy policy (expands in place), Report a problem, Licences and the documentation. */
-import React from 'react';
 import { Linking, Platform } from 'react-native';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { renderWithProviders } from '@test/renderWithProviders';

@@ -10,6 +10,12 @@ import { DiagnosticSession } from '../session/DiagnosticSession';
 import { MockTransport } from '../transport/MockTransport';
 import { buildScenario } from '../transport/scenarios';
 
+/** A positive `31` reply: 0x71 followed by the request's own bytes after the service id. */
+const routineEcho = (c: string): number[] => [
+  0x71,
+  ...(c.slice(2).match(/../g) ?? []).map((h) => parseInt(h, 16)),
+];
+
 describe('guidedRoutine primitives', () => {
   const log: string[] = [];
   const echoSend: UdsSend = async (cmd) => {
@@ -17,8 +23,7 @@ describe('guidedRoutine primitives', () => {
     const c = cmd.toUpperCase();
     if (c.startsWith('10')) return [0x50, 0x03];
     if (c.startsWith('2F')) return [0x6f, 0x01, 0x30, parseInt(c.slice(6, 8), 16)];
-    if (c.startsWith('31'))
-      return [0x71, ...c.slice(2).match(/../g)!.map((h) => parseInt(h, 16))];
+    if (c.startsWith('31')) return routineEcho(c);
     return null;
   };
 
@@ -49,7 +54,7 @@ describe('guidedRoutine primitives', () => {
       if (c.startsWith('10')) return [0x50, 0x03];
       if (c === '2703') return [0x67, 0x03, 0x11, 0x22]; // seed
       if (c.startsWith('2704')) return [0x67, 0x04]; // key accepted
-      if (c.startsWith('31')) return [0x71, ...c.slice(2).match(/../g)!.map((h) => parseInt(h, 16))];
+      if (c.startsWith('31')) return routineEcho(c);
       return null;
     };
     await startGuidedRoutine(send, {
@@ -69,7 +74,7 @@ describe('guidedRoutine primitives', () => {
       const c = cmd.toUpperCase();
       seen.push(c);
       if (c.startsWith('10')) return [0x50, 0x03];
-      if (c.startsWith('31')) return [0x71, ...c.slice(2).match(/../g)!.map((h) => parseInt(h, 16))];
+      if (c.startsWith('31')) return routineEcho(c);
       return null;
     };
     await startGuidedRoutine(send, { service: '31', id: '0301', security: { level: 0x03 } });
@@ -77,9 +82,9 @@ describe('guidedRoutine primitives', () => {
   });
 
   it('results are refused for 2F descriptors and stop never throws', async () => {
-    await expect(guidedRoutineResults(echoSend, { service: '2F', id: '0130' })).rejects.toBeInstanceOf(
-      UdsError,
-    );
+    await expect(
+      guidedRoutineResults(echoSend, { service: '2F', id: '0130' }),
+    ).rejects.toBeInstanceOf(UdsError);
     const dead: UdsSend = async () => null;
     await expect(stopGuidedRoutine(dead, { service: '31', id: '0201' })).resolves.toBeUndefined();
   });
@@ -90,7 +95,9 @@ describe('guidedRoutine primitives', () => {
     const send = (cmd: string) => session.send(cmd);
     await session.setHeader('7E0');
     await expect(startGuidedRoutine(send, { service: '31', id: '0201' })).resolves.toBeUndefined();
-    await expect(startGuidedRoutine(send, { service: '2F', id: '0130', controlData: [0x40] })).resolves.toBeUndefined();
+    await expect(
+      startGuidedRoutine(send, { service: '2F', id: '0130', controlData: [0x40] }),
+    ).resolves.toBeUndefined();
     await stopGuidedRoutine(send, { service: '2F', id: '0130' });
     await session.setHeader(null);
   });

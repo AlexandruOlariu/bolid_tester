@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useWindowDimensions } from 'react-native';
 import { YStack, XStack, Text, Paragraph, Card, Button, Spinner, H4 } from 'tamagui';
 import { ValueCard, SectionTitle, HIT_SLOP, LARGE_TEXT_FONT_SCALE } from '@/shared/ui';
@@ -94,6 +94,9 @@ export function SensorGroups() {
   }, []);
 
   useEffect(() => {
+    // A bus read is synchronising with an external system; `readInjection` flags loading before
+    // its first await, one extra render per read.
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- data load from the car
     void readInjection();
     return cancelReads;
   }, [readInjection, cancelReads]);
@@ -144,7 +147,7 @@ export function SensorGroups() {
             <Button
               size="$3"
               hitSlop={HIT_SLOP}
-              onPress={readInjection}
+              onPress={() => void readInjection()}
               icon={injLoading ? () => <Spinner /> : undefined}
             >
               {t('sensors.refresh')}

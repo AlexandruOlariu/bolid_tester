@@ -1,8 +1,4 @@
-import {
-  DRIVE_CYCLE_PATTERNS,
-  GENERIC_DRIVE_CYCLE,
-  driveCyclePattern,
-} from './driveCycle';
+import { DRIVE_CYCLE_PATTERNS, GENERIC_DRIVE_CYCLE, driveCyclePattern } from './driveCycle';
 import { SPARK_MONITOR_NAMES, COMPRESSION_MONITOR_NAMES } from './readiness';
 
 describe('drive-cycle dictionary', () => {

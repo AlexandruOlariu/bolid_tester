@@ -1,5 +1,4 @@
 /** The agent trail's step labels: a skill step shows the skill's translated name, not its id. */
-import React from 'react';
 import { screen } from '@testing-library/react-native';
 import { renderWithProviders } from '@test/renderWithProviders';
 import type { TrailRow } from '@/shared/state/historyStore';

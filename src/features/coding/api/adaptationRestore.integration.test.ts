@@ -7,7 +7,7 @@ import { MockTransport } from '@/shared/obd-core/transport/MockTransport';
 import { buildScenario } from '@/shared/obd-core/transport/scenarios';
 import { decodeAdaptationRaw } from '@/shared/obd-core';
 import { getVehicleProfile } from '@/shared/vehicles';
-import { readChannel, writeChannel } from '@/features/adaptations/api/adaptationService';
+import { readChannel, writeChannel } from '@/shared/adaptations/adaptationService';
 import { buildCarBackup } from './carBackup';
 import { planAdaptationRestore, summarizeRestorePlan } from './adaptationRestore';
 

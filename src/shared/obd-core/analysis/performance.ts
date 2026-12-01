@@ -71,17 +71,18 @@ export interface AccelResult {
 }
 
 /** 0→target with mid-point splits (e.g. 0–50 / 50–100). Launch is the first sample at/above 0. */
-export function computeAccelRun(
-  samples: SpeedSample[],
-  targetKmh = 100,
-): AccelResult {
+export function computeAccelRun(samples: SpeedSample[], targetKmh = 100): AccelResult {
   const maxKmh = samples.reduce((m, s) => Math.max(m, s.speed), 0);
   const mid = Math.round(targetKmh / 2);
   const tMid = timeToSpeed(samples, mid);
   const tFull = timeToSpeed(samples, targetKmh);
   const splits = [
     { fromKmh: 0, toKmh: mid, timeMs: tMid },
-    { fromKmh: mid, toKmh: targetKmh, timeMs: tFull !== null && tMid !== null ? tFull - tMid : null },
+    {
+      fromKmh: mid,
+      toKmh: targetKmh,
+      timeMs: tFull !== null && tMid !== null ? tFull - tMid : null,
+    },
   ];
   const span = samples.length > 1 ? (samples[samples.length - 1].t - samples[0].t) / 1000 : 0;
   const sampleRateHz = span > 0 ? (samples.length - 1) / span : 0;

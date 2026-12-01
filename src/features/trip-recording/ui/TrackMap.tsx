@@ -3,7 +3,7 @@
  *  fuel rate / none), start (green) and end (red) markers, a scale bar, a north arrow and a legend.
  *  Tapping near the track shows the nearest fix's time, speed, RPM and fuel rate. Pure geometry and
  *  colouring live in obd-core `analysis/track.ts`. See docs/features/trip-recording.md. */
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Pressable, type GestureResponderEvent, type LayoutChangeEvent } from 'react-native';
 import Svg, { Circle, Line } from 'react-native-svg';
 import { Card, Paragraph, Text, XStack, YStack } from 'tamagui';

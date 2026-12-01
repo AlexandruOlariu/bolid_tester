@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { YStack, XStack, Paragraph, Button } from 'tamagui';
 import { useAdaptationRestore } from '../hooks/useAdaptationRestore';
 import { diffBackupModule, type CarBackupModule } from '../api/carBackup';
@@ -9,8 +9,8 @@ import {
   type RestorePlanItem,
   type RestoreSkip,
 } from '../api/adaptationRestore';
-import { useActiveProfile } from '@/features/vehicle-select/api/activeProfile';
-import { logError } from '@/shared/state/errorLogStore';
+import { useActiveProfile } from '@/shared/state/activeProfile';
+import { logError, asyncHandler } from '@/shared/state/errorLogStore';
 import { BACKUP_BUSY_MESSAGE } from '../model/backupWorkStore';
 import { HIT_SLOP } from '@/shared/ui';
 import { translate, useTranslation } from '@/shared/i18n';
@@ -100,14 +100,14 @@ function PlanRow({
                 hitSlop={HIT_SLOP}
                 theme="red"
                 disabled={!canWrite || busy}
-                onPress={async () => {
+                onPress={asyncHandler('coding', async () => {
                   if (!canWrite || busy) return;
                   try {
                     await onRestore(item);
                   } finally {
                     setConfirming(false);
                   }
-                }}
+                })}
               >
                 {busy ? t('tweak.writing') : t('backup.confirm')}
               </Button>
@@ -234,7 +234,9 @@ export function AdaptationRestorePanel({
         hitSlop={HIT_SLOP}
         disabled={!available || busy}
         // Fail closed even if a disabled button still delivers a press.
-        onPress={() => (available && !busy ? compare() : undefined)}
+        onPress={asyncHandler('coding', async () => {
+          if (available && !busy) await compare();
+        })}
       >
         {busy && !progress
           ? t('restore.busy')
@@ -292,7 +294,9 @@ export function AdaptationRestorePanel({
                     hitSlop={HIT_SLOP}
                     theme="red"
                     disabled={!canWrite || busy}
-                    onPress={() => (canWrite && !busy ? all(compared.items) : undefined)}
+                    onPress={asyncHandler('coding', async () => {
+                      if (canWrite && !busy) await all(compared.items);
+                    })}
                   >
                     {busy ? t('tweak.writing') : t('restore.confirmAllButton')}
                   </Button>

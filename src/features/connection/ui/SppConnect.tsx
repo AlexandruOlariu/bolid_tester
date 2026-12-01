@@ -1,9 +1,8 @@
-import React from 'react';
 import { Linking } from 'react-native';
 import { YStack, XStack, Button, Paragraph, Spinner, Text } from 'tamagui';
 import { logError } from '@/shared/state/errorLogStore';
-import { switchAdapterSource } from '../api/connectionService';
-import type { ConnectTarget } from '../api/connectionService';
+import { switchAdapterSource } from '@/shared/connection/connectionService';
+import type { ConnectTarget } from '@/shared/connection/connectionService';
 import { usePairedAdapters } from '../hooks/usePairedAdapters';
 import { DeviceRow } from './DeviceRow';
 import { Panel } from '../styles/connection.styles';

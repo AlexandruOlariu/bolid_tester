@@ -1,4 +1,3 @@
-import React from 'react';
 import { Alert, type AlertButton } from 'react-native';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { renderWithProviders } from '@test/renderWithProviders';

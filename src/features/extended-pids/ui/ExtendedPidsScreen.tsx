@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { YStack, XStack, Card, Text, Paragraph, Button, Spinner, Stack, H4 } from 'tamagui';
 import { Screen, ValueCard, VerificationBadge, HIT_SLOP, AccessibleSwitch } from '@/shared/ui';
@@ -14,6 +14,7 @@ import { useMeasuringLog, type MeasuringLog } from '../hooks/useMeasuringLog';
 import { useEnginePartNumber } from '../hooks/useEnginePartNumber';
 import { resolveMeasuringGroups, type ResolvedGroup } from '../model/measuringGroups';
 import { useTranslation } from '@/shared/i18n';
+import { asyncHandler } from '@/shared/state/errorLogStore';
 
 /** One VCDS-style measuring group: number, name, up to four live tiles, Log / Chart actions. */
 function GroupCard({
@@ -97,7 +98,7 @@ export function ExtendedPidsScreen() {
   const log = useMeasuringLog();
   const router = useRouter();
   // Which DIDs are selected for logging.
-  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [selected, setSelected] = useState<Set<string>>(() => new Set());
   const addPanel = useChartsStore((s) => s.addPanel);
   const partNumber = useEnginePartNumber();
   // The label-pack lookup re-resolves when the imported packs change (plan 13).
@@ -122,16 +123,16 @@ export function ExtendedPidsScreen() {
   };
 
   // DIDs arrived-with from a fault guide deep-link (`/extended?dids=1708,1701`) — highlighted.
-  const [guideDids, setGuideDids] = useState<Set<string>>(new Set());
+  const [guideDids, setGuideDids] = useState<Set<string>>(() => new Set());
   const params = useLocalSearchParams<{ dids?: string | string[] }>();
-  const appliedRef = useRef<string | null>(null);
+  const [appliedDids, setAppliedDids] = useState<string | null>(null);
+  const readForRef = useRef<Set<string> | null>(null);
 
-  // On a guide deep-link, pre-select the referenced DIDs and read them once so values show up.
-  useEffect(() => {
-    const raw = Array.isArray(params.dids) ? params.dids[0] : params.dids;
-    if (!raw || raw === appliedRef.current) return;
-    appliedRef.current = raw;
-    const wanted = raw
+  // On a guide deep-link, pre-select the referenced DIDs (during render, once per link)…
+  const rawDids = Array.isArray(params.dids) ? params.dids[0] : params.dids;
+  if (rawDids && rawDids !== appliedDids) {
+    setAppliedDids(rawDids);
+    const wanted = rawDids
       .split(',')
       .map((s) => s.trim().toUpperCase())
       .filter(Boolean);
@@ -139,9 +140,14 @@ export function ExtendedPidsScreen() {
     if (matched.length > 0) {
       setSelected(new Set(matched));
       setGuideDids(new Set(matched));
-      void refresh();
     }
-  }, [params.dids, pids, refresh]);
+  }
+  // …and read them once so values show up.
+  useEffect(() => {
+    if (guideDids.size === 0 || readForRef.current === guideDids) return;
+    readForRef.current = guideDids;
+    void refresh();
+  }, [guideDids, refresh]);
 
   const byDid = useMemo(() => Object.fromEntries(readings.map((r) => [r.did, r])), [readings]);
 
@@ -194,7 +200,11 @@ export function ExtendedPidsScreen() {
         <Paragraph theme="alt2" fontSize="$2">
           {t('liveHelp')}
         </Paragraph>
-        <Button onPress={refresh} icon={loading ? () => <Spinner /> : undefined} theme="blue">
+        <Button
+          onPress={asyncHandler('extended-pids', refresh)}
+          icon={loading ? () => <Spinner /> : undefined}
+          theme="blue"
+        >
           {t('read')}
         </Button>
 
@@ -218,7 +228,7 @@ export function ExtendedPidsScreen() {
             theme={log.recording ? 'red' : 'green'}
             disabled={(!log.recording && (selected.size === 0 || !session)) || log.busy}
             icon={log.busy ? () => <Spinner /> : undefined}
-            onPress={onStartStop}
+            onPress={asyncHandler('extended-pids', onStartStop)}
           >
             {log.recording ? t('log.stop') : t('log.start')}
           </Button>

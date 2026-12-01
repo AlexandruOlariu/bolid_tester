@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Platform } from 'react-native';
 import { YStack, XStack, Paragraph, Button, Input, Spinner } from 'tamagui';
 import { Screen, SegmentedControl, LabeledSwitch, HIT_SLOP, type SegmentOption } from '@/shared/ui';

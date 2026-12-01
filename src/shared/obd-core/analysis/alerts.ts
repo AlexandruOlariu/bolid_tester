@@ -139,10 +139,34 @@ export class AlertEngine {
 export function defaultRules(effectivePids: string[]): AlertRule[] {
   const rules: AlertRule[] = [];
   if (effectivePids.includes('0105'))
-    rules.push({ id: 'coolant-hot', pid: '0105', op: 'gt', value: 110, hysteresis: 5, severity: 'critical', label: 'Coolant overheating' });
+    rules.push({
+      id: 'coolant-hot',
+      pid: '0105',
+      op: 'gt',
+      value: 110,
+      hysteresis: 5,
+      severity: 'critical',
+      label: 'Coolant overheating',
+    });
   if (effectivePids.includes('0142'))
-    rules.push({ id: 'low-voltage', pid: '0142', op: 'lt', value: 11.8, hysteresis: 0.4, severity: 'warn', label: 'Low battery voltage' });
+    rules.push({
+      id: 'low-voltage',
+      pid: '0142',
+      op: 'lt',
+      value: 11.8,
+      hysteresis: 0.4,
+      severity: 'warn',
+      label: 'Low battery voltage',
+    });
   if (effectivePids.includes('010C'))
-    rules.push({ id: 'over-rev', pid: '010C', op: 'gt', value: 5000, hysteresis: 200, severity: 'warn', label: 'High RPM' });
+    rules.push({
+      id: 'over-rev',
+      pid: '010C',
+      op: 'gt',
+      value: 5000,
+      hysteresis: 200,
+      severity: 'warn',
+      label: 'High RPM',
+    });
   return rules;
 }

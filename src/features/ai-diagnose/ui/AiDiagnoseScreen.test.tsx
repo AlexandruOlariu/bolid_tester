@@ -3,7 +3,6 @@
  *  driver prompt), an AI-sourced report whose findings cite their steps and carry the Golf fault
  *  guides (note + deep-link buttons), Clear codes and the bounded follow-up conversation. No
  *  network: the dispatcher serves the scripted mock client in this (development) test build. */
-import React from 'react';
 import { Alert, Share, type AlertButton } from 'react-native';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { renderWithProviders } from '@test/renderWithProviders';

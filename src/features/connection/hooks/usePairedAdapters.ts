@@ -6,7 +6,7 @@ import {
 } from '@/shared/transports/ble/permissions';
 import type { BondedAdapter } from '@/shared/transports/spp/SppTransport';
 import { logError } from '@/shared/state/errorLogStore';
-import { listPairedAdapters } from '../api/connectionService';
+import { listPairedAdapters } from '@/shared/connection/connectionService';
 import { translate } from '@/shared/i18n';
 
 /** Only Android 12+ asks (BLUETOOTH_CONNECT, shown as "Nearby devices"), so the name is right. */
@@ -37,24 +37,24 @@ export function usePairedAdapters(enabled: boolean): PairedAdaptersState {
   const [loading, setLoading] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const mounted = useRef(true);
+  const mountedRef = useRef(true);
   /** Only the newest request may publish its result. */
-  const seq = useRef(0);
+  const seqRef = useRef(0);
   /** Requests in flight (a foreground re-read waits for none of them, it is skipped). */
-  const inFlight = useRef(0);
+  const inFlightRef = useRef(0);
 
   useEffect(() => {
-    mounted.current = true;
+    mountedRef.current = true;
     return () => {
-      mounted.current = false;
+      mountedRef.current = false;
     };
   }, []);
 
   /** Read the list; `prompt` false only checks the permission (never shows the system dialog). */
   const load = useCallback(async (prompt: boolean) => {
-    const mine = ++seq.current;
-    const current = () => mounted.current && mine === seq.current;
-    inFlight.current++;
+    const mine = ++seqRef.current;
+    const current = () => mountedRef.current && mine === seqRef.current;
+    inFlightRef.current++;
     setLoading(true);
     let next: BondedAdapter[] = [];
     let problem: string | null = null;
@@ -68,7 +68,7 @@ export function usePairedAdapters(enabled: boolean): PairedAdaptersState {
       problem = e instanceof Error ? e.message : String(e);
       logError({ source: 'connection/paired-adapters', error: e, severity: 'warning' });
     } finally {
-      inFlight.current--;
+      inFlightRef.current--;
     }
     if (!current()) return;
     setDevices(next);
@@ -81,11 +81,14 @@ export function usePairedAdapters(enabled: boolean): PairedAdaptersState {
 
   useEffect(() => {
     if (!enabled) return;
+    // Reading the OS's bonded-device list is synchronising with an external system; `load` flags
+    // `loading` before its first await, one extra render per read.
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- data load from the Bluetooth stack
     void load(true);
     // Back from the system Bluetooth settings (where the adapter was just paired): read again,
     // without prompting, and not while a request (its permission dialog included) is pending.
     const sub = AppState.addEventListener('change', (s) => {
-      if (s === 'active' && inFlight.current === 0) void load(false);
+      if (s === 'active' && inFlightRef.current === 0) void load(false);
     });
     return () => sub.remove();
   }, [enabled, load]);

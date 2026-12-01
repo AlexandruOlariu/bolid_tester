@@ -59,9 +59,13 @@ describe('gradeAdapter', () => {
 
   it('is more forgiving of K-line latency (slower budget)', () => {
     const median = [120, 130, 140];
-    expect(gradeAdapter({ version: 'x', voltage: 13, protocol: CAN, latenciesMs: median }).grade).toBe('ok');
+    expect(
+      gradeAdapter({ version: 'x', voltage: 13, protocol: CAN, latenciesMs: median }).grade,
+    ).toBe('ok');
     // Same latency on K-line is still within the "good" budget.
-    expect(gradeAdapter({ version: 'x', voltage: 13, protocol: KLINE, latenciesMs: median }).grade).toBe('good');
+    expect(
+      gradeAdapter({ version: 'x', voltage: 13, protocol: KLINE, latenciesMs: median }).grade,
+    ).toBe('good');
   });
 
   it('flags low supply voltage', () => {

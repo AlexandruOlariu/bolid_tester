@@ -57,12 +57,12 @@ export function useAdapterHealth() {
   const setPhase = useAdapterHealthStore((s) => s.setPhase);
   const setReport = useAdapterHealthStore((s) => s.setReport);
 
-  const mounted = useRef(true);
+  const mountedRef = useRef(true);
   const [sharing, setSharing] = useState(false);
   useEffect(() => {
-    mounted.current = true;
+    mountedRef.current = true;
     return () => {
-      mounted.current = false;
+      mountedRef.current = false;
     };
   }, []);
 
@@ -76,11 +76,11 @@ export function useAdapterHealth() {
       const result = await runHealthCheck(session.client, {
         burst: DEFAULT_BURST,
         onPhase: setPhase,
-        shouldStop: () => !mounted.current,
+        shouldStop: () => !mountedRef.current,
       });
       const next: AdapterHealthReport = { ...result, context };
       // An unmount cut the burst short (`shouldStop`), so its grade would be misleading — drop it.
-      if (mounted.current) setReport(next);
+      if (mountedRef.current) setReport(next);
     } catch (e) {
       logError({ source: 'adapter-health', error: e, severity: 'warning' });
     } finally {
@@ -117,7 +117,7 @@ export function useAdapterHealth() {
       } catch (e) {
         logError({ source: 'adapter-health/share', error: e });
       } finally {
-        if (mounted.current) setSharing(false);
+        if (mountedRef.current) setSharing(false);
       }
     },
     [report],

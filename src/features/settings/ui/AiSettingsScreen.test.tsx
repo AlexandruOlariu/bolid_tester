@@ -1,6 +1,5 @@
 /** Settings → AI assistant (plan 19, `/settings-ai`): the Enabled switch, and — only while it is on —
  *  the provider presets, key, model and the Test / Detect calls. */
-import React from 'react';
 import { Platform } from 'react-native';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { renderWithProviders } from '@test/renderWithProviders';

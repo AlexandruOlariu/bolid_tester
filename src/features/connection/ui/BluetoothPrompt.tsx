@@ -7,6 +7,7 @@ import type { BluetoothState } from '../hooks/useBluetoothState';
 import { usePalette, HIT_SLOP } from '@/shared/ui';
 import { Panel } from '../styles/connection.styles';
 import { useTranslation } from '@/shared/i18n';
+import { asyncHandler } from '@/shared/state/errorLogStore';
 
 /** Banner shown on the Connect screen when the phone's Bluetooth radio isn't ready. Guides the user
  *  to fix it — with a one-tap "Turn on Bluetooth" (Android) or "Open settings" action where the OS
@@ -41,7 +42,12 @@ export function BluetoothPrompt({ bt }: { bt: BluetoothState }) {
     title = t('prompt.permissionTitle');
     body = Platform.OS === 'ios' ? t('prompt.permissionIos') : t('prompt.permissionAndroid');
     action = (
-      <Button size="$3" hitSlop={HIT_SLOP} theme="yellow" onPress={() => Linking.openSettings()}>
+      <Button
+        size="$3"
+        hitSlop={HIT_SLOP}
+        theme="yellow"
+        onPress={asyncHandler('connection', () => Linking.openSettings())}
+      >
         {t('prompt.openSettings')}
       </Button>
     );
@@ -57,7 +63,7 @@ export function BluetoothPrompt({ bt }: { bt: BluetoothState }) {
           theme="yellow"
           disabled={busy}
           icon={busy ? () => <Spinner /> : undefined}
-          onPress={turnOn}
+          onPress={asyncHandler('connection', turnOn)}
         >
           {busy ? t('prompt.turningOn') : t('prompt.turnOn')}
         </Button>

@@ -1,7 +1,7 @@
 import { useSessionStore } from '@/shared/state/sessionStore';
 import { useHistoryStore } from '@/shared/state/historyStore';
 import { vehicleLabel } from '@/shared/vehicles';
-import { getActiveProfile } from '@/features/vehicle-select/api/activeProfile';
+import { getActiveProfile } from '@/shared/state/activeProfile';
 import type { DtcResult } from '@/shared/state/dtcStore';
 import { toDtc, type Dtc, type DtcMake } from '@/shared/obd-core/obd/dtc';
 

@@ -1,7 +1,6 @@
 /** The radio-state banner on the Connect screen, per platform (plan 09): iOS reports a denied
  *  Bluetooth prompt as ble-plx `State.Unauthorized` and has no API to turn the radio on, so the
  *  banner deep-links to the app's Settings page and never offers "Turn on Bluetooth" there. */
-import React from 'react';
 import { Linking, Platform } from 'react-native';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { State } from 'react-native-ble-plx';

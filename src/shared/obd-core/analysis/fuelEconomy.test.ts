@@ -41,7 +41,12 @@ describe('fuelRateFromMaf', () => {
 
 describe('instantFuelEconomy', () => {
   it('prefers the fuel-rate PID over the MAF estimate', () => {
-    const r = instantFuelEconomy({ fuel: 'diesel', fuelRateLh: 4, mafGramsPerSec: 99, speedKmh: 100 });
+    const r = instantFuelEconomy({
+      fuel: 'diesel',
+      fuelRateLh: 4,
+      mafGramsPerSec: 99,
+      speedKmh: 100,
+    });
     expect(r).not.toBeNull();
     expect(r!.source).toBe('fuel-rate');
     expect(r!.litresPerHour).toBe(4);
@@ -62,17 +67,28 @@ describe('instantFuelEconomy', () => {
   });
 
   it('treats sub-threshold creep as standstill', () => {
-    const r = instantFuelEconomy({ fuel: 'petrol', fuelRateLh: 1, speedKmh: STANDSTILL_KMH - 0.01 });
+    const r = instantFuelEconomy({
+      fuel: 'petrol',
+      fuelRateLh: 1,
+      speedKmh: STANDSTILL_KMH - 0.01,
+    });
     expect(r!.litresPer100km).toBeNull();
   });
 
   it('returns null when neither fuel path is available', () => {
     expect(instantFuelEconomy({ fuel: 'petrol', speedKmh: 50 })).toBeNull();
-    expect(instantFuelEconomy({ fuel: 'petrol', fuelRateLh: null, mafGramsPerSec: null })).toBeNull();
+    expect(
+      instantFuelEconomy({ fuel: 'petrol', fuelRateLh: null, mafGramsPerSec: null }),
+    ).toBeNull();
   });
 
   it('ignores negative sentinel readings', () => {
-    const r = instantFuelEconomy({ fuel: 'petrol', fuelRateLh: -1, mafGramsPerSec: 5, speedKmh: 50 });
+    const r = instantFuelEconomy({
+      fuel: 'petrol',
+      fuelRateLh: -1,
+      mafGramsPerSec: 5,
+      speedKmh: 50,
+    });
     expect(r!.source).toBe('maf');
   });
 });

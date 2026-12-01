@@ -2,7 +2,7 @@ import { useCallback } from 'react';
 import { isCan, isKLine, Mode05Result, Mode06Result } from '@/shared/obd-core';
 import { useSessionStore } from '@/shared/state/sessionStore';
 import { logError } from '@/shared/state/errorLogStore';
-import { useActiveProfile } from '@/features/vehicle-select/api/activeProfile';
+import { useActiveProfile } from '@/shared/state/activeProfile';
 import { useSensorTestStore, ModuleReading } from '../model/sensorTestStore';
 
 /** Standard Mode 06 + experimental, CAN-only module sensor reads (e.g. ABS wheel speed). */

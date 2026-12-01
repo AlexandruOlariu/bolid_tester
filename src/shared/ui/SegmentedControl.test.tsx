@@ -1,7 +1,7 @@
 /** SegmentedControl, AccessibleSwitch and LabeledSwitch (plan 20, docs/accessibility.md): what a
  *  screen reader gets from them — a named radio group whose options report `selected` / `checked`,
  *  and switches that report `checked` — and that the callbacks fire with the right value. */
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { renderWithProviders } from '@test/renderWithProviders';
 import { a11yProblems } from '@test/a11y';

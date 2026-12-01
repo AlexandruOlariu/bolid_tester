@@ -11,6 +11,7 @@ import { setMockWindow, TABLET_WINDOW } from '@test/mocks/window';
 import { renderWithProviders } from '@test/renderWithProviders';
 import { act } from '@testing-library/react-native';
 import { i18n } from '@/shared/i18n';
+import { useMaintenanceStore } from '@/features/maintenance/model/maintenanceStore';
 
 jest.mock('@/features/engine-host', () => ({ EngineHost: () => null }));
 // The splash renders nothing here; its props are recorded so the language gate's wiring is checked.
@@ -44,10 +45,12 @@ describe('RootLayout', () => {
   it('keeps the splash up until the UI language is applied (plan 11)', () => {
     mockLanguageReady = false;
     const view = render(<RootLayout />);
-    expect(mockSplash).toHaveBeenLastCalledWith({ ready: false });
+    // The layout also hands the splash the feature stores to wait for (plan 36).
+    const extraStores = [useMaintenanceStore];
+    expect(mockSplash).toHaveBeenLastCalledWith({ ready: false, extraStores });
     mockLanguageReady = true;
     view.rerender(<RootLayout />);
-    expect(mockSplash).toHaveBeenLastCalledWith({ ready: true });
+    expect(mockSplash).toHaveBeenLastCalledWith({ ready: true, extraStores });
   });
 
   it('shows the seven tabs with their titles, in order', () => {

@@ -12,7 +12,7 @@ import { NO_PLUGIN_MESSAGE } from '@/shared/security';
 import * as seedKeyFiles from '@/shared/security/seedKeyFiles';
 import { connectSimulator } from '@test/simulator';
 import { fileSystemMock } from '@test/mocks/fileSystem';
-import { useModuleScanStore } from '@/features/module-scan/model/moduleScanStore';
+import { useModuleScanStore } from '@/shared/state/moduleScanStore';
 import { useCodingStore } from '../model/codingStore';
 import { useCoding } from './useCoding';
 

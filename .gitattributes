@@ -1,0 +1,8 @@
+# Text files are LF in the repository and in every working copy, whatever core.autocrlf says.
+# Prettier expects LF, so a Windows checkout with autocrlf=true would otherwise read as ~580
+# unformatted files (plan 36).
+* text=auto eol=lf
+
+# Windows scripts keep CRLF.
+*.bat text eol=crlf
+*.cmd text eol=crlf

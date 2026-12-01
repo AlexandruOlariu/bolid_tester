@@ -6,18 +6,17 @@
  *  failing Restore all stops at the first failure and names what was not restored; a non-CAN link
  *  offers no compare; a snapshot from another car (VIN / profile) cannot be restored; the shared
  *  backup work gate refuses overlapping actions; a throwing compare reports instead of escaping. */
-import React from 'react';
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react-native';
 import { renderWithProviders } from '@test/renderWithProviders';
 import { connectSimulator } from '@test/simulator';
 import { useSessionStore } from '@/shared/state/sessionStore';
 import { useVehicleStore } from '@/shared/state/vehicleStore';
 import { getVehicleProfile } from '@/shared/vehicles';
-import * as adaptationService from '@/features/adaptations/api/adaptationService';
-import { readChannel, writeChannel } from '@/features/adaptations/api/adaptationService';
+import * as adaptationService from '@/shared/adaptations/adaptationService';
+import { readChannel, writeChannel } from '@/shared/adaptations/adaptationService';
 import * as planner from '../api/adaptationRestore';
 import { useBackupWorkStore } from '../model/backupWorkStore';
-import { useAdaptationsStore } from '@/features/adaptations/model/adaptationsStore';
+import { useAdaptationsStore } from '@/shared/state/adaptationsStore';
 import { useCarBackupStore } from '../model/carBackupStore';
 import { CodingBackup } from './CodingBackup';
 
@@ -233,11 +232,11 @@ describe('CodingBackup — adaptation restore', () => {
     await backupThenChange({
       beforeExpand: () => {
         const [b] = useCarBackupStore.getState().backups;
-        act(() =>
+        act(() => {
           useCarBackupStore.setState({
             backups: [{ ...b, vehicle: { ...b.vehicle, vin: 'WVWZZZ1KZAW000001' } }],
-          }),
-        );
+          });
+        });
       },
     });
     act(() => useAdaptationsStore.getState().setUnlocked(true));

@@ -12,7 +12,12 @@ const DAY = 24 * 60 * 60 * 1000;
 const MONTH = 30 * DAY;
 const NOW = 1_700_000_000_000;
 
-const oil: ServiceItem = { id: 'engine-oil', name: 'Engine oil & filter', intervalKm: 15000, intervalMonths: 12 };
+const oil: ServiceItem = {
+  id: 'engine-oil',
+  name: 'Engine oil & filter',
+  intervalKm: 15000,
+  intervalMonths: 12,
+};
 
 function entry(odoKm: number, monthsAgo: number): LogEntry {
   return { id: `e${odoKm}`, itemId: 'engine-oil', date: NOW - monthsAgo * MONTH, odoKm };

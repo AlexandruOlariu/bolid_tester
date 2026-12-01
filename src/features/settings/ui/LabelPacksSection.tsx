@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { YStack, XStack, Text, Paragraph, Button, Card } from 'tamagui';
 import { LABEL_PACKS, type LabelPack } from '@/shared/labels';
 import { labelPackCounts } from '@/shared/lib/exchange';

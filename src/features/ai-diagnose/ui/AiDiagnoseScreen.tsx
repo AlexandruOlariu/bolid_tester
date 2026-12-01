@@ -344,14 +344,14 @@ export function AiDiagnoseScreen({
   // cleared param arrives.
   const navigation = useNavigation<{ setParams(params: { focus?: string }): void }>();
   const isFocused = useIsFocused();
-  const autoRanFor = useRef<string | null>(null);
+  const autoRanForRef = useRef<string | null>(null);
   useEffect(() => {
     if (!focusParam) {
-      autoRanFor.current = null;
+      autoRanForRef.current = null;
       return;
     }
-    if (!isFocused || !connected || busy || autoRanFor.current === focusParam) return;
-    autoRanFor.current = focusParam;
+    if (!isFocused || !connected || busy || autoRanForRef.current === focusParam) return;
+    autoRanForRef.current = focusParam;
     void run({ focusCode: focusParam });
     navigation.setParams({ focus: undefined });
   }, [focusParam, isFocused, connected, busy, run, navigation]);

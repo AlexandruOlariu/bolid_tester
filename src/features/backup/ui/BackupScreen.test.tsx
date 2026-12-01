@@ -1,4 +1,3 @@
-import React from 'react';
 import { Alert, type AlertButton } from 'react-native';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { renderWithProviders } from '@test/renderWithProviders';
@@ -13,7 +12,7 @@ import { PROTOCOL_LABELS } from '@/shared/obd-core';
 import { getVehicleProfile, vehicleLabel } from '@/shared/vehicles';
 import { useSessionStore } from '@/shared/state/sessionStore';
 import { useVehicleStore } from '@/shared/state/vehicleStore';
-import { disconnect } from '@/features/connection/api/connectionService';
+import { disconnect } from '@/shared/connection/connectionService';
 import * as dtcService from '@/features/fault-codes/api/dtcService';
 import { scanModule } from '@/features/module-scan/api/moduleScanService';
 import { buildSavedScan, useScanHistoryStore } from '@/features/module-scan/model/scanHistoryStore';

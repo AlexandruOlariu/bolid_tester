@@ -1,4 +1,3 @@
-import React from 'react';
 import { Stack, Text } from 'tamagui';
 import { useTranslation } from '@/shared/i18n';
 import type { TFunction } from '@/shared/i18n';

@@ -56,28 +56,53 @@ export function assessInspection(i: InspectionInput): InspectionReport {
   if (i.readiness) {
     checks.push(
       i.readiness.milOn
-        ? { id: 'mil', label: 'Check-engine light', status: 'fail', detail: 'MIL is ON — an emissions fault is currently stored.' }
+        ? {
+            id: 'mil',
+            label: 'Check-engine light',
+            status: 'fail',
+            detail: 'MIL is ON — an emissions fault is currently stored.',
+          }
         : { id: 'mil', label: 'Check-engine light', status: 'pass', detail: 'MIL is off.' },
     );
   } else {
-    checks.push({ id: 'mil', label: 'Check-engine light', status: 'info', detail: 'Readiness not read.' });
+    checks.push({
+      id: 'mil',
+      label: 'Check-engine light',
+      status: 'info',
+      detail: 'Readiness not read.',
+    });
   }
 
   // Stored / confirmed DTCs.
   checks.push(
     i.stored.length > 0
-      ? { id: 'stored', label: 'Stored fault codes', status: 'fail', detail: `${i.stored.length} stored: ${i.stored.map((d) => d.code).join(', ')}` }
+      ? {
+          id: 'stored',
+          label: 'Stored fault codes',
+          status: 'fail',
+          detail: `${i.stored.length} stored: ${i.stored.map((d) => d.code).join(', ')}`,
+        }
       : { id: 'stored', label: 'Stored fault codes', status: 'pass', detail: 'None stored.' },
   );
 
   // Permanent DTCs — cannot be cleared by a tool/battery pull; a real, current emissions fault.
   if (i.permanent.length > 0) {
-    checks.push({ id: 'permanent', label: 'Permanent codes', status: 'fail', detail: `${i.permanent.length} permanent (uncleared): ${i.permanent.map((d) => d.code).join(', ')}` });
+    checks.push({
+      id: 'permanent',
+      label: 'Permanent codes',
+      status: 'fail',
+      detail: `${i.permanent.length} permanent (uncleared): ${i.permanent.map((d) => d.code).join(', ')}`,
+    });
   }
 
   // Pending DTCs — maturing/intermittent.
   if (i.pending.length > 0) {
-    checks.push({ id: 'pending', label: 'Pending codes', status: 'warn', detail: `${i.pending.length} pending (intermittent): ${i.pending.map((d) => d.code).join(', ')}` });
+    checks.push({
+      id: 'pending',
+      label: 'Pending codes',
+      status: 'warn',
+      detail: `${i.pending.length} pending (intermittent): ${i.pending.map((d) => d.code).join(', ')}`,
+    });
   }
 
   // Readiness + the "recently cleared" heuristic. The strong warning requires POSITIVE evidence — a
@@ -111,7 +136,12 @@ export function assessInspection(i: InspectionInput): InspectionReport {
 
   // Freeze frame indicates a fault was captured at some point.
   if (i.freezeFramePresent) {
-    checks.push({ id: 'freeze', label: 'Freeze frame', status: 'info', detail: 'A freeze frame is present — a fault was recorded at some point.' });
+    checks.push({
+      id: 'freeze',
+      label: 'Freeze frame',
+      status: 'info',
+      detail: 'A freeze frame is present — a fault was recorded at some point.',
+    });
   }
 
   // IUPR — in-use counters are hard to fake: near-zero general denominators on a used car mean
@@ -145,7 +175,12 @@ export function assessInspection(i: InspectionInput): InspectionReport {
 
   // VIN read.
   if (i.vinValid === false) {
-    checks.push({ id: 'vin', label: 'VIN', status: 'info', detail: 'VIN not reported by the ECU (common on older cars).' });
+    checks.push({
+      id: 'vin',
+      label: 'VIN',
+      status: 'info',
+      detail: 'VIN not reported by the ECU (common on older cars).',
+    });
   }
 
   const score = Math.max(0, 100 - checks.reduce((s, c) => s + PENALTY[c.status], 0));

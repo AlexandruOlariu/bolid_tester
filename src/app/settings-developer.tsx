@@ -1,4 +1,3 @@
-import React from 'react';
 import { DeveloperSettingsScreen } from '@/features/settings';
 import { resetAllAppData } from '@/features/backup';
 

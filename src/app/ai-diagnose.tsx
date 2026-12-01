@@ -1,4 +1,3 @@
-import React from 'react';
 import { AiDiagnoseScreen } from '@/features/ai-diagnose';
 import { faultCodesAgentTools } from '@/features/fault-codes';
 import { liveDataAgentTools } from '@/features/live-data';
@@ -20,7 +19,7 @@ import { historyAgentTools } from '@/features/history';
 import { alertsAgentTools } from '@/features/alerts';
 import { errorLogAgentTools } from '@/features/error-log';
 import { canSnifferAgentTools } from '@/features/can-sniffer';
-import { connectionService } from '@/features/connection';
+import * as connectionService from '@/shared/connection/connectionService';
 import {
   PLAYBOOK_CONTRIBUTION,
   type AgentContribution,

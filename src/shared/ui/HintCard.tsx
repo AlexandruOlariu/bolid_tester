@@ -2,7 +2,8 @@ import React from 'react';
 import { Card, XStack, YStack, Text, Paragraph } from 'tamagui';
 import { Lightbulb, X } from 'lucide-react-native';
 import { useOnboardingStore } from '@/shared/state/onboardingStore';
-import { HIT_SLOP, usePalette } from '@/shared/ui';
+import { HIT_SLOP } from './SegmentedControl';
+import { usePalette } from './usePalette';
 import { useTranslation } from '@/shared/i18n';
 
 interface HintCardProps {

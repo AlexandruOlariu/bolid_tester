@@ -11,7 +11,7 @@ jest.mock('expo-file-system/legacy', () => ({
 }));
 
 import { useScanHistoryStore, buildSavedScan, MAX_SCANS } from './scanHistoryStore';
-import type { ModuleScanResult } from './moduleScanStore';
+import type { ModuleScanResult } from '@/shared/state/moduleScanStore';
 import type { DiagModule } from '@/shared/vehicles';
 
 const engineModule: DiagModule = {
@@ -60,7 +60,12 @@ describe('buildSavedScan', () => {
     expect(scan.id).toBeTruthy();
     expect(scan.modules).toHaveLength(1);
     const m = scan.modules[0];
-    expect(m).toMatchObject({ address: '01', name: 'Engine (EDC17)', partNumber: '03L906022LM', softwareVersion: '4023' });
+    expect(m).toMatchObject({
+      address: '01',
+      name: 'Engine (EDC17)',
+      partNumber: '03L906022LM',
+      softwareVersion: '4023',
+    });
     expect(m.dtcs[0]).toEqual({
       sae: 'P2183',
       display: 'P2183 00',
@@ -78,15 +83,39 @@ describe('useScanHistoryStore', () => {
 
   it('prepends saved scans (newest first)', () => {
     const { saveScan } = useScanHistoryStore.getState();
-    saveScan(buildSavedScan({ vehicle: { id: 'a', label: 'A', vin: null }, protocol: 'CAN', results: [], ts: 1, id: 's1' }));
-    saveScan(buildSavedScan({ vehicle: { id: 'a', label: 'A', vin: null }, protocol: 'CAN', results: [], ts: 2, id: 's2' }));
+    saveScan(
+      buildSavedScan({
+        vehicle: { id: 'a', label: 'A', vin: null },
+        protocol: 'CAN',
+        results: [],
+        ts: 1,
+        id: 's1',
+      }),
+    );
+    saveScan(
+      buildSavedScan({
+        vehicle: { id: 'a', label: 'A', vin: null },
+        protocol: 'CAN',
+        results: [],
+        ts: 2,
+        id: 's2',
+      }),
+    );
     expect(useScanHistoryStore.getState().scans.map((s) => s.id)).toEqual(['s2', 's1']);
   });
 
   it('caps at MAX_SCANS, evicting the oldest', () => {
     const { saveScan } = useScanHistoryStore.getState();
     for (let i = 0; i < MAX_SCANS + 10; i++) {
-      saveScan(buildSavedScan({ vehicle: { id: 'a', label: 'A', vin: null }, protocol: 'CAN', results: [], ts: i, id: `s${i}` }));
+      saveScan(
+        buildSavedScan({
+          vehicle: { id: 'a', label: 'A', vin: null },
+          protocol: 'CAN',
+          results: [],
+          ts: i,
+          id: `s${i}`,
+        }),
+      );
     }
     const scans = useScanHistoryStore.getState().scans;
     expect(scans).toHaveLength(MAX_SCANS);
@@ -95,8 +124,22 @@ describe('useScanHistoryStore', () => {
 
   it('removes by id', () => {
     const { saveScan, remove } = useScanHistoryStore.getState();
-    saveScan(buildSavedScan({ vehicle: { id: 'a', label: 'A', vin: null }, protocol: 'CAN', results: [], id: 'keep' }));
-    saveScan(buildSavedScan({ vehicle: { id: 'a', label: 'A', vin: null }, protocol: 'CAN', results: [], id: 'drop' }));
+    saveScan(
+      buildSavedScan({
+        vehicle: { id: 'a', label: 'A', vin: null },
+        protocol: 'CAN',
+        results: [],
+        id: 'keep',
+      }),
+    );
+    saveScan(
+      buildSavedScan({
+        vehicle: { id: 'a', label: 'A', vin: null },
+        protocol: 'CAN',
+        results: [],
+        id: 'drop',
+      }),
+    );
     remove('drop');
     expect(useScanHistoryStore.getState().scans.map((s) => s.id)).toEqual(['keep']);
   });

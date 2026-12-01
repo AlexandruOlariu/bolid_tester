@@ -1,7 +1,6 @@
 /** Module scan → Discover modules (plan 25) on the simulated Golf: engine, ABS and cluster answer with
  *  their part numbers, the rest stay silent, standard reads still work afterwards; a garage car
  *  keeps a discovered module; the per-module verification badge. */
-import React from 'react';
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react-native';
 import { renderWithProviders } from '@test/renderWithProviders';
 import { connectSimulator } from '@test/simulator';
@@ -10,7 +9,7 @@ import { useGarageStore } from '@/shared/state/garageStore';
 import { useVehicleStore } from '@/shared/state/vehicleStore';
 import { useSettingsStore } from '@/shared/state/settingsStore';
 import { VAG_UDS_HEADER_CANDIDATES, groupCandidatesByPair } from '@/shared/obd-core';
-import { useModuleScanStore } from '../model/moduleScanStore';
+import { useModuleScanStore } from '@/shared/state/moduleScanStore';
 import { TP20_MONITOR_UNAVAILABLE } from '../hooks/useModuleScan';
 import { ModuleScanScreen } from './ModuleScanScreen';
 import { DiscoverySection } from './DiscoverySection';

@@ -4,19 +4,16 @@ import type { AdaptationChannel } from '@/shared/vehicles';
 import { useSessionStore } from '@/shared/state/sessionStore';
 import { logError } from '@/shared/state/errorLogStore';
 import { hasSeedKeyPluginFor, securityDecisionForActiveCar } from '@/shared/security';
-import { useActiveProfile } from '@/features/vehicle-select/api/activeProfile';
+import { useActiveProfile } from '@/shared/state/activeProfile';
 // Adaptation writes go through the adaptations feature's own guarded service and unlock — the same
 // backup → write → verify path and bounds guard the Adaptations screen uses, never a second one.
 import {
   readChannel,
   writeChannel,
   type WriteOutcome,
-} from '@/features/adaptations/api/adaptationService';
-import { useAdaptationsStore } from '@/features/adaptations/model/adaptationsStore';
-import {
-  scannedPartNumber,
-  useModuleScanStore,
-} from '@/features/module-scan/model/moduleScanStore';
+} from '@/shared/adaptations/adaptationService';
+import { useAdaptationsStore } from '@/shared/state/adaptationsStore';
+import { scannedPartNumber, useModuleScanStore } from '@/shared/state/moduleScanStore';
 import type { CarBackupModule } from '../api/carBackup';
 import { BACKUP_BUSY_MESSAGE, useBackupWorkStore } from '../model/backupWorkStore';
 import { planAdaptationRestore, type RestorePlanItem } from '../api/adaptationRestore';

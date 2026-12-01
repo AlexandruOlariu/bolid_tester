@@ -1,6 +1,5 @@
 /** Alerts (plan 11): the starter rules' names and every threshold / value follow the UI language;
  *  a rule the user named keeps its own name. */
-import React from 'react';
 import { act, screen } from '@testing-library/react-native';
 import { renderWithProviders } from '@test/renderWithProviders';
 import { i18n } from '@/shared/i18n';

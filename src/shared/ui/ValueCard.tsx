@@ -1,4 +1,3 @@
-import React from 'react';
 import { useWindowDimensions } from 'react-native';
 import { Card, YStack, XStack, Text, Paragraph } from 'tamagui';
 import { useTranslation } from '@/shared/i18n';

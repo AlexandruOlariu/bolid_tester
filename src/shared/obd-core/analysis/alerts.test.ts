@@ -45,7 +45,14 @@ describe('AlertEngine', () => {
 
   it('supports plain-number snapshots and outside-range rules', () => {
     const e = new AlertEngine();
-    const rule: AlertRule = { id: 'v', pid: '0142', op: 'outside', value: 12, value2: 14.8, severity: 'warn' };
+    const rule: AlertRule = {
+      id: 'v',
+      pid: '0142',
+      op: 'outside',
+      value: 12,
+      value2: 14.8,
+      severity: 'warn',
+    };
     expect(e.evaluate([rule], { '0142': 13 }).fired).toHaveLength(0);
     expect(e.evaluate([rule], { '0142': 11 }).fired).toHaveLength(1);
   });
@@ -54,7 +61,15 @@ describe('AlertEngine', () => {
     const e = new AlertEngine();
     // Band [20,80] (width 60); hysteresis 40 > half (30). Un-clamped, the clear zone inverts to
     // empty and the alert could never clear.
-    const rule: AlertRule = { id: 'x', pid: '0105', op: 'outside', value: 20, value2: 80, hysteresis: 40, severity: 'warn' };
+    const rule: AlertRule = {
+      id: 'x',
+      pid: '0105',
+      op: 'outside',
+      value: 20,
+      value2: 80,
+      hysteresis: 40,
+      severity: 'warn',
+    };
     expect(e.evaluate([rule], { '0105': { value: 10 } }).fired).toHaveLength(1);
     const back = e.evaluate([rule], { '0105': { value: 50 } });
     expect(back.cleared).toHaveLength(1);

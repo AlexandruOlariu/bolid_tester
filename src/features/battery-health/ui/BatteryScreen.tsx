@@ -1,10 +1,10 @@
-import React from 'react';
 import { YStack, XStack, Paragraph, H3, Button, Card, Text } from 'tamagui';
 import { Screen, ValueCard } from '@/shared/ui';
 import { useSessionStore } from '@/shared/state/sessionStore';
 import { useBatteryHealth } from '../hooks/useBatteryHealth';
 import { useTranslation } from '@/shared/i18n';
 import { formatFixed } from '@/shared/lib/format';
+import { asyncHandler } from '@/shared/state/errorLogStore';
 
 const VERDICT_COLOR: Record<string, string> = {
   good: '$statusOk',
@@ -41,7 +41,7 @@ export function BatteryScreen() {
         </XStack>
       </Card>
 
-      <Button theme="green" onPress={capture} disabled={capturing}>
+      <Button theme="green" onPress={asyncHandler('battery-health', capture)} disabled={capturing}>
         {capturing ? t('capturing') : t('capture')}
       </Button>
 

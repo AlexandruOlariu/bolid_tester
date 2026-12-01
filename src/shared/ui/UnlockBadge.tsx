@@ -1,4 +1,3 @@
-import React from 'react';
 import { Stack, Text } from 'tamagui';
 import { i18n, useTranslation } from '@/shared/i18n';
 import type { UnlockStatus } from '../security/resolveSeedKey';

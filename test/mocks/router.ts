@@ -54,6 +54,7 @@ function Tabs({
   const { Text, View } = jest.requireActual<typeof import('react-native')>('react-native');
   lastTabsScreenOptions = screenOptions ?? {};
   const screens: TabScreenProps[] = [];
+  // eslint-disable-next-line @eslint-react/no-children-for-each -- the mock reads expo-router's <Tabs.Screen> children, as the real navigator does
   React.Children.forEach(children, (child) => {
     if (React.isValidElement<TabScreenProps>(child) && child.type === TabScreen) {
       screens.push(child.props);

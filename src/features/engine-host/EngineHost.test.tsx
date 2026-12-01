@@ -1,11 +1,10 @@
 /** EngineHost's connect-time VIN auto-select (plan 06): connecting a car whose VIN matches a garage
  *  car selects it; another car's VIN leaves the selection alone; the setting turns it off. */
-import React from 'react';
 import { render } from '@testing-library/react-native';
 import { connectSimulator } from '@test/simulator';
 import { useGarageStore } from '@/shared/state/garageStore';
 import { useSettingsStore } from '@/shared/state/settingsStore';
-import { useVehicleStore } from '@/features/vehicle-select/model/vehicleStore';
+import { useVehicleStore } from '@/shared/state/vehicleStore';
 import { EngineHost } from './EngineHost';
 
 const GOLF_VIN = 'WVWZZZ1KZ9W903398';

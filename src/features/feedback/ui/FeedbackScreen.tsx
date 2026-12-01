@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Linking, Platform } from 'react-native';
 import { useIsFocused, useLocalSearchParams } from 'expo-router';
 import {
@@ -69,20 +69,24 @@ export function FeedbackScreen({ getLastScanReport, hasScan = false }: FeedbackS
   const { build } = fb;
   const isFocused = useIsFocused();
   /** Whether the report was handed over (shared or opened) since the screen was last focused. */
-  const handedOver = useRef(false);
+  const [handedOver, setHandedOver] = useState(false);
+  const [wasFocused, setWasFocused] = useState(isFocused);
 
   // The screen is a hidden tab and stays mounted: every visit starts with the switch off (it is a
   // per-report choice) and no stale note; a description already handed over is cleared too, while
   // an unsent draft is kept.
-  useEffect(() => {
-    if (isFocused) return;
-    setKeep(false);
-    setNote(null);
-    if (handedOver.current) {
-      setDescription('');
-      handedOver.current = false;
+  // Applied during render when focus is lost (React's pattern for state that follows a value).
+  if (wasFocused !== isFocused) {
+    setWasFocused(isFocused);
+    if (!isFocused) {
+      setKeep(false);
+      setNote(null);
+      if (handedOver) {
+        setDescription('');
+        setHandedOver(false);
+      }
     }
-  }, [isFocused]);
+  }
 
   // Settings → Developer → Preview feedback bundle: build once on open so the size shows.
   useEffect(() => {
@@ -97,22 +101,23 @@ export function FeedbackScreen({ getLastScanReport, hasScan = false }: FeedbackS
   const device = platformLabel(Platform.OS, String(Platform.Version ?? ''));
 
   const afterShare = (saved: string | null) => {
-    if (saved) handedOver.current = true;
+    if (saved) setHandedOver(true);
     setNote(
       saved ? t('note.saved', { file: saved.split('/').pop() ?? saved }) : t('note.saveFailed'),
     );
   };
 
+  // Each action below resolves to a note and never rejects: useFeedbackBundle logs every failure.
   const onShareJson = async () => afterShare(await fb.shareJson(description, keep));
   const onShareMarkdown = async () => afterShare(await fb.shareMarkdown(description, keep));
   const onIssue = async () => {
     const ok = await fb.openIssue(description);
-    if (ok) handedOver.current = true;
+    if (ok) setHandedOver(true);
     setNote(ok ? t('note.issue') : t('note.browserFailed'));
   };
   const onEmail = async () => {
     const ok = await fb.email(description, keep);
-    if (ok) handedOver.current = true;
+    if (ok) setHandedOver(true);
     setNote(ok ? t('note.email') : t('note.emailFailed'));
   };
   const openPolicy = () => {
@@ -193,7 +198,7 @@ export function FeedbackScreen({ getLastScanReport, hasScan = false }: FeedbackS
         <Button
           theme="green"
           disabled={disabled}
-          onPress={onShareJson}
+          onPress={() => void onShareJson()}
           icon={spinner ?? <Braces size={16} />}
           testID="feedback-share-json"
         >
@@ -201,7 +206,7 @@ export function FeedbackScreen({ getLastScanReport, hasScan = false }: FeedbackS
         </Button>
         <Button
           disabled={disabled}
-          onPress={onShareMarkdown}
+          onPress={() => void onShareMarkdown()}
           icon={spinner ?? <FileText size={16} color={palette.muted} />}
           testID="feedback-share-md"
         >
@@ -209,7 +214,7 @@ export function FeedbackScreen({ getLastScanReport, hasScan = false }: FeedbackS
         </Button>
         <Button
           disabled={disabled}
-          onPress={onIssue}
+          onPress={() => void onIssue()}
           icon={spinner ?? <ExternalLink size={16} color={palette.muted} />}
           testID="feedback-issue"
         >
@@ -218,7 +223,7 @@ export function FeedbackScreen({ getLastScanReport, hasScan = false }: FeedbackS
         {fb.emailAvailable ? (
           <Button
             disabled={disabled}
-            onPress={onEmail}
+            onPress={() => void onEmail()}
             icon={spinner ?? <Mail size={16} color={palette.muted} />}
             testID="feedback-email"
           >

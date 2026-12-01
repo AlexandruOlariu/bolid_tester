@@ -1,4 +1,3 @@
-export { HintCard } from './ui/HintCard';
 export { FirstRunCard } from './ui/FirstRunCard';
 export { useOnboardingStore } from '@/shared/state/onboardingStore';
 export {

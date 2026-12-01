@@ -6,7 +6,7 @@ import { act, renderHook } from '@testing-library/react-native';
 import { getVehicleProfile } from '@/shared/vehicles';
 import { useVehicleStore } from '@/shared/state/vehicleStore';
 import { useSeedKeyStore, type SeedKeyIndexEntry } from '@/shared/state/seedKeyStore';
-import { useModuleScanStore } from '@/features/module-scan/model/moduleScanStore';
+import { useModuleScanStore } from '@/shared/state/moduleScanStore';
 import { buildCarBackup } from '../api/carBackup';
 import { useAdaptationRestore } from './useAdaptationRestore';
 

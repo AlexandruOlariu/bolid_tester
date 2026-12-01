@@ -79,7 +79,7 @@ npm install --legacy-peer-deps
 npm run ci                          # typechecks, lint, release checks, all tests, contribution checks
 node scripts/validate-contrib.mjs   # only the contribution checks (= npm run validate:contrib)
 npm test -- vehicle-docs-sync       # one test file by name
-npm run format                      # Prettier, before you commit
+npm run format                      # Prettier, before you commit (CI runs npm run format:check)
 ```
 
 `validate-contrib` checks, and exits 1 with a grouped report when one fails:

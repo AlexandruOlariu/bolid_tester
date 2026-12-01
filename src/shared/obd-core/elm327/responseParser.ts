@@ -137,7 +137,8 @@ export function parseElmResponse(raw: string): ParsedResponse {
     if (match.test(noticeText)) return { raw, notice, bytes: [], frames: [] };
   }
   const text = normalize(raw);
-  if (text === '?' || /(^|\s)\?($|\s)/.test(text)) return { raw, notice: '?', bytes: [], frames: [] };
+  if (text === '?' || /(^|\s)\?($|\s)/.test(text))
+    return { raw, notice: '?', bytes: [], frames: [] };
   const multiFrame = reassembleIsoTp(raw);
   // A reassembled ISO-TP response is ONE logical message (one ECU's >7-byte answer), so it is a
   // single frame — never split per segment line.

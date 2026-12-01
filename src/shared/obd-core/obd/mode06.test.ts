@@ -20,6 +20,8 @@ describe('decodeMode06', () => {
   it('decodes multiple monitors without stride corruption (9-byte records)', () => {
     // Two back-to-back 9-byte records. With the old 7-byte stride, record 2 read the previous
     // record's max bytes as its MID/TID and every field was garbage.
+    // One record per row.
+    // prettier-ignore
     const bytes = [
       0x46,
       0x01, 0x0b, 0x01, 0x00, 0x40, 0x00, 0x00, 0x00, 0xff, // MID 01 (count): val 64

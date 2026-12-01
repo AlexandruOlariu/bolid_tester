@@ -101,8 +101,8 @@ describe('ScanHistorySection compare', () => {
     // Stands in for the navigator re-rendering the hidden tab when a new link arrives.
     let relink: () => void = () => undefined;
     function Tab() {
-      const [, setN] = React.useState(0);
-      relink = () => setN((n) => n + 1);
+      const [_renders, setRenders] = React.useState(0);
+      relink = () => setRenders((n) => n + 1);
       return <ScanHistorySection />;
     }
     setMockSearchParams({ after: 'golf-2', before: 'golf-1' });

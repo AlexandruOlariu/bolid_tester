@@ -1,6 +1,5 @@
 /** Reduce motion (plan 20): the hook follows the OS setting, and the splash drops its decorative
  *  pulse when it is on. */
-import React from 'react';
 import { AccessibilityInfo, Animated, Text } from 'react-native';
 import { act, screen } from '@testing-library/react-native';
 import { renderWithProviders } from '@test/renderWithProviders';

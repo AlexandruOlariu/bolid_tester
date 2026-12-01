@@ -30,7 +30,7 @@ import { curatedProfileId } from '@/shared/vehicles';
 import { useSessionStore } from '@/shared/state/sessionStore';
 import { useSettingsStore } from '@/shared/state/settingsStore';
 import { logError } from '@/shared/state/errorLogStore';
-import { getActiveProfile } from '@/features/vehicle-select/api/activeProfile';
+import { getActiveProfile } from '@/shared/state/activeProfile';
 import { knownChecksFor, toVehicleContext } from './diagnoseService';
 import type { DriverGate } from './driverGate';
 

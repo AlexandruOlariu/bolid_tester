@@ -4,7 +4,7 @@
  *  the owner can paste it into Claude, ChatGPT or any other app. No network destination of its own.
  *  A share sheet that fails to open is logged as an `ai-diagnose` warning; dismissing it is fine.
  *  See docs/features/ai-diagnose.md → Send to Claude / ChatGPT. */
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Share } from 'react-native';
 import { Sheet, YStack, Text, Paragraph, Button } from 'tamagui';
 import { Share2 } from 'lucide-react-native';

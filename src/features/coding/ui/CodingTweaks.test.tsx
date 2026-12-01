@@ -1,6 +1,5 @@
 /** Coding tweaks verification badge (plan 25): every preset row carries the badge, amber while its
  *  bit positions are illustrative and blue once the preset carries confirmation evidence. */
-import React from 'react';
 import { screen, within } from '@testing-library/react-native';
 import { renderWithProviders } from '@test/renderWithProviders';
 import { connectSimulator } from '@test/simulator';

@@ -125,11 +125,14 @@ to `shared`.
 It owns the engines that must run whatever screen is on top: the single demand-driven poll loop,
 alert evaluation, diagnostic / connection notifications, trip sampling and the readiness coach. It
 is the only slice the rule allows to read several features' stores; everything else that two
-features need belongs in `src/shared/*`. The code does not match that yet: 19 slices import another
-feature, 16 of them only `vehicle-select` (its `vehicleStore` or the active-profile helpers, both
-now re-exports of `src/shared/state/`). The
-[engine-host spec](./features/engine-host.md#the-composition-rule) lists them. New code should
-not add to the list.
+features need belongs in `src/shared/*`. Since plan 36 the code follows the rule: no slice outside
+the four composition points imports another feature, and shared code never imports a feature.
+ESLint enforces it (`no-restricted-imports` on `@/features/*` in `eslint.config.mjs`, production
+code only; tests may reach into other slices to set up state). When two slices need the same thing,
+promote it to `src/shared/*`; when a screen needs another slice's component or action, the route in
+`src/app/` composes it in as a prop (the Connect route hands `ConnectionScreen` the onboarding
+slice's `FirstRunCard`; Settings → Developer & simulator gets **Reset all app data**; the root
+layout hands `AppSplash` the feature stores to wait for).
 
 **Report.** The second sanctioned composition point is `features/report`
 ([spec](./features/report.md), plan 15): the unified vehicle report reads the fault-code, module-scan,
@@ -227,7 +230,15 @@ Shared stores (`src/shared/state/`), used by several features:
   `adapterLog` ring buffer;
 - `seedKeyStore` — the index of the owner's security-access plugins (`bolid.seedKeys`, plan 23;
   the programs stay in their own files and are resolved by `src/shared/security/`, see
-  [coding → Security-access plugins](./features/coding.md#security-access-plugins-plan-23)).
+  [coding → Security-access plugins](./features/coding.md#security-access-plugins-plan-23));
+- `moduleScanStore` (the scanned modules' identities and DTCs, read by Module scan, Adaptations and
+  Coding) and `adaptationsStore` (the adaptation write unlock, shared by Adaptations and Coding's
+  restore), both in memory (plan 36).
+
+Shared services that two or more slices drive live beside the stores: `src/shared/connection/`
+(`connectionService` — connect, disconnect, source switch, auto-reconnect — with its pure helpers,
+used by Connect, Settings and Backup) and `src/shared/adaptations/adaptationService.ts` (channel
+read / write, used by Adaptations and Coding).
 
 Per-feature stores live in their slice's `model/`. Persisted stores use `fileStateStorage`, a
 `bolid.<area>` name, an explicit version and a `migrate` when the shape changes, and are listed in
@@ -241,6 +252,12 @@ backup reads complete files).
   (e.g. skip an unsupported PID rather than abort the whole poll).
 - BLE disconnects surface as a `status` change; the UI offers reconnect.
 - All adapter I/O can be mirrored to an in-app **log** (Settings) for debugging real cars.
+- No promise is left unhandled (plan 36; `@typescript-eslint/no-floating-promises` and
+  `no-misused-promises` are errors). An async function handed to a void callback (`onPress`,
+  `onRefresh`, `setTimeout`, a listener) goes through `asyncHandler(source, fn)` from
+  `src/shared/state/errorLogStore.ts`, which records a rejection in the error log;
+  `installGlobalErrorHandlers` sees unhandled rejections only on the web. `void p` marks a promise
+  that cannot reject (its function catches and logs everything itself).
 
 ## Telemetry: opt-in crash reports (plan 31)
 

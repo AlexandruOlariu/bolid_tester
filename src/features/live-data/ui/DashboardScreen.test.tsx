@@ -1,4 +1,3 @@
-import React from 'react';
 import { act, fireEvent, screen, within } from '@testing-library/react-native';
 import { i18n } from '@/shared/i18n';
 import { renderWithProviders } from '@test/renderWithProviders';

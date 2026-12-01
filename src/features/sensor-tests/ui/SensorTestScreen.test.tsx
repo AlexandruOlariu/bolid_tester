@@ -1,7 +1,6 @@
 /** Sensor tests module readings (plan 25): each reading carries the verification badge instead of
  *  the old "Unverified" warning, amber while illustrative and blue once the sensor is confirmed
  *  (`useSensorTests` carries the evidence from the profile onto the reading). */
-import React from 'react';
 import { act, fireEvent, screen, within } from '@testing-library/react-native';
 import { renderWithProviders } from '@test/renderWithProviders';
 import { connectSimulator } from '@test/simulator';

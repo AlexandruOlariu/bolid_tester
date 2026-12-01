@@ -24,6 +24,10 @@ jobs:
       - run: npm install --legacy-peer-deps --ignore-scripts --no-audit --no-fund
       - name: Lint (core)
         run: npm run lint
+      # Same globs as `npm run format`; .gitattributes keeps every checkout LF so this agrees with
+      # a Windows working copy (plan 36).
+      - name: Formatting
+        run: npm run format:check
       # docs/adapters/matrix.md, the per-adapter pages and src/shared/adapters/knownAdapters.json are
       # generated from docs/adapters/reports/*.json (plan 29); fail when they were not rebuilt, were
       # edited by hand, or a report is malformed / from the simulator.

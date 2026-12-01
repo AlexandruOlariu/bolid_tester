@@ -1,4 +1,3 @@
-import React from 'react';
 import { View } from 'react-native';
 import { XStack, Text, Button } from 'tamagui';
 import { useTranslation } from '@/shared/i18n';

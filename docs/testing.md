@@ -4,17 +4,19 @@ Three layers: **automated unit + component tests** (no hardware, every push), an
 flow** on an Android emulator (nightly / on demand), and **on-car manual** checks (the user, with the
 real Vgate adapter).
 
-| Command                            | Runs                                                                                           |
-| ---------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `npm test`                         | both Jest projects (`core` + `ui`)                                                             |
-| `npm run test:core`                | `*.test.ts`: engine, simulator, stores, services (ts-jest, Node)                               |
-| `npm run test:ui`                  | `*.test.tsx`: component tests (jest-expo + React Native Testing Library)                       |
-| `npm run check:release`            | release config: signing plugin vs. a generated-gradle fixture, version sync                    |
-| `npm run fixtures:sim`             | re-record the committed simulator replay fixtures (`sim-*.json`)                               |
-| `npm run eval:agent`               | the AI agent eval set against a configured model (skipped unless `BOLID_EVAL_URL` is set)      |
-| `npm run check:capture`            | capture analyzer CLI smoke on `docs/captures/synthetic-golf.csv` (plan 25)                     |
-| `npm run analyze:capture -- <csv>` | analyze a sniffer capture ([captures](./captures/README.md))                                   |
-| `npm run ci`                       | core typecheck + app typecheck + lint + `check:release` + `check:capture` + both Jest projects |
+| Command                            | Runs                                                                                                                             |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `npm test`                         | both Jest projects (`core` + `ui`)                                                                                               |
+| `npm run test:core`                | `*.test.ts`: engine, simulator, stores, services (ts-jest, Node)                                                                 |
+| `npm run test:ui`                  | `*.test.tsx`: component tests (jest-expo + React Native Testing Library)                                                         |
+| `npm run check:release`            | release config: signing plugin vs. a generated-gradle fixture, version sync                                                      |
+| `npm run fixtures:sim`             | re-record the committed simulator replay fixtures (`sim-*.json`)                                                                 |
+| `npm run eval:agent`               | the AI agent eval set against a configured model (skipped unless `BOLID_EVAL_URL` is set)                                        |
+| `npm run check:capture`            | capture analyzer CLI smoke on `docs/captures/synthetic-golf.csv` (plan 25)                                                       |
+| `npm run analyze:capture -- <csv>` | analyze a sniffer capture ([captures](./captures/README.md))                                                                     |
+| `npm run lint`                     | ESLint 10 (`eslint.config.mjs`): type-aware promise rules, React Compiler rules, the feature layering rule; fails on any warning |
+| `npm run format:check`             | Prettier over `src/`, `test/` and `docs/` (`.gitattributes` keeps every checkout LF, so it agrees on Windows)                    |
+| `npm run ci`                       | core typecheck + app typecheck + lint + `format:check` + `check:release` + `check:capture` + both Jest projects                  |
 
 ## Automated (no hardware)
 

@@ -52,7 +52,8 @@ describe('performance math', () => {
     const up = ramp(100, 8, 50);
     const lastT = up[up.length - 1].t;
     const down: SpeedSample[] = [];
-    for (let i = 1; i <= 200; i++) down.push({ t: lastT + i * 20, speed: Math.max(0, 100 - (100 * i) / 200) });
+    for (let i = 1; i <= 200; i++)
+      down.push({ t: lastT + i * 20, speed: Math.max(0, 100 - (100 * i) / 200) });
     const r = computeBrakeRun([...up, ...down], 100, 0);
     expect(r.timeMs).not.toBeNull();
     expect(r.distanceM).toBeGreaterThan(0);

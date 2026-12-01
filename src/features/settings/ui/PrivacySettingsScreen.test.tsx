@@ -1,6 +1,5 @@
 /** Settings → Privacy (plan 31, `/settings-privacy`): the opt-in crash-report switch, its text and
  *  the privacy-policy link. */
-import React from 'react';
 import { Alert, Linking } from 'react-native';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { renderWithProviders } from '@test/renderWithProviders';

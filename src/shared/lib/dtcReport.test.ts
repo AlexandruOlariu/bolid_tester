@@ -1,4 +1,9 @@
-import { formatDtcCheck, formatDtcReport, buildDtcReportHtml, type DtcCheckReport } from './dtcReport';
+import {
+  formatDtcCheck,
+  formatDtcReport,
+  buildDtcReportHtml,
+  type DtcCheckReport,
+} from './dtcReport';
 
 const T = Date.UTC(2026, 0, 2, 3, 4, 5); // 2026-01-02T03:04:05.000Z
 

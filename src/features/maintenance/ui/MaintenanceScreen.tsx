@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { YStack, XStack, Paragraph, H4, Text, Button, Card, Input } from 'tamagui';
 import { Screen, HIT_SLOP } from '@/shared/ui';
 import type { DueInfo } from '@/shared/obd-core';

@@ -1,4 +1,3 @@
-import React from 'react';
 import { YStack, XStack, Paragraph, H3, Button, Card, Text, Spinner } from 'tamagui';
 import { Screen, ValueCard } from '@/shared/ui';
 import { useSessionStore } from '@/shared/state/sessionStore';
@@ -6,6 +5,7 @@ import { communitySummary, matchKnownAdapter } from '@/shared/adapters';
 import { useAdapterHealth } from '../hooks/useAdapterHealth';
 import { useTranslation } from '@/shared/i18n';
 import { formatFixed } from '@/shared/lib/format';
+import { asyncHandler } from '@/shared/state/errorLogStore';
 
 const GRADE_COLOR: Record<string, string> = {
   good: '$statusOk',
@@ -32,7 +32,7 @@ export function AdapterHealthScreen() {
 
   return (
     <Screen title={t('title')} subtitle={t('subtitle')}>
-      <Button theme="green" onPress={run} disabled={running}>
+      <Button theme="green" onPress={asyncHandler('adapter-health', run)} disabled={running}>
         {running ? (phase ?? t('running')) : report ? t('runAgain') : t('run')}
       </Button>
       {running ? (
@@ -110,13 +110,13 @@ export function AdapterHealthScreen() {
 
           <Button
             theme="blue"
-            onPress={() => share('txt')}
+            onPress={asyncHandler('adapter-health', () => share('txt'))}
             disabled={sharing}
             icon={sharing ? () => <Spinner /> : undefined}
           >
             {t('shareText')}
           </Button>
-          <Button onPress={() => share('json')} disabled={sharing}>
+          <Button onPress={asyncHandler('adapter-health', () => share('json'))} disabled={sharing}>
             {t('shareJson')}
           </Button>
         </YStack>

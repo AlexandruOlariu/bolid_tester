@@ -4,7 +4,7 @@
  *  stays visible for the whole run; after the run the header collapses and expands the rows.
  *  History re-opens a saved run's stored trail (`TrailRow`s, plan 34d) collapsed and read-only.
  *  See docs/features/ai-diagnose.md#agent. */
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Card, XStack, YStack, Text, Paragraph, Button } from 'tamagui';
 import { Check, ChevronDown, ChevronUp, Square, TriangleAlert, X } from 'lucide-react-native';
 import type { AgentStep } from '@/shared/obd-core';

@@ -2,7 +2,6 @@
  *  whose illustrative engine channel needs a login. The in-app simulator accepts only its
  *  placeholder code 12345 (not a real login code). Also: the Golf's UDS channels never ask for a
  *  login. */
-import React from 'react';
 import { act, fireEvent, screen, within } from '@testing-library/react-native';
 import { renderWithProviders } from '@test/renderWithProviders';
 import { connectSimulator } from '@test/simulator';
@@ -10,9 +9,9 @@ import { CONFIRMED_TEXT, ILLUSTRATIVE_TEXT, confirmItems } from '@test/confirmat
 import { getVehicleProfile } from '@/shared/vehicles';
 import { useVehicleStore } from '@/shared/state/vehicleStore';
 import { useSettingsStore } from '@/shared/state/settingsStore';
-import { useAdaptationsStore } from '../model/adaptationsStore';
+import { useAdaptationsStore } from '@/shared/state/adaptationsStore';
 import { useLoginBookStore } from '../model/loginBookStore';
-import { useModuleScanStore } from '@/features/module-scan/model/moduleScanStore';
+import { useModuleScanStore } from '@/shared/state/moduleScanStore';
 import { useLabelPackStore } from '@/shared/state/labelPackStore';
 import { applyImport, previewImport } from '@/shared/state/exchangeService';
 import { isParseError, parseExchangeFile } from '@/shared/lib/exchange';

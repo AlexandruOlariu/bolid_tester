@@ -1,7 +1,6 @@
 /** Report a problem (plan 32) against the real stores and the simulator: the checklist counts, the
  *  redacted JSON written for the share sheet, the **Keep VIN and adapter address** switch, the
  *  prefilled GitHub issue, and the share buttons disabled while a share runs. */
-import React from 'react';
 import { Linking } from 'react-native';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { renderWithProviders } from '@test/renderWithProviders';

@@ -1,7 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { useSettingsStore } from '@/shared/state/settingsStore';
 import { logError } from '@/shared/state/errorLogStore';
 import { initI18n } from './index';
+
+const subscribeHydration = (onChange: () => void) =>
+  useSettingsStore.persist.onFinishHydration(onChange);
+const hasHydrated = () => useSettingsStore.persist.hasHydrated();
 
 /** Keeps the UI language in step with Settings → General → Language (plan 11). Waits for the
  *  settings file to hydrate (the stored preference), resolves it (`system` → the device language),
@@ -10,15 +14,8 @@ import { initI18n } from './index';
  *  sees an English frame. */
 export function useLanguageSync(): boolean {
   const pref = useSettingsStore((s) => s.language);
-  const [hydrated, setHydrated] = useState(() => useSettingsStore.persist.hasHydrated());
+  const hydrated = useSyncExternalStore(subscribeHydration, hasHydrated);
   const [ready, setReady] = useState(false);
-
-  useEffect(() => {
-    if (hydrated) return;
-    const unsub = useSettingsStore.persist.onFinishHydration(() => setHydrated(true));
-    if (useSettingsStore.persist.hasHydrated()) setHydrated(true);
-    return unsub;
-  }, [hydrated]);
 
   useEffect(() => {
     if (!hydrated) return;

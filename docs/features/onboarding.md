@@ -5,10 +5,13 @@ No screen of its own — its components are embedded in other features' screens.
 
 ## UI
 
-- **`HintCard`** — a dismissible tip (`id`, `title`, body). Renders nothing once its `id` has been
-  dismissed; the dismissal persists across launches. Used by the Live charts screen
+- **`HintCard`** (`src/shared/ui/HintCard.tsx` since plan 36, so other slices use it without
+  importing this one) — a dismissible tip (`id`, `title`, body). Renders nothing once its `id` has
+  been dismissed; the dismissal persists across launches. Used by the Live charts screen
   (`charts-gestures`).
-- **`FirstRunCard`** — on the Connect tab ([connection](./connection.md#first-run)). Lists three
+- **`FirstRunCard`** — on the Connect tab ([connection](./connection.md#first-run)), composed in by
+  the Connect route (`src/app/index.tsx` passes it as `ConnectionScreen`'s `firstRun` prop, plan 36:
+  the connection slice does not import this one). Lists three
   steps, each with a check icon when done and a chevron that routes to the step's screen:
   1. **Pick your car** → `/vehicle`, with a **Use Auto / Generic** button for owners whose car has no
      profile;

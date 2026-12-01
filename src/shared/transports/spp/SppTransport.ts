@@ -162,6 +162,7 @@ export class SppTransport implements Transport {
       } catch (e) {
         throw new Error(
           `Could not open the Classic Bluetooth adapter ${this.address}: ${toError(e).message}`,
+          { cause: e },
         );
       }
       if (token !== this.connectSeq) {
@@ -221,7 +222,7 @@ export class SppTransport implements Transport {
       // Every write rejection is fatal to the link ("Not connected to <MAC>" once the socket is
       // gone, a socket IOException, Bluetooth off): report the drop so the reconnect logic runs.
       this.dropped(device);
-      throw new Error(`Classic Bluetooth write failed: ${toError(e).message}`);
+      throw new Error(`Classic Bluetooth write failed: ${toError(e).message}`, { cause: e });
     }
     if (ok === false) {
       this.dropped(device);

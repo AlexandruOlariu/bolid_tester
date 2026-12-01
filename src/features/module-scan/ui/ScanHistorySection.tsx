@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useLocalSearchParams, useNavigation } from 'expo-router';
 import { YStack, XStack, Paragraph, H4, Button, Input } from 'tamagui';
 import { useScanShare } from '../hooks/useScanShare';
@@ -9,6 +9,7 @@ import { useScanHistoryStore, type SavedScan } from '../model/scanHistoryStore';
 import { HIT_SLOP } from '@/shared/ui';
 import { useTranslation } from '@/shared/i18n';
 import { formatDateTime } from '@/shared/lib/format';
+import { asyncHandler } from '@/shared/state/errorLogStore';
 
 const fmtDate = (ts: number) => formatDateTime(ts);
 
@@ -46,7 +47,12 @@ function ShareRow({ latest }: { latest: SavedScan }) {
           {t('history.modules', { count: latest.modules.length })} · {latest.vehicle.label}
         </Paragraph>
       </YStack>
-      <Button size="$3" hitSlop={HIT_SLOP} disabled={busy} onPress={() => shareReport(latest)}>
+      <Button
+        size="$3"
+        hitSlop={HIT_SLOP}
+        disabled={busy}
+        onPress={asyncHandler('module-scan', () => shareReport(latest))}
+      >
         {busy ? t('history.sharing') : t('history.share')}
       </Button>
     </XStack>
@@ -165,48 +171,19 @@ function linkedBefore(scans: SavedScan[], beforeId?: string, afterId?: string): 
   return undefined;
 }
 
-/** Pick two saved scans (default latest vs previous, or the ids a deep link hands in) and render
- *  the grouped diff. A later deep link with new ids re-seeds both pickers; a link with only `after`
- *  (a car's first scan, from the History timeline) seeds Before with that car's previous scan, or
- *  leaves it empty when there is none. */
-export function CompareSection({
+/** One row of saved-scan buttons; the selected one is highlighted. */
+function ScanPicker({
+  title,
   scans,
-  initialBeforeId,
-  initialAfterId,
+  selectedId,
+  onSelect,
 }: {
+  title: string;
   scans: SavedScan[];
-  initialBeforeId?: string;
-  initialAfterId?: string;
+  selectedId: string;
+  onSelect: (id: string) => void;
 }) {
-  const { t } = useTranslation('moduleScan');
-  const [beforeId, setBeforeId] = useState<string>(
-    () => linkedBefore(scans, initialBeforeId, initialAfterId) ?? scans[1]?.id ?? '',
-  );
-  const [afterId, setAfterId] = useState<string>(initialAfterId ?? scans[0]?.id ?? '');
-  useEffect(() => {
-    if (initialAfterId) setAfterId(initialAfterId);
-    const linked = linkedBefore(scans, initialBeforeId, initialAfterId);
-    if (linked !== undefined) setBeforeId(linked);
-    // Re-seed only when a new link arrives, not when the scan list changes underneath.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [initialBeforeId, initialAfterId]);
-
-  // An empty Before (a car's first scan) stays empty until the user picks one; a stale id (the
-  // scan was dropped by the cap) falls back to the previous scan.
-  const before = beforeId ? (scans.find((s) => s.id === beforeId) ?? scans[1]) : undefined;
-  const after = scans.find((s) => s.id === afterId) ?? scans[0];
-  const diff = useMemo(() => (before && after ? diffScans(before, after) : null), [before, after]);
-  const changed = diff ? diff.modules.filter((m) => m.status !== 'unchanged') : [];
-
-  const Picker = ({
-    title,
-    selectedId,
-    onSelect,
-  }: {
-    title: string;
-    selectedId: string;
-    onSelect: (id: string) => void;
-  }) => (
+  return (
     <YStack gap="$1">
       <Paragraph size="$2" theme="alt2">
         {title}
@@ -226,12 +203,58 @@ export function CompareSection({
       </XStack>
     </YStack>
   );
+}
+
+/** Pick two saved scans (default latest vs previous, or the ids a deep link hands in) and render
+ *  the grouped diff. A later deep link with new ids re-seeds both pickers; a link with only `after`
+ *  (a car's first scan, from the History timeline) seeds Before with that car's previous scan, or
+ *  leaves it empty when there is none. */
+export function CompareSection({
+  scans,
+  initialBeforeId,
+  initialAfterId,
+}: {
+  scans: SavedScan[];
+  initialBeforeId?: string;
+  initialAfterId?: string;
+}) {
+  const { t } = useTranslation('moduleScan');
+  const [beforeId, setBeforeId] = useState<string>(
+    () => linkedBefore(scans, initialBeforeId, initialAfterId) ?? scans[1]?.id ?? '',
+  );
+  const [afterId, setAfterId] = useState<string>(initialAfterId ?? scans[0]?.id ?? '');
+  // Re-seed when a new link arrives (adjusted during render, React's pattern for state that follows
+  // a prop), not when the scan list changes underneath.
+  const [seededLink, setSeededLink] = useState({ before: initialBeforeId, after: initialAfterId });
+  if (seededLink.before !== initialBeforeId || seededLink.after !== initialAfterId) {
+    setSeededLink({ before: initialBeforeId, after: initialAfterId });
+    if (initialAfterId) setAfterId(initialAfterId);
+    const linked = linkedBefore(scans, initialBeforeId, initialAfterId);
+    if (linked !== undefined) setBeforeId(linked);
+  }
+
+  // An empty Before (a car's first scan) stays empty until the user picks one; a stale id (the
+  // scan was dropped by the cap) falls back to the previous scan.
+  const before = beforeId ? (scans.find((s) => s.id === beforeId) ?? scans[1]) : undefined;
+  const after = scans.find((s) => s.id === afterId) ?? scans[0];
+  const diff = useMemo(() => (before && after ? diffScans(before, after) : null), [before, after]);
+  const changed = diff ? diff.modules.filter((m) => m.status !== 'unchanged') : [];
 
   return (
     <YStack gap="$2">
       <H4>{t('compare.title')}</H4>
-      <Picker title={t('compare.before')} selectedId={before?.id ?? ''} onSelect={setBeforeId} />
-      <Picker title={t('compare.after')} selectedId={after?.id ?? ''} onSelect={setAfterId} />
+      <ScanPicker
+        title={t('compare.before')}
+        scans={scans}
+        selectedId={before?.id ?? ''}
+        onSelect={setBeforeId}
+      />
+      <ScanPicker
+        title={t('compare.after')}
+        scans={scans}
+        selectedId={after?.id ?? ''}
+        onSelect={setAfterId}
+      />
       {after && !before ? (
         <Paragraph theme="alt2" size="$2">
           {t('compare.noEarlier')}

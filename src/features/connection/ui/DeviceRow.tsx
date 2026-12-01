@@ -1,4 +1,3 @@
-import React from 'react';
 import { XStack, YStack, Text, Button, Paragraph, Stack } from 'tamagui';
 import { HIT_SLOP } from '@/shared/ui';
 import {

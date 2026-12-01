@@ -1,8 +1,9 @@
+import { useShallow } from 'zustand/react/shallow';
 import { useCallback } from 'react';
 import { useSessionStore } from '@/shared/state/sessionStore';
 import { useHistoryStore } from '@/shared/state/historyStore';
 import { logError } from '@/shared/state/errorLogStore';
-import { getActiveProfile, useActiveProfile } from '@/features/vehicle-select/api/activeProfile';
+import { getActiveProfile, useActiveProfile } from '@/shared/state/activeProfile';
 import { curatedProfileId } from '@/shared/vehicles';
 import {
   AGENT_BUDGET,
@@ -107,7 +108,25 @@ export function useAiDiagnose(
     conversation,
     asking,
     askError,
-  } = useAiDiagnoseStore();
+  } = useAiDiagnoseStore(
+    useShallow((st) => ({
+      phase: st.phase,
+      progress: st.progress,
+      report: st.report,
+      notice: st.notice,
+      error: st.error,
+      ranAt: st.ranAt,
+      focusCode: st.focusCode,
+      request: st.request,
+      trail: st.trail,
+      stepsUsed: st.stepsUsed,
+      driver: st.driver,
+      end: st.end,
+      conversation: st.conversation,
+      asking: st.asking,
+      askError: st.askError,
+    })),
+  );
 
   const start = useCallback(
     async (req: AgentRunRequest): Promise<void> => {

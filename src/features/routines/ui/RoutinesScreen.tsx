@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { YStack, XStack, Paragraph, H4, Button } from 'tamagui';
 import { Screen, UnlockBadge, VerificationBadge, AccessibleSwitch } from '@/shared/ui';
 import { useUnlockStatus } from '@/shared/security';
@@ -6,6 +6,7 @@ import type { GuidedRoutine } from '@/shared/vehicles';
 import { useRoutinesStore } from '../model/routinesStore';
 import { useRoutines } from '../hooks/useRoutines';
 import { useTranslation } from '@/shared/i18n';
+import { asyncHandler } from '@/shared/state/errorLogStore';
 
 function RoutineRow({ routine }: { routine: GuidedRoutine }) {
   const { t } = useTranslation('routines');
@@ -58,7 +59,7 @@ function RoutineRow({ routine }: { routine: GuidedRoutine }) {
               </Paragraph>
             </XStack>
           ))}
-          <Button theme="red" onPress={() => stop(routine)}>
+          <Button theme="red" onPress={asyncHandler('routines', () => stop(routine))}>
             {routine.kind === 'outputTest' ? t('row.stopOutput') : t('row.stopRoutine')}
           </Button>
         </YStack>

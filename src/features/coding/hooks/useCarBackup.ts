@@ -5,9 +5,9 @@ import { vehicleLabel, type VehicleProfile } from '@/shared/vehicles';
 import { useSessionStore } from '@/shared/state/sessionStore';
 import { logError } from '@/shared/state/errorLogStore';
 import { fileStamp, saveTextFile } from '@/shared/lib/saveFile';
-import { useActiveProfile } from '@/features/vehicle-select/api/activeProfile';
+import { useActiveProfile } from '@/shared/state/activeProfile';
 // Reuse the adaptations feature's read path (the restore writes live in useAdaptationRestore).
-import { readChannel } from '@/features/adaptations/api/adaptationService';
+import { readChannel } from '@/shared/adaptations/adaptationService';
 import {
   buildCarBackup,
   type CarBackup,

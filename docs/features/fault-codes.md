@@ -118,7 +118,8 @@ toDtc(code, make?): Dtc;
 6. Footer: "Descriptions follow SAE J2012. Causes and fixes vary by car; use the guide and freeze
    frame before replacing parts."
 
-The inline **Guide** button on each row stays; both use the shared `ui/DtcGuideParts.tsx`.
+The inline **Guide** button on each row stays; both use `ui/DtcGuideParts.tsx` (freeze frame) and
+`GuideLinks` (`src/shared/ui/GuideLinks.tsx`, shared with the AI report since plan 36).
 
 ## Drive-cycle / readiness coach (6b.9)
 

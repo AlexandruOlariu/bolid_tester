@@ -1,9 +1,10 @@
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 import { XStack, Paragraph, H3, Button, Card } from 'tamagui';
 import { Screen, ValueCard } from '@/shared/ui';
 import { allConfirmed } from '@/shared/vehicles';
 import { useDpf } from '../hooks/useDpf';
 import { useTranslation } from '@/shared/i18n';
+import { asyncHandler } from '@/shared/state/errorLogStore';
 
 /** Status colours; the labels are `dpf:status.<status>` (plan 11). */
 const STATUS: Record<string, { color: string }> = {
@@ -19,10 +20,11 @@ export function DpfScreen() {
   const { t } = useTranslation('dpf');
   const { available, values, report, running, refresh, dieselPids } = useDpf();
 
+  // Read on open and again when the car or session changes (`refresh` follows both); it logs and
+  // never rejects.
   useEffect(() => {
     if (available) void refresh();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [available]);
+  }, [available, refresh]);
 
   if (!available) {
     return (
@@ -51,7 +53,7 @@ export function DpfScreen() {
         ) : null}
       </Card>
 
-      <Button theme="blue" onPress={refresh} disabled={running}>
+      <Button theme="blue" onPress={asyncHandler('dpf', refresh)} disabled={running}>
         {running ? t('reading') : t('refresh')}
       </Button>
 

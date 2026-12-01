@@ -5,7 +5,7 @@ Status: draft for owner approval. Builds on [AI diagnose](../../features/ai-diag
 
 ## Intent
 
-The owner sees this as **the app's killer feature**: an LLM that can look at *everything* the app can
+The owner sees this as **the app's killer feature**: an LLM that can look at _everything_ the app can
 read about the car, and decide, step by step, what to check next until it can explain what is wrong.
 Today AI diagnose takes **one static snapshot** (DTCs, readiness, freeze frame, up to 15 key live PIDs), sends
 it once and asks for a report, then allows follow-up questions about that frozen snapshot. The model
@@ -50,7 +50,7 @@ small models**, and wants the **skill / tool layer inside the app**, not in the 
    symptom to skills, explains results and offers a next check from a menu. Reliable with small models,
    testable on the simulator; less dynamic.
 3. **Hybrid (chosen by the owner, 2026-11-22).** One agent loop. The tools include **skills** (coarse,
-   deterministic procedures from approach 2) *and* **fine read tools** (approach 1), all offered to
+   deterministic procedures from approach 2) _and_ **fine read tools** (approach 1), all offered to
    every model. Picked because it is the most dynamic: a strong model can go off-script with the fine
    tools, a weak one can lean on the skills. A small/large model-tier setting was considered and
    rejected by the owner: the quality of the answer is the configured model's, not the app's job.
@@ -101,7 +101,7 @@ context window still fits the whole trail.
 Each tool is a typed entry in an app-side registry: name, one-line description for the prompt, JSON
 args schema, availability check (car / adapter / protocol support), cost (adapter time), and a
 `digest()` that turns raw data into a short, numeric, unit-labelled summary. No new protocol work
-(no new PID / DID decoding); new *analysis* code is in scope (see Skills).
+(no new PID / DID decoding); new _analysis_ code is in scope (see Skills).
 
 **Where the code lives (architecture).** `docs/architecture.md` forbids cross-feature imports beyond
 four composition points. The agent does not become a fifth: the **registry and the loop live in
@@ -164,7 +164,7 @@ The owner's intent for "skills": **they tell the LLM what it can use**. So every
   `procedure` = the id of a deterministic app routine that runs the whole thing in one call.
 - **Progressive disclosure** (as Claude's own skills work), so a small model's context stays small:
   1. The system prompt lists only the **skill index**: name + one-line description of every skill
-     available on *this* car (availability is checked by the app), plus the tool names.
+     available on _this_ car (availability is checked by the app), plus the tool names.
   2. The model calls `open_skill(name)` to read the full instructions of the one it picked.
   3. It then follows them with the fine tools, **or** calls `run_skill(name)` when the skill has a
      procedure, which returns the computed findings in one step.
@@ -189,29 +189,29 @@ therefore has **two kinds** of skills:
 
 **Capability skills, phase 1 (read-only):**
 
-| Skill | Feature it wraps | What the model gets |
-|---|---|---|
-| `fault_codes` | fault-codes | stored / pending / permanent DTCs, freeze frame, readiness, MIL |
-| `module_scan` | module-scan, tp20 | every module the profile declares: part number, software, per-module DTCs with VAG numbers and status flags |
-| `live_data` | live-data | one read of any supported Mode 01 PID |
-| `record_live` | live-charts | a short recording (≤ 15 s) of chosen PIDs → min / avg / max / trend |
-| `sensor_tests` | sensor-tests | Mode 06 monitor results (pass / fail, value vs limits); a guided wiggle test (driver flexes a connector while a PID is watched) |
-| `extended_data` | extended-pids | the profile's manufacturer DIDs (labelled unconfirmed where not confirmed) |
-| `adaptations_read` | adaptations | current adaptation channel values (read only in phase 1) |
-| `coding_read` | coding | current module coding, decoded through label packs (read only in phase 1) |
-| `dpf` | dpf | soot / ash load, distance and count since regen, EGT → status (diesel) |
-| `battery` | battery-health | resting voltage, cranking dip, charging voltage → verdict |
-| `used_car_check` | used-car-inspection | pass / caution / fail with the recently-cleared heuristic |
-| `vehicle_identity` | vehicle-info, vin-decode | VIN decode (make, year, plant, check digit), ECU identity, protocol |
-| `adapter_health` | adapter-health | adapter grade, firmware, voltage, protocol; rules out "the adapter is the problem" |
-| `trips` | trip-recording | recorded drives: stats and per-PID curves under real load (warm-up, boost under load, temperatures) |
-| `performance_history` | performance-tests | past 0–100 / braking runs, to spot a car getting slower |
-| `fuel_economy` | fuel economy (live + trips) | instantaneous and trip L/100 km vs the car's own past |
-| `maintenance` | maintenance-log | what was done when, what is due or overdue |
-| `history` | history | per-car timeline: past diagnoses, recurring codes, when codes were cleared, past scans |
-| `alerts_history` | alerts / notifications | thresholds set and alerts that fired recently (builder: check what is stored) |
-| `app_errors` | error-log | recent connection / adapter errors, for "it keeps disconnecting" |
-| `bus_listen` | can-sniffer | passive 10 s CAN capture summary (CAN cars only; advanced, low priority) |
+| Skill                 | Feature it wraps            | What the model gets                                                                                                             |
+| --------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `fault_codes`         | fault-codes                 | stored / pending / permanent DTCs, freeze frame, readiness, MIL                                                                 |
+| `module_scan`         | module-scan, tp20           | every module the profile declares: part number, software, per-module DTCs with VAG numbers and status flags                     |
+| `live_data`           | live-data                   | one read of any supported Mode 01 PID                                                                                           |
+| `record_live`         | live-charts                 | a short recording (≤ 15 s) of chosen PIDs → min / avg / max / trend                                                             |
+| `sensor_tests`        | sensor-tests                | Mode 06 monitor results (pass / fail, value vs limits); a guided wiggle test (driver flexes a connector while a PID is watched) |
+| `extended_data`       | extended-pids               | the profile's manufacturer DIDs (labelled unconfirmed where not confirmed)                                                      |
+| `adaptations_read`    | adaptations                 | current adaptation channel values (read only in phase 1)                                                                        |
+| `coding_read`         | coding                      | current module coding, decoded through label packs (read only in phase 1)                                                       |
+| `dpf`                 | dpf                         | soot / ash load, distance and count since regen, EGT → status (diesel)                                                          |
+| `battery`             | battery-health              | resting voltage, cranking dip, charging voltage → verdict                                                                       |
+| `used_car_check`      | used-car-inspection         | pass / caution / fail with the recently-cleared heuristic                                                                       |
+| `vehicle_identity`    | vehicle-info, vin-decode    | VIN decode (make, year, plant, check digit), ECU identity, protocol                                                             |
+| `adapter_health`      | adapter-health              | adapter grade, firmware, voltage, protocol; rules out "the adapter is the problem"                                              |
+| `trips`               | trip-recording              | recorded drives: stats and per-PID curves under real load (warm-up, boost under load, temperatures)                             |
+| `performance_history` | performance-tests           | past 0–100 / braking runs, to spot a car getting slower                                                                         |
+| `fuel_economy`        | fuel economy (live + trips) | instantaneous and trip L/100 km vs the car's own past                                                                           |
+| `maintenance`         | maintenance-log             | what was done when, what is due or overdue                                                                                      |
+| `history`             | history                     | per-car timeline: past diagnoses, recurring codes, when codes were cleared, past scans                                          |
+| `alerts_history`      | alerts / notifications      | thresholds set and alerts that fired recently (builder: check what is stored)                                                   |
+| `app_errors`          | error-log                   | recent connection / adapter errors, for "it keeps disconnecting"                                                                |
+| `bus_listen`          | can-sniffer                 | passive 10 s CAN capture summary (CAN cars only; advanced, low priority)                                                        |
 
 **Phase B (writes, each with explicit confirmation; listed so the design leaves room, not built
 now):** clear codes, adaptation writes, coding writes, routines (output tests such as actuating the
@@ -248,6 +248,7 @@ have no data on the three built-in cars, but must keep every capability skill.
 ### Screen
 
 Extend the existing **AI diagnose** screen, not a new one. **The agent replaces the one-shot run:**
+
 - **Check everything** is the old **Run diagnosis**; **Re-run** repeats the last run (symptom or
   everything), including its driver steps.
 - **Explain with AI** from the Faults sheet (`?focus=<code>`) starts an agent run seeded with that
@@ -264,8 +265,6 @@ needs AI.
 **Language.** Prompts stay English. The symptom is passed as typed (English or Romanian); the model
 is told to write the report in the app's current language. Skill findings are app strings, translated
 like the rest of the UI.
-
-
 
 ```
 AI DIAGNOSE

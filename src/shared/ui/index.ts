@@ -7,6 +7,8 @@ export { Gauge } from './Gauge';
 export { VerificationBadge } from './VerificationBadge';
 export { UnlockBadge, unlockBadgeText } from './UnlockBadge';
 export { CardGrid } from './CardGrid';
+export { GuideLinks } from './GuideLinks';
+export { HintCard } from './HintCard';
 export { Toast } from './Toast';
 export { AlertDialog } from './AlertDialog';
 export { appAlert } from './appAlert';

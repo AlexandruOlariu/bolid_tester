@@ -8,7 +8,7 @@ import { Platform } from 'react-native';
 import type { BackupBundle, BackupValidation } from '@/shared/lib/backup';
 import { isWebRuntime } from '@/shared/lib/webRuntime';
 import { NOT_ON_WEB_YET, showToast } from '@/shared/state/toastStore';
-import { connectionService } from '@/features/connection';
+import * as connectionService from '@/shared/connection/connectionService';
 import { useTripStore } from '@/features/trip-recording/model/tripStore';
 import { useBackupStore, type BackupRecord } from '../model/backupStore';
 import {

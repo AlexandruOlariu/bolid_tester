@@ -1,7 +1,6 @@
 /** The known-adapter chip (plan 29): a scanned device whose advertised name matches the bundled
  *  community list shows "known <grade>". The committed list is empty until real reports arrive, so
  *  this test seeds it. */
-import React from 'react';
 import { screen } from '@testing-library/react-native';
 import { renderWithProviders } from '@test/renderWithProviders';
 import { DeviceRow } from './DeviceRow';

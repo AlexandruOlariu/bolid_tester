@@ -3391,6 +3391,23 @@
     ],
     "type": "doc"
   },
+  "doc:plans/36-code-practices": {
+    "path": "docs/plans/36-code-practices.md",
+    "summary": "Plan 36 \u2014 Code practices: enforced formatting, stricter lint, layering",
+    "tokens": [
+      "36",
+      "code",
+      "enforced",
+      "formatting",
+      "layering",
+      "lint",
+      "plan",
+      "plans",
+      "practices",
+      "stricter"
+    ],
+    "type": "doc"
+  },
   "doc:plans/README": {
     "path": "docs/plans/README.md",
     "summary": "Implementation plans \u2014 handoff guide",
@@ -3607,7 +3624,6 @@
     "summary": "VCDS-style **adaptation channels**: small numeric module values (idle offset, base duties, service",
     "tests": [
       "src/features/adaptations/agent/agentTools.test.ts",
-      "src/features/adaptations/api/adaptationService.test.ts",
       "src/features/adaptations/api/codeBook.test.ts",
       "src/features/adaptations/hooks/useAdaptations.test.tsx",
       "src/features/adaptations/ui/AdaptationsScreen.test.tsx"
@@ -3716,6 +3732,7 @@
       "src/features/coding/hooks/useCoding.agentRace.test.tsx",
       "src/features/coding/hooks/useCoding.security.test.tsx",
       "src/features/coding/ui/CodingBackup.test.tsx",
+      "src/features/coding/ui/CodingScreen.test.tsx",
       "src/features/coding/ui/CodingTweaks.test.tsx"
     ],
     "tokens": [
@@ -3727,10 +3744,6 @@
     "path": "src/features/connection",
     "summary": "Scan for, connect to, and initialize the ELM327 adapter \u2014 Bluetooth LE, Wi-Fi over TCP (plan 26),",
     "tests": [
-      "src/features/connection/api/connectionService.test.ts",
-      "src/features/connection/api/diagnoseFailure.test.ts",
-      "src/features/connection/api/flapGuard.test.ts",
-      "src/features/connection/api/reconnect.test.ts",
       "src/features/connection/hooks/usePairedAdapters.test.tsx",
       "src/features/connection/hooks/useScan.test.tsx",
       "src/features/connection/ui/BluetoothPrompt.test.tsx",
@@ -4396,7 +4409,7 @@
   },
   "screen:_layout": {
     "path": "src/app/_layout.tsx",
-    "summary": "Header and tab-bar colours per scheme, from palette.json (plan 20): React Navigation sits outside the Tamagui theme, so it reads the palette directly.",
+    "summary": "Feature stores the splash waits for besides the shared ones (the maintenance logbook).",
     "tokens": [
       "layout"
     ],
@@ -4527,7 +4540,7 @@
   },
   "screen:index": {
     "path": "src/app/index.tsx",
-    "summary": "Route screen 'index' (expo-router).",
+    "summary": "The Connect tab composes the connection screen with the onboarding slice's first-run guide (plan 36): no feature imports another, so the app layer ha\u2026",
     "tokens": [],
     "type": "screen"
   },
@@ -4767,6 +4780,14 @@
     ],
     "type": "store"
   },
+  "store:adaptationsStore": {
+    "path": "src/shared/state/adaptationsStore.ts",
+    "summary": "Latest raw bytes read per DID.",
+    "tokens": [
+      "adaptations"
+    ],
+    "type": "store"
+  },
   "store:adapterLog": {
     "path": "src/shared/state/adapterLog.ts",
     "summary": "Adapter I/O log \u2014 a module-level ring buffer for the raw tx/rx traffic between the app and the ELM327, decoupled from React state on the hot path.",
@@ -4809,6 +4830,9 @@
   "store:errorLogStore": {
     "path": "src/shared/state/errorLogStore.ts",
     "summary": "The \"logging zone\": a persistent, capped store of errors the app has hit, so they can be reviewed and exported to fix later.",
+    "tests": [
+      "src/shared/state/errorLogStore.test.ts"
+    ],
     "tokens": [
       "error",
       "log"
@@ -4884,6 +4908,15 @@
     "tokens": [
       "data",
       "live"
+    ],
+    "type": "store"
+  },
+  "store:moduleScanStore": {
+    "path": "src/shared/state/moduleScanStore.ts",
+    "summary": "'ok' scanned; 'silent' no response (module absent / not reachable); 'skipped' wrong transport (tp20 modules use the separate TP2.0 gateway scan) or n\u2026",
+    "tokens": [
+      "module",
+      "scan"
     ],
     "type": "store"
   },
@@ -5128,6 +5161,24 @@
     "summary": "A 270\u00b0 arc gauge (react-native-svg).",
     "tokens": [
       "gauge"
+    ],
+    "type": "ui"
+  },
+  "ui:GuideLinks": {
+    "path": "src/shared/ui/GuideLinks.tsx",
+    "summary": "Deep-link buttons of a fault guide (Related data \u2192 Extended PIDs, Open routine \u2192 Routines).",
+    "tokens": [
+      "guide",
+      "links"
+    ],
+    "type": "ui"
+  },
+  "ui:HintCard": {
+    "path": "src/shared/ui/HintCard.tsx",
+    "summary": "Stable id for this hint; once dismissed it stays hidden across launches.",
+    "tokens": [
+      "card",
+      "hint"
     ],
     "type": "ui"
   },

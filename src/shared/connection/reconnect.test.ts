@@ -1,7 +1,9 @@
 import { runReconnect, RECONNECT_DELAYS_MS, ReconnectDeps } from './reconnect';
 
 /** A deps stub whose sleep resolves immediately and records the requested delays. */
-function makeDeps(over: Partial<ReconnectDeps> = {}): ReconnectDeps & { delays: number[]; attempts: number[] } {
+function makeDeps(
+  over: Partial<ReconnectDeps> = {},
+): ReconnectDeps & { delays: number[]; attempts: number[] } {
   const delays: number[] = [];
   const attempts: number[] = [];
   return {

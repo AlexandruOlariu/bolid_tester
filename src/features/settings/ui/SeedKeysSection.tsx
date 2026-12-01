@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { YStack, XStack, Text, Paragraph, Button, Card } from 'tamagui';
 import type { SeedKeyPluginV1 } from '@/shared/obd-core';
 import { useSeedKeyStore, type SeedKeyIndexEntry } from '@/shared/state/seedKeyStore';

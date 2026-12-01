@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { YStack, XStack, Paragraph, H4, Button } from 'tamagui';
 import type { CodingPreset, CodingPresetState } from '@/shared/obd-core';
 import { UnlockBadge, VerificationBadge, HIT_SLOP } from '@/shared/ui';
@@ -6,6 +6,7 @@ import { useUnlockStatus } from '@/shared/security';
 import { useCodingStore } from '../model/codingStore';
 import { useCoding } from '../hooks/useCoding';
 import { useTranslation } from '@/shared/i18n';
+import { asyncHandler } from '@/shared/state/errorLogStore';
 
 /** Badge marks; the words are `coding:tweak.state.<state>` (plan 11). */
 const stateBadge: Record<CodingPresetState, { mark: string; theme?: 'green' }> = {
@@ -88,7 +89,12 @@ function TweakRow({ preset }: { preset: CodingPreset }) {
           >
             {state === 'off' ? t('tweak.disabled') : t('tweak.revert')}
           </Button>
-          <Button size="$3" hitSlop={HIT_SLOP} disabled={busy} onPress={() => read(mod)}>
+          <Button
+            size="$3"
+            hitSlop={HIT_SLOP}
+            disabled={busy}
+            onPress={asyncHandler('coding', () => read(mod))}
+          >
             {t('tweak.refresh')}
           </Button>
         </XStack>
@@ -106,7 +112,7 @@ function TweakRow({ preset }: { preset: CodingPreset }) {
               hitSlop={HIT_SLOP}
               theme="red"
               disabled={busy}
-              onPress={() => run(pending)}
+              onPress={asyncHandler('coding', () => run(pending))}
             >
               {busy ? t('tweak.writing') : t('tweak.confirm')}
             </Button>

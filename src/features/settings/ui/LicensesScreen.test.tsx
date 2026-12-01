@@ -1,4 +1,3 @@
-import React from 'react';
 import { Linking } from 'react-native';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { renderWithProviders } from '@test/renderWithProviders';

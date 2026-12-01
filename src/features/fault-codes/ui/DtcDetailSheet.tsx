@@ -1,4 +1,3 @@
-import React from 'react';
 import { Linking, Share } from 'react-native';
 import { router } from 'expo-router';
 import { Sheet, YStack, XStack, Text, Paragraph, Button } from 'tamagui';
@@ -15,7 +14,8 @@ import {
   dtcShareMessage,
   dtcWebSearchUrl,
 } from '../model/dtcDetail';
-import { CodeFreezeFrame, GuideLinks } from './DtcGuideParts';
+import { CodeFreezeFrame } from './DtcGuideParts';
+import { GuideLinks } from '@/shared/ui';
 import { useTranslation } from '@/shared/i18n';
 
 /** Full detail for one fault code (plan 05), opened by tapping the code in a DTC row: meaning,

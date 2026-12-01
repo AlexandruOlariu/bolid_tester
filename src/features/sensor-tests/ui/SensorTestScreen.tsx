@@ -1,4 +1,3 @@
-import React from 'react';
 import { YStack, XStack, Paragraph, H4, Button } from 'tamagui';
 import { Screen, VerificationBadge } from '@/shared/ui';
 import { useSensorTestStore } from '../model/sensorTestStore';

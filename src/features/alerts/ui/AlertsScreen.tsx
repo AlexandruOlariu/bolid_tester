@@ -1,4 +1,3 @@
-import React from 'react';
 import { YStack, XStack, Paragraph, H4, Button } from 'tamagui';
 import { Screen, HIT_SLOP, AccessibleSwitch } from '@/shared/ui';
 import { useAlerts } from '../hooks/useAlerts';

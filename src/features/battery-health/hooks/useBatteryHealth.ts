@@ -18,11 +18,11 @@ export function useBatteryHealth() {
   const capturing = useBatteryStore((s) => s.capturing);
   const report = useBatteryStore((s) => s.report);
   const [liveV, setLiveV] = useState<number | null>(null);
-  const mounted = useRef(true);
+  const mountedRef = useRef(true);
   useEffect(() => {
-    mounted.current = true;
+    mountedRef.current = true;
     return () => {
-      mounted.current = false;
+      mountedRef.current = false;
     };
   }, []);
 
@@ -33,20 +33,25 @@ export function useBatteryHealth() {
     const samples: VSample[] = [];
     const start = Date.now();
     try {
-      while (mounted.current && Date.now() - start < CAPTURE_MS) {
+      while (mountedRef.current && Date.now() - start < CAPTURE_MS) {
         const v = await session.client.voltage();
         if (v != null) {
           samples.push({ t: Date.now(), v });
-          if (mounted.current) setLiveV(v);
+          if (mountedRef.current) setLiveV(v);
         }
         await new Promise((r) => setTimeout(r, SAMPLE_MS));
       }
-      if (mounted.current) {
+      if (mountedRef.current) {
         setSamples(samples);
         setReport(analyzeBattery(samples));
       }
     } catch (e) {
-      logError({ source: 'battery-health', error: e, severity: 'warning', context: { samples: samples.length } });
+      logError({
+        source: 'battery-health',
+        error: e,
+        severity: 'warning',
+        context: { samples: samples.length },
+      });
     } finally {
       setCapturing(false);
     }

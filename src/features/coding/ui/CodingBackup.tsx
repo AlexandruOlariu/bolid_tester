@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { YStack, XStack, Paragraph, H4, Button } from 'tamagui';
 import { useCodingStore } from '../model/codingStore';
 import { useCoding } from '../hooks/useCoding';
@@ -12,11 +12,12 @@ import {
 } from '../api/carBackup';
 import { useBackupWorkStore } from '../model/backupWorkStore';
 import { useSessionStore } from '@/shared/state/sessionStore';
-import { useActiveProfile } from '@/features/vehicle-select/api/activeProfile';
+import { useActiveProfile } from '@/shared/state/activeProfile';
 import { AdaptationRestorePanel } from './AdaptationRestorePanel';
 import { HIT_SLOP } from '@/shared/ui';
 import { useTranslation } from '@/shared/i18n';
 import { formatDateTime } from '@/shared/lib/format';
+import { asyncHandler } from '@/shared/state/errorLogStore';
 
 const fmtDate = (ts: number) => formatDateTime(ts);
 
@@ -99,7 +100,7 @@ function BackupModuleBlock({ m, blocked }: { m: CarBackupModule; blocked: string
                 hitSlop={HIT_SLOP}
                 theme="red"
                 disabled={busy || !!blocked}
-                onPress={restore}
+                onPress={asyncHandler('coding', restore)}
               >
                 {busy ? t('tweak.writing') : t('backup.confirm')}
               </Button>
@@ -186,14 +187,14 @@ function BackupRow({
               size="$3"
               hitSlop={HIT_SLOP}
               disabled={exporting}
-              onPress={async () => {
+              onPress={asyncHandler('coding', async () => {
                 setExporting(true);
                 try {
                   await onExport(backup);
                 } finally {
                   setExporting(false);
                 }
-              }}
+              })}
             >
               {exporting ? t('backup.exporting') : t('backup.export')}
             </Button>
@@ -232,7 +233,11 @@ export function CodingBackup() {
         {t('backup.help')}
       </Paragraph>
       {available ? (
-        <Button theme="green" disabled={creating || workBusy} onPress={() => create()}>
+        <Button
+          theme="green"
+          disabled={creating || workBusy}
+          onPress={asyncHandler('coding', () => create())}
+        >
           {creating ? t('backup.creating') : t('backup.create')}
         </Button>
       ) : (

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Platform, Share } from 'react-native';
 import { useRouter } from 'expo-router';
 import { YStack, XStack, Button, Paragraph, Text, Card } from 'tamagui';
@@ -15,7 +15,7 @@ import {
   formatLogLine,
   stageLabel,
   type BtRadioState,
-} from '../api/diagnoseFailure';
+} from '@/shared/connection/diagnoseFailure';
 import { useLinkStore } from '@/shared/state/linkStore';
 import { Panel } from '../styles/connection.styles';
 import { useTranslation } from '@/shared/i18n';

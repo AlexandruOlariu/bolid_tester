@@ -62,7 +62,11 @@ export interface CurrentState {
 }
 
 /** Threshold for "soon": within 10 % of the km interval, or within 30 days of the time interval. */
-function statusFromRemaining(dueInKm: number | null, dueInDays: number | null, item: ServiceItem): DueStatus {
+function statusFromRemaining(
+  dueInKm: number | null,
+  dueInDays: number | null,
+  item: ServiceItem,
+): DueStatus {
   const kmSoon = item.intervalKm ? Math.max(500, item.intervalKm * 0.1) : 0;
   const overdue = (dueInKm != null && dueInKm < 0) || (dueInDays != null && dueInDays < 0);
   if (overdue) return 'overdue';
@@ -73,7 +77,11 @@ function statusFromRemaining(dueInKm: number | null, dueInDays: number | null, i
 }
 
 /** Compute due status for one item given its last entry and the current odometer/date. */
-export function dueStatus(item: ServiceItem, last: LogEntry | null, current: CurrentState): DueInfo {
+export function dueStatus(
+  item: ServiceItem,
+  last: LogEntry | null,
+  current: CurrentState,
+): DueInfo {
   const now = current.now ?? Date.now();
   let dueInKm: number | null = null;
   let dueInDays: number | null = null;
@@ -100,13 +108,22 @@ export function dueStatus(item: ServiceItem, last: LogEntry | null, current: Cur
 }
 
 /** Due status for every item in a catalogue. */
-export function computeDue(items: ServiceItem[], entries: LogEntry[], current: CurrentState): DueInfo[] {
+export function computeDue(
+  items: ServiceItem[],
+  entries: LogEntry[],
+  current: CurrentState,
+): DueInfo[] {
   return items.map((it) => dueStatus(it, lastEntryFor(entries, it.id), current));
 }
 
 /** Project today's odometer from the last known reading and an average yearly distance (km/yr).
  *  Approximate — used only to pre-fill the odometer field, never to claim an exact mileage. */
-export function projectOdometer(lastOdoKm: number, lastDate: number, kmPerYear: number, now = Date.now()): number {
+export function projectOdometer(
+  lastOdoKm: number,
+  lastDate: number,
+  kmPerYear: number,
+  now = Date.now(),
+): number {
   const years = Math.max(0, (now - lastDate) / (365 * DAY_MS));
   return Math.round(lastOdoKm + years * kmPerYear);
 }

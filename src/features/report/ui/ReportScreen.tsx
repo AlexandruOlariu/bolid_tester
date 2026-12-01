@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useRouter } from 'expo-router';
 import { YStack, XStack, Card, Text, Paragraph, Button, Spinner } from 'tamagui';
 import { SquareCheck, Square, FileText, FileCode, FileType } from 'lucide-react-native';
@@ -16,6 +16,7 @@ import { useVehicleReport } from '../hooks/useVehicleReport';
 import { useReportExport } from '../hooks/useReportExport';
 import { isWebRuntime } from '@/shared/lib/webRuntime';
 import { useTranslation } from '@/shared/i18n';
+import { asyncHandler } from '@/shared/state/errorLogStore';
 
 /** Where each section's data comes from — the "Run now" link of a section that has none yet. */
 const RUN_ROUTE: Record<ReportSectionId, string> = {
@@ -121,7 +122,7 @@ export function ReportScreen() {
   const palette = usePalette();
   const { available, build } = useVehicleReport();
   const { sharePdf, shareHtml, shareMarkdown, busy } = useReportExport();
-  const [unchecked, setUnchecked] = useState<ReadonlySet<ReportSectionId>>(new Set());
+  const [unchecked, setUnchecked] = useState<ReadonlySet<ReportSectionId>>(() => new Set());
   const [lastFile, setLastFile] = useState<string | null>(null);
 
   // Checked sections go in; never-run ones are requested too, so the document lists them under
@@ -183,7 +184,7 @@ export function ReportScreen() {
       <YStack gap="$2">
         <Button
           theme="green"
-          onPress={onPdf}
+          onPress={asyncHandler('report', onPdf)}
           disabled={busy}
           icon={busy ? spinner : <FileText size={18} />}
         >
@@ -192,7 +193,7 @@ export function ReportScreen() {
         <XStack gap="$2">
           <Button
             flex={1}
-            onPress={onHtml}
+            onPress={asyncHandler('report', onHtml)}
             disabled={busy}
             icon={busy ? spinner : <FileCode size={18} color={palette.accent} />}
           >
@@ -200,7 +201,7 @@ export function ReportScreen() {
           </Button>
           <Button
             flex={1}
-            onPress={onMarkdown}
+            onPress={asyncHandler('report', onMarkdown)}
             disabled={busy}
             icon={busy ? spinner : <FileType size={18} color={palette.accent} />}
           >

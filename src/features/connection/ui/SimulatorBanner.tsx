@@ -1,9 +1,8 @@
-import React from 'react';
 import { Button, Text, XStack } from 'tamagui';
 import { FlaskConical } from 'lucide-react-native';
 import { useSettingsStore } from '@/shared/state/settingsStore';
 import { useSessionStore } from '@/shared/state/sessionStore';
-import { switchToRealAdapter } from '../api/connectionService';
+import { switchToRealAdapter } from '@/shared/connection/connectionService';
 import { usePalette, HIT_SLOP } from '@/shared/ui';
 import { useTranslation } from '@/shared/i18n';
 

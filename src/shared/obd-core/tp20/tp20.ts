@@ -216,9 +216,7 @@ export class Tp20Channel {
       (f) => this.setupIds.includes(f.id) && (f.data[1] & 0xf0) === TP_CTRL.SETUP_RESP,
     );
     if (resp.data[1] !== TP_CTRL.SETUP_RESP) {
-      throw new Tp20Error(
-        `Channel setup refused (0x${resp.data[1].toString(16).toUpperCase()})`,
-      );
+      throw new Tp20Error(`Channel setup refused (0x${resp.data[1].toString(16).toUpperCase()})`);
     }
     // [0x00, D0, rx_lo, rx_hi, tx_lo, tx_hi, app]: bytes 2-3 = id the module transmits on (our
     // rx), bytes 4-5 = id we must transmit on. High-byte bit 0x10 flags an invalid id; ids are
@@ -275,7 +273,7 @@ export class Tp20Channel {
       const f = await this.next(
         (x) =>
           x.id === this.rxId &&
-          ((x.data[0] >> 4) <= TP.DATA_LAST || x.data[0] === TP_CTRL.DISCONNECT),
+          (x.data[0] >> 4 <= TP.DATA_LAST || x.data[0] === TP_CTRL.DISCONNECT),
       );
       if (f.data[0] === TP_CTRL.DISCONNECT) {
         this.halt();
@@ -299,15 +297,15 @@ export class Tp20Channel {
       const f = await this.next(
         (x) =>
           x.id === this.rxId &&
-          ((x.data[0] >> 4) === TP.ACK_READY ||
-            (x.data[0] >> 4) === TP.NOT_READY ||
+          (x.data[0] >> 4 === TP.ACK_READY ||
+            x.data[0] >> 4 === TP.NOT_READY ||
             x.data[0] === TP_CTRL.DISCONNECT),
       );
       if (f.data[0] === TP_CTRL.DISCONNECT) {
         this.halt();
         throw new Tp20Error('Module closed the TP2.0 channel');
       }
-      if ((f.data[0] >> 4) === TP.ACK_READY) return;
+      if (f.data[0] >> 4 === TP.ACK_READY) return;
       // NOT_READY: receiver busy — keep waiting (each wait has its own timeout budget).
     }
   }

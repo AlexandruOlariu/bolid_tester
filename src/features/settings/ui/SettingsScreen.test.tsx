@@ -2,7 +2,6 @@
  *  current state, then Disconnect while connected. The pages have their own tests
  *  (AiSettingsScreen, PrivacySettingsScreen, DeveloperSettingsScreen, AboutSettingsScreen,
  *  LabelPacksSection, SeedKeysSection). */
-import React from 'react';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { renderWithProviders } from '@test/renderWithProviders';
 import { mockPush } from '@test/mocks/router';

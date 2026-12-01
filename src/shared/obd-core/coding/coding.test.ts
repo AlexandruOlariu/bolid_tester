@@ -16,11 +16,14 @@ describe('coding byte/bit helpers', () => {
   });
 
   it('decodes a bit-field schema', () => {
-    const decoded = decodeSchema([0b0000_0101, 0x42], [
-      { byte: 0, bit: 0, name: 'a' },
-      { byte: 0, bit: 1, name: 'b' },
-      { byte: 1, name: 'c' },
-    ]);
+    const decoded = decodeSchema(
+      [0b0000_0101, 0x42],
+      [
+        { byte: 0, bit: 0, name: 'a' },
+        { byte: 0, bit: 1, name: 'b' },
+        { byte: 1, name: 'c' },
+      ],
+    );
     expect(decoded).toEqual([
       { name: 'a', value: 1, byte: 0 },
       { name: 'b', value: 0, byte: 0 },

@@ -4,7 +4,7 @@
  *  scan's compare pre-selected, a trip its detail, an AI run its report (sheet), a report re-shares
  *  its file. This slice is a composition point (it reads the module-scan, trip, maintenance and
  *  coding stores) — see docs/features/history.md and docs/architecture.md. */
-import React, { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useRouter } from 'expo-router';
 import { Sheet, YStack, XStack, Card, Text, Paragraph, Button, Input } from 'tamagui';
 import {
@@ -44,6 +44,7 @@ import { loadReshareModules, reshareReport } from '../api/reportFile';
 import { isWebRuntime } from '@/shared/lib/webRuntime';
 import { translate, useTranslation } from '@/shared/i18n';
 import { formatDate, formatTime } from '@/shared/lib/format';
+import { asyncHandler } from '@/shared/state/errorLogStore';
 
 const KIND_ICON: Record<TimelineKind, typeof Sparkles> = {
   ai: Sparkles,
@@ -259,9 +260,8 @@ export function HistoryScreen() {
   // A car filter whose car has nothing left (or no chip row any more) falls back to "All cars".
   const activeCar =
     carKey !== 'all' && cars.length > 1 && cars.some((c) => c.key === carKey) ? carKey : 'all';
-  useEffect(() => {
-    if (carKey !== activeCar) setCarKey('all');
-  }, [carKey, activeCar]);
+  // Drop the stale choice during render (React's pattern for state that follows other state).
+  if (carKey !== activeCar) setCarKey('all');
 
   const carItems = useMemo(
     () => mergeTimeline([items], { vehicleKey: activeCar }),
@@ -384,7 +384,7 @@ export function HistoryScreen() {
             <Button
               size="$3"
               hitSlop={HIT_SLOP}
-              onPress={onExport}
+              onPress={asyncHandler('history', onExport)}
               disabled={exporting}
               icon={<Share2 size={15} color={palette.accent} />}
               accessibilityLabel={t('exportA11y')}

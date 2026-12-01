@@ -17,7 +17,7 @@ import {
 import { useSessionStore } from '@/shared/state/sessionStore';
 import { useGarageStore } from '@/shared/state/garageStore';
 import { PROTOCOL_LABELS } from '@/shared/obd-core/obd/protocols';
-import { useVehicleStore } from '../model/vehicleStore';
+import { useVehicleStore } from '@/shared/state/vehicleStore';
 import { deleteGarageVehicle, learnFromConnectedCar } from '../api/learnVehicle';
 import { EXCHANGE_SOURCE, shareProfileSeedFile, shareVehicleFile } from '../api/exchange';
 import { isWebRuntime } from '@/shared/lib/webRuntime';

@@ -1,4 +1,3 @@
-import React from 'react';
 import { Button, XStack, YStack } from 'tamagui';
 
 export interface SegmentOption<T extends string | number> {

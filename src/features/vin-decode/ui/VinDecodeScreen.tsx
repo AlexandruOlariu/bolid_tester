@@ -1,4 +1,3 @@
-import React from 'react';
 import { YStack, XStack, Paragraph, Text, Card, Separator, Input } from 'tamagui';
 import { Screen } from '@/shared/ui';
 import { useVinDecode } from '../hooks/useVinDecode';

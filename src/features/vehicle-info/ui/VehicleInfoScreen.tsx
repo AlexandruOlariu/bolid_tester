@@ -1,4 +1,3 @@
-import React from 'react';
 import { useRouter } from 'expo-router';
 import { YStack, XStack, Card, Text, Paragraph, Separator, Button } from 'tamagui';
 import { Screen } from '@/shared/ui';

@@ -38,12 +38,30 @@ export function deriveDiagnosticEvents(
   if (!prev) return events; // first observation establishes a baseline, no notification
 
   if (prev.status !== 'connected' && cur.status === 'connected')
-    events.push({ id: `conn-${now}`, category: 'connection', severity: 'info', title: 'Adapter connected', ts: now });
+    events.push({
+      id: `conn-${now}`,
+      category: 'connection',
+      severity: 'info',
+      title: 'Adapter connected',
+      ts: now,
+    });
   if (prev.status === 'connected' && (cur.status === 'disconnected' || cur.status === 'error'))
-    events.push({ id: `disc-${now}`, category: 'connection', severity: 'warn', title: 'Adapter disconnected', ts: now });
+    events.push({
+      id: `disc-${now}`,
+      category: 'connection',
+      severity: 'warn',
+      title: 'Adapter disconnected',
+      ts: now,
+    });
 
   if (!prev.milOn && cur.milOn)
-    events.push({ id: `mil-${now}`, category: 'diagnostic', severity: 'warn', title: 'Check-engine light on', ts: now });
+    events.push({
+      id: `mil-${now}`,
+      category: 'diagnostic',
+      severity: 'warn',
+      title: 'Check-engine light on',
+      ts: now,
+    });
 
   if (cur.dtcCount > prev.dtcCount)
     events.push({

@@ -20,7 +20,12 @@ function norm(q: string): string {
 function dtcMatches(d: SavedScanDtc, q: string): boolean {
   const qNoSpace = q.replace(/\s+/g, '');
   // VAG 5-digit number (exact or prefix), e.g. '08579' / '8579'.
-  if (d.vagCode && (d.vagCode === q || d.vagCode === qNoSpace || d.vagCode.replace(/^0+/, '') === qNoSpace.replace(/^0+/, '')))
+  if (
+    d.vagCode &&
+    (d.vagCode === q ||
+      d.vagCode === qNoSpace ||
+      d.vagCode.replace(/^0+/, '') === qNoSpace.replace(/^0+/, ''))
+  )
     return true;
   // SAE / OBD2 code, e.g. 'P2183' (with or without the failure-type suffix).
   if (d.sae.toUpperCase() === qNoSpace) return true;

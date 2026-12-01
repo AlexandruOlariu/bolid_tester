@@ -48,6 +48,8 @@ export function decodeModelYear(vin: string): number | null {
 }
 
 // VIN check-digit transliteration (I/O/Q never appear). Letters → 1..9 per FMVSS 565.
+// Grouped as in the FMVSS 565 table.
+// prettier-ignore
 const TRANSLIT: Record<string, number> = {
   A: 1, B: 2, C: 3, D: 4, E: 5, F: 6, G: 7, H: 8,
   J: 1, K: 2, L: 3, M: 4, N: 5, P: 7, R: 9,
@@ -92,6 +94,8 @@ function countryFor(vin: string): string {
   const b = (vin[1] ?? '').toUpperCase();
   const two = a + b;
   const inRange = (lo: string, hi: string) => two >= lo && two <= hi;
+  // One WMI prefix per row.
+  // prettier-ignore
   switch (a) {
     case '1': case '4': case '5': return 'United States';
     case '2': return 'Canada';
@@ -115,6 +119,8 @@ function countryFor(vin: string): string {
 
 /** A focused World-Manufacturer-Identifier dictionary (full VAG coverage + common marques). Unknown
  *  WMIs fall back to a country-derived label. Extend as needed — this is data, not logic. */
+// One manufacturer group per row.
+// prettier-ignore
 const WMI: Record<string, string> = {
   WVW: 'Volkswagen', WV1: 'Volkswagen Commercial', WV2: 'Volkswagen Commercial', '1VW': 'Volkswagen', '3VW': 'Volkswagen', '9BW': 'Volkswagen',
   WAU: 'Audi', WUA: 'Audi Sport', WA1: 'Audi', TRU: 'Audi',

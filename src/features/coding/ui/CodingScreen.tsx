@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { YStack, XStack, Paragraph, H4, Button } from 'tamagui';
 import { Screen, UnlockBadge, HIT_SLOP, AccessibleSwitch } from '@/shared/ui';
 import { useUnlockStatus } from '@/shared/security';
@@ -9,6 +9,7 @@ import { useCoding } from '../hooks/useCoding';
 import { CodingTweaks } from './CodingTweaks';
 import { CodingBackup } from './CodingBackup';
 import { useTranslation } from '@/shared/i18n';
+import { asyncHandler } from '@/shared/state/errorLogStore';
 
 const hex2 = (n: number) => n.toString(16).padStart(2, '0').toUpperCase();
 const lowestBit = (mask: number) => mask & -mask;
@@ -187,7 +188,7 @@ function ModuleEditor({ mod }: { mod: CodingModule }) {
         <Button
           size="$3"
           hitSlop={HIT_SLOP}
-          onPress={async () => setOriginal((await read(mod)) ?? current)}
+          onPress={asyncHandler('coding', async () => setOriginal((await read(mod)) ?? current))}
         >
           {t('readBackup')}
         </Button>
@@ -237,11 +238,11 @@ function ModuleEditor({ mod }: { mod: CodingModule }) {
               size="$3"
               hitSlop={HIT_SLOP}
               theme="red"
-              onPress={async () => {
+              onPress={asyncHandler('coding', async () => {
                 setConfirming(false);
                 const ok = await write(mod, current);
                 if (ok) setOriginal(current);
-              }}
+              })}
             >
               {t('confirmWrite')}
             </Button>

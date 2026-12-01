@@ -1,5 +1,4 @@
 /** The screen frame (plan 21): a centred, width-capped column with roomier padding on tablets. */
-import React from 'react';
 import { ScrollView } from 'react-native';
 import { screen } from '@testing-library/react-native';
 import { Paragraph } from 'tamagui';

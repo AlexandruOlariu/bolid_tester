@@ -36,7 +36,7 @@ import { useBackupStore } from '../model/backupStore';
 import { useInspectionStore } from '@/features/inspection/model/inspectionStore';
 import { useBatteryStore } from '@/features/battery-health/model/batteryStore';
 import { useAiDiagnoseStore } from '@/features/ai-diagnose/model/aiDiagnoseStore';
-import { useModuleScanStore } from '@/features/module-scan/model/moduleScanStore';
+import { useModuleScanStore } from '@/shared/state/moduleScanStore';
 import { useDpfStore } from '@/features/dpf/model/dpfStore';
 import { useAdapterHealthStore } from '@/features/adapter-health/model/adapterHealthStore';
 import { translate } from '@/shared/i18n';

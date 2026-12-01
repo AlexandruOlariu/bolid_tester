@@ -6,16 +6,16 @@
 ## Context
 
 The user owns a **Vgate iCar Pro Bluetooth 4.0** OBD2 adapter and wants a mobile app
-(Android **and** iOS) that is a **generic OBD2/EOBD diagnostics tool** — it must work with *any*
+(Android **and** iOS) that is a **generic OBD2/EOBD diagnostics tool** — it must work with _any_
 OBD2-compliant car. The three cars below are the **user's own cars, used as concrete example /
 reference profiles** that we must verify end-to-end. They are **seed data for an extensible vehicle
 registry, not the app's fixed scope**:
 
-| Car | Engine | Fuel | Expected OBD2 transport |
-|-----|--------|------|--------------------------|
-| VW Golf Plus 2009, 81 kW / 109 cp | 2.0 TDI, manual | diesel | **CAN** (ISO 15765-4) — full generic support |
-| Fiat Grande Punto 1.2 2008 | 1.2 petrol, manual | petrol | **CAN** (ISO 15765-4) |
-| VW Passat B5.5, AVB-family | 1.9 TDI, manual | diesel | **K-line KWP2000** (ISO 14230-4) — riskiest, thinner live data |
+| Car                               | Engine             | Fuel   | Expected OBD2 transport                                        |
+| --------------------------------- | ------------------ | ------ | -------------------------------------------------------------- |
+| VW Golf Plus 2009, 81 kW / 109 cp | 2.0 TDI, manual    | diesel | **CAN** (ISO 15765-4) — full generic support                   |
+| Fiat Grande Punto 1.2 2008        | 1.2 petrol, manual | petrol | **CAN** (ISO 15765-4)                                          |
+| VW Passat B5.5, AVB-family        | 1.9 TDI, manual    | diesel | **K-line KWP2000** (ISO 14230-4) — riskiest, thinner live data |
 
 Adding a car later = drop in a `docs/vehicles/<car>.md` + a typed profile (no changes to the engine);
 the app also offers an **Auto / Generic OBD2** mode that works with **no profile at all**.
@@ -25,7 +25,8 @@ source of truth that drives implementation, and we keep running descriptions of 
 too.
 
 ### Confirmed decisions
-- **Docs model:** *Spec = source of truth.* `docs/` Markdown is canonical; vehicle data also lives
+
+- **Docs model:** _Spec = source of truth._ `docs/` Markdown is canonical; vehicle data also lives
   as typed TS config kept in sync with the docs (no runtime markdown parsing).
 - **Stack:** **React Native via Expo** (dev client + config plugins, cloud EAS builds so no Mac
   needed). A pure browser web app cannot do BLE on iOS (Web Bluetooth unsupported in Safari), and iOS
@@ -35,20 +36,21 @@ too.
   protocol detection; vehicles are an **extensible registry** (profile = Markdown + typed config).
 - **v1 scope:** Generic OBD2/EOBD validated against the three example cars, **plus a profile-driven
   manufacturer-extensions mechanism** for extra PIDs — **VAG** is the first example.
-- **UI architecture:** *Feature-driven (feature-sliced).* Each feature is a self-contained folder
+- **UI architecture:** _Feature-driven (feature-sliced)._ Each feature is a self-contained folder
   with its own `ui / styles / hooks / api / model`; cross-cutting code lives in a `shared/` layer.
 - **Design system:** **Tamagui** (universal RN + web, themed tokens, light/dark); `react-native-svg`
   for gauges. (Fallback if setup proves heavy: React Native Paper.)
 
 ### What a generic ELM327 can and cannot do
+
 - ✅ Engine/emissions ECU via standard OBD2: live data (Mode 01), read & clear DTCs (03/04/07),
   freeze frame (02), readiness, VIN (09), **on-board monitor test results (Mode 06)**.
 - ⚠️ Manufacturer extended PIDs (Mode 22) are experimental, per-profile, tuned on the real car.
-- ⚠️ **Other modules (e.g. ABS/ESP) on CAN cars** can sometimes be *read* via UDS `22` with custom
+- ⚠️ **Other modules (e.g. ABS/ESP) on CAN cars** can sometimes be _read_ via UDS `22` with custom
   addressing (`ATSH`/`ATCRA`/flow control) — experimental, per-profile, unverified, **CAN only**
   (never K-line). Powers experimental wheel-speed/sensor reads — see
   [`features/sensor-tests.md`](./features/sensor-tests.md).
-- ⚠️ **Coding/writes** (UDS `2E`/`31`, long coding/adaptation) are *partially* possible on CAN cars
+- ⚠️ **Coding/writes** (UDS `2E`/`31`, long coding/adaptation) are _partially_ possible on CAN cars
   but blocked by manufacturer-secret security access (`27`) and per-module byte layouts; shipped
   disabled, simulator-first, backup-mandatory — see [`features/coding.md`](./features/coding.md).
 - ❌ Not VCDS/VAG-COM: no guaranteed ABS/airbag/transmission/cluster coverage, no MS/SW-CAN; never

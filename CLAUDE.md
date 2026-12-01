@@ -26,5 +26,5 @@ Add durable domain knowledge as `concept` nodes in `graph/curated.json`.
 - `src/app/*.tsx` — expo-router route screens (thin; re-export the feature screen).
 - `src/features/<slug>/` — feature slices (`ui/`, `hooks/`, `model/`), one per screen.
 - `src/shared/obd-core/` — platform-agnostic engine: `transport → elm327 → obd → session`, plus `analysis/*` and `coding/*`. Unit-tested, no RN deps.
-- `src/shared/{state,ui,transports/ble,ai,notify,vehicles,lib}/` — stores, components, BLE transport, services, vehicle profiles, utils.
+- `src/shared/{state,ui,connection,adaptations,transports,ai,notify,vehicles,lib}/` — stores, components, the connection and adaptation services, transports, AI services, vehicle profiles, utils. Features import only `@/shared/*` (lint-enforced; routes in `src/app/` compose features).
 - `docs/` — architecture, OBD2/ELM327 reference, simulator, per-feature and per-vehicle docs.

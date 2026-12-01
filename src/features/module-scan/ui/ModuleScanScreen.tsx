@@ -1,14 +1,15 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { YStack, XStack, Paragraph, H4, Button } from 'tamagui';
 import { Screen, VerificationBadge, HIT_SLOP } from '@/shared/ui';
 import { diagModuleKey } from '@/shared/vehicles';
 import { vagModuleName, vagNativeDtcText } from '@/shared/obd-core';
 import { useModuleScan, TP20_MONITOR_UNAVAILABLE } from '../hooks/useModuleScan';
-import { useModuleScanStore, ModuleScanResult } from '../model/moduleScanStore';
+import { useModuleScanStore, ModuleScanResult } from '@/shared/state/moduleScanStore';
 import { ScanHistorySection } from './ScanHistorySection';
 import { DiscoverySection } from './DiscoverySection';
 import { translate, useTranslation } from '@/shared/i18n';
 import { formatTime } from '@/shared/lib/format';
+import { asyncHandler } from '@/shared/state/errorLogStore';
 
 const hex2 = (n: number) => n.toString(16).padStart(2, '0').toUpperCase();
 
@@ -196,7 +197,7 @@ export function ModuleScanScreen() {
 
   return (
     <Screen title={t('title')} subtitle={t('subtitle', { count: modules.length, proto })}>
-      <Button theme="green" disabled={running} onPress={scanAll}>
+      <Button theme="green" disabled={running} onPress={asyncHandler('module-scan', scanAll)}>
         {running && progress
           ? t('scanning', { done: progress.done, total: progress.total })
           : t('scanAll')}
@@ -207,7 +208,12 @@ export function ModuleScanScreen() {
         </Paragraph>
       ) : null}
       {results.map((r) => (
-        <ModuleRow key={diagModuleKey(r.module)} result={r} onClear={clearOne} running={running} />
+        <ModuleRow
+          key={diagModuleKey(r.module)}
+          result={r}
+          onClear={asyncHandler('module-scan', clearOne)}
+          running={running}
+        />
       ))}
 
       {discovery}
@@ -223,7 +229,7 @@ export function ModuleScanScreen() {
               {t('tp20.monitorUnavailable')}
             </Paragraph>
           ) : (
-            <Button disabled={running} onPress={scanGateway}>
+            <Button disabled={running} onPress={asyncHandler('module-scan', scanGateway)}>
               {running ? t('tp20.scanning') : t('tp20.scan')}
             </Button>
           )}

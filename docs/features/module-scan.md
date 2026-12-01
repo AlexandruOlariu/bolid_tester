@@ -127,7 +127,8 @@ adds any UDS pair the profile declares that is not among them):
   header. Core parsing lives in `obd-core/uds/udsModule.ts` (unit-tested).
 - `scanReport` / `scanDiff` / `scanSearch` — pure formatters/logic (no I/O), unit-tested against
   fixtures and reused by the UI.
-- `moduleScanStore` (Zustand): `running`, `progress`, `results[]`, `lastScanTs`, `tp20`,
+- `moduleScanStore` (`src/shared/state/moduleScanStore.ts` since plan 36 — Adaptations and Coding
+  read the scanned identities too; Zustand): `running`, `progress`, `results[]`, `lastScanTs`, `tp20`,
   `discovery`, `discoveryOwner` (car id + session the discovery ran on), `discoveryProgress`.
   Results are keyed by `diagModuleKey`. Scan, gateway scan and discovery refuse to start while
   `running` is set.

@@ -1,3 +1,4 @@
+import { useShallow } from 'zustand/react/shallow';
 import { useCallback, useEffect, useRef } from 'react';
 import { Platform } from 'react-native';
 import { State } from 'react-native-ble-plx';
@@ -43,7 +44,15 @@ export function scanBlockedMessage(state: State, os: string): string | null {
 
 /** Drive a BLE scan, filling the scan store. Sorts likely adapters first by RSSI. */
 export function useScan() {
-  const { scanning, devices, setScanning, upsert, clear } = useScanStore();
+  const { scanning, devices, setScanning, upsert, clear } = useScanStore(
+    useShallow((st) => ({
+      scanning: st.scanning,
+      devices: st.devices,
+      setScanning: st.setScanning,
+      upsert: st.upsert,
+      clear: st.clear,
+    })),
+  );
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Set once this hook has used the BLE stack. Until then there is no scan to stop, and `stop()`
   // (also run on unmount) must not construct a BleManager: the simulator and Wi-Fi sources never
@@ -55,7 +64,13 @@ export function useScan() {
       clearTimeout(timeoutRef.current);
       timeoutRef.current = null;
     }
-    if (bleUsedRef.current) getBleManager().stopDeviceScan();
+    if (bleUsedRef.current) {
+      getBleManager()
+        .stopDeviceScan()
+        .catch((error: unknown) =>
+          logError({ source: 'connection/scan', error, severity: 'warning' }),
+        );
+    }
     setScanning(false);
   }, [setScanning]);
 
@@ -96,19 +111,23 @@ export function useScan() {
       logError({ source: 'connection/scan', error: e, severity: 'warning' });
     }
 
-    getBleManager().startDeviceScan(null, { allowDuplicates: false }, (error, device) => {
-      if (error) {
-        logError({ source: 'connection/scan', error });
-        return;
-      }
-      if (!device) return;
-      upsert({
-        id: device.id,
-        name: device.name ?? device.localName ?? null,
-        rssi: device.rssi ?? null,
-        isLikelyAdapter: looksLikeAdapter(device.name ?? device.localName),
-      });
-    });
+    // The scan reports per-device errors to the listener; the returned promise rejects when the scan
+    // itself cannot start (e.g. the radio turned off in between).
+    getBleManager()
+      .startDeviceScan(null, { allowDuplicates: false }, (error, device) => {
+        if (error) {
+          logError({ source: 'connection/scan', error });
+          return;
+        }
+        if (!device) return;
+        upsert({
+          id: device.id,
+          name: device.name ?? device.localName ?? null,
+          rssi: device.rssi ?? null,
+          isLikelyAdapter: looksLikeAdapter(device.name ?? device.localName),
+        });
+      })
+      .catch((error: unknown) => logError({ source: 'connection/scan', error }));
     if (timeoutRef.current) clearTimeout(timeoutRef.current);
     timeoutRef.current = setTimeout(stop, SCAN_TIMEOUT_MS);
   }, [clear, setScanning, upsert, stop]);
