@@ -126,7 +126,7 @@ lines), reassembled into a single frame.
 
 `017F` is 13 data bytes: each run time is a uint32 big-endian (J–M = PTO). It is decoded by
 `decodePid7F` (`obd/engineRunTime.ts`), not the live-data registry; total unsupported (bit0 clear)
-⇒ no run time.
+or reading `FFFFFFFF` (not available) ⇒ no run time; idle unsupported or `FFFFFFFF` ⇒ no idle time.
 
 Diesels typically expose fewer PIDs (often no MAF/lambda the same way; coolant, RPM, speed, IAT,
 MAP, load, run-time, voltage are usually present). The app **only** shows PIDs the ECU reports as
@@ -198,6 +198,37 @@ every counter unavailable decodes to `null`. Example (Golf 8):
 forums.ross-tech.com thread 36805), **not** checked against the SAE J1979-DA text, so the app
 labels these values **experimental**. The counters can reset on ECU replacement or battery
 disconnect.
+
+**Engine run/idle time** — Mode 09 InfoType `0x16`, request `0916` (VCDS "Type 16 Engine Run-Idle
+Time"; OBD-on-UDS DID `F816`). Response `49 16 01` + 32 bytes, eight uint32 big-endian as
+Recent/Lifetime pairs:
+
+| Bytes | Counter                                   | Scale |
+| ----- | ----------------------------------------- | ----- |
+| 0–3   | Ignition counter (Recent)                 | count |
+| 4–7   | Ignition counter (Lifetime)               | count |
+| 8–11  | Fuelled engine ignition cycles (Recent)   | count |
+| 12–15 | Fuelled engine ignition cycles (Lifetime) | count |
+| 16–19 | Total engine run time (Recent)            | s     |
+| 20–23 | Total engine run time (Lifetime)          | s     |
+| 24–27 | Total idle engine run time (Recent)       | s     |
+| 28–31 | Total idle engine run time (Lifetime)     | s     |
+
+Decoded by `decodeMode09RunIdle` (`obd/engineRunTime.ts`) into the **Lifetime** run and idle
+times; switched on by `MODE09_RUN_IDLE_ENABLED`. A response that is not `49 16`, has fewer than 32
+data bytes, or reads `FFFFFFFF` for lifetime run time decodes to `null`; lifetime idle reading
+`FFFFFFFF` ⇒ no idle time. "Recent" values reset with Service $04 or after 50 h of propulsion
+time; "Lifetime" values reset only when the ECU loses its keep-alive memory (battery disconnect,
+reprogramming).
+
+**Source of the layout:** SAE J1979-DA (2017-02) Annex G InfoType table, ITID `0x16` rows (field
+order, 4-byte widths, 1 s/bit; Note G: NODI = 1), as transcribed in github.com/ctrlfrmb/opensource
+(`doc/develop/SAE J1979协议合集/J1979DA_201702_Annex G - InfoType IDs.xlsx`). The same table's
+`0x17` rows match the raw + decoded `0917` capture above (2020 Ford E-350, CarDAQ-Plus 3), and
+its `0x16` field order matches the VCDS Type 16 readouts in forums.ross-tech.com thread 36805
+(Golf 8: run time 178024 s / 181545 s, idle 18618 s / 20231 s, Recent / Lifetime). No raw `0916`
+capture has been published, so these values are **experimental** too; the unit test encodes the
+Golf 8 VCDS values per the table.
 
 ## Error/notice strings from the ELM327
 
