@@ -106,4 +106,30 @@ it('refuses an implausible figure instead of showing it', () => {
   );
   expect(screen.getByText(/implausible/)).toBeTruthy();
   expect(screen.queryByText('250 km/h')).toBeNull();
+  expect(screen.queryByText('Experimental')).toBeNull();
+});
+
+it('tags an implausible figure fed by Mode 09 values experimental', () => {
+  renderWithProviders(
+    <LifetimeUsageCard
+      usage={{
+        kind: 'implausible',
+        distanceKm: 378000,
+        runTimeH: 2,
+        avgSpeedKmh: 189000,
+        experimental: true,
+        rollback: null,
+      }}
+    />,
+  );
+  expect(screen.getByText(/implausible/)).toBeTruthy();
+  expect(screen.getByText('Experimental')).toBeTruthy();
+  expect(screen.getByText('378,000 km · 2.0 engine h')).toBeTruthy();
+});
+
+it('shows the lifetime L/100 km when the car reports it', () => {
+  renderWithProviders(<LifetimeUsageCard usage={{ ...lifetime, lifetimeL100km: 6.04 }} />);
+  expect(
+    screen.getByText('224,680 km · 5,480 engine h · idle 23 % · 6.0 L/100 km lifetime'),
+  ).toBeTruthy();
 });

@@ -22,7 +22,7 @@
       },
       "caution": {
         "title": "Used-car check: caution ({{score}}/100)",
-        "detail": "Pending codes, a possible recent code clear or reset in-use counters were found. Re-check after a full drive cycle before you decide."
+        "detail": "Pending codes, a possible recent code clear, reset in-use counters, or a dashboard km below the ECU's count / an implausibly low average were found. Re-check after a full drive cycle and check the service history before you decide."
       },
       "fail": {
         "title": "Used-car check failed ({{score}}/100)",

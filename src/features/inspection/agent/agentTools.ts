@@ -63,7 +63,9 @@ function lifetimeLine(u: LifetimeUsage): string {
       )} km / ${hoursText(u.runTimeH)} [${source}]`;
     }
     case 'implausible':
-      return `Lifetime: implausible (${grouped(u.distanceKm)} km / ${hoursText(u.runTimeH)})`;
+      return `Lifetime: implausible (${grouped(u.distanceKm)} km / ${hoursText(u.runTimeH)}${
+        u.experimental ? ', experimental' : ''
+      })`;
     case 'partial': {
       const band = u.band ? ` (${u.band})` : '';
       return `Lifetime: partial ${Math.round(u.avgSpeedKmh)} km/h${band} over ${grouped(
@@ -115,8 +117,9 @@ const readInspectionTool: AgentTool = {
         type: 'number',
         minimum: 1,
         description:
-          'The odometer reading on the dashboard, in km, as the user told you. Omit it to use the ' +
-          'km the user typed on the Inspection screen for this car, if any.',
+          'The odometer reading on the dashboard, in whole kilometres, no thousands separators ' +
+          '(e.g. 224680), as the user told you. Omit it to use the km the user typed on the ' +
+          'Inspection screen for this car, if any.',
       },
     },
   },

@@ -226,7 +226,8 @@ describe('inspection agent tools', () => {
   it('reports an implausible lifetime pair with sub-10 h to one decimal', async () => {
     const golf8 = [0x01, 0, 0, 0x9a, 0xb1, 0, 0, 0x9b, 0x0d, 0, 0, 0x8b, 0xf9, 0, 0, 0x8d, 0x28];
     const r = await readInspection.run({}, (await ctxFor(lifetimeCar(golf8, 7200))).ctx);
-    expect(r.digest.split('\n')[1]).toBe('Lifetime: implausible (3,969 km / 2.0 h)');
+    // The distance is the OBFCM one (Mode 09), so the refused pair is experimental too.
+    expect(r.digest.split('\n')[1]).toBe('Lifetime: implausible (3,969 km / 2.0 h, experimental)');
   });
 
   it('labels the since-clear figure partial and says what is missing', async () => {
@@ -255,6 +256,10 @@ describe('inspection agent tools', () => {
     expect(readInspection.args.required).toBeUndefined();
     expect(readInspection.description).toMatch(/lifetime average speed/);
     expect(readInspection.description).toMatch(/dashboard_km/);
+    const props = readInspection.args.properties as Record<string, { description: string }>;
+    expect(props.dashboard_km.description).toMatch(
+      /whole kilometres, no thousands separators \(e\.g\. 224680\)/,
+    );
   });
 
   it('the used_car_check procedure runs read_inspection with no arguments', async () => {
@@ -292,5 +297,12 @@ describe('inspection agent tools', () => {
         expect(locale.agent.finding[verdict].detail).toBeTruthy();
       }
     }
+  });
+
+  it('the caution finding also covers the odometer cross-check and a very low average', () => {
+    expect(en.agent.finding.caution.detail).toMatch(/dashboard km below the ECU's count/);
+    expect(en.agent.finding.caution.detail).toMatch(/implausibly low average/);
+    expect(ro.agent.finding.caution.detail).toMatch(/km de pe bord sub cei numărați de ECU/);
+    expect(ro.agent.finding.caution.detail).toMatch(/medie neplauzibil de mică/);
   });
 });

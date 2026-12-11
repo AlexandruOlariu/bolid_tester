@@ -14,7 +14,7 @@
   ],
   "interpret": [
     "Verdict fail: a stored or permanent code or the MIL is on. Permanent codes cannot be cleared by a tool or a battery pull: they mean a current emissions fault.",
-    "Verdict caution: pending codes (intermittent, not yet confirmed), a possible recent code clear or recently reset in-use counters.",
+    "Verdict caution: pending codes (intermittent, not yet confirmed), a possible recent code clear, recently reset in-use counters, or a dashboard km below the ECU's count / a very low average (odometer cross-check).",
     "\"Possible recent code clear\" needs three or more monitors not ready, no stored codes and at most 80 km since codes were cleared: advise a re-check after a full drive cycle before buying.",
     "Monitors not ready on their own are not proof of tampering: a recent battery disconnect does the same.",
     "Fewer than 50 OBD monitoring cycles in the in-use counters (IUPR) means the OBD memory looks recently cleared even when readiness has been driven back to complete.",

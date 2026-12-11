@@ -38,7 +38,9 @@ export function LifetimeUsageCard({ usage }: { usage: LifetimeUsage }) {
                 : t('lifetime.idle', { pct: formatNumber(usage.idleSharePct, 0) }),
               usage.lifetimeL100km === null
                 ? null
-                : t('lifetime.l100km', { value: formatNumber(usage.lifetimeL100km, 1) }),
+                : t('lifetime.l100km', {
+                    value: formatNumber(usage.lifetimeL100km, 1, { minFractionDigits: 1 }),
+                  }),
             ]
               .filter(Boolean)
               .join(' · ')}
@@ -67,7 +69,7 @@ export function LifetimeUsageCard({ usage }: { usage: LifetimeUsage }) {
         </>
       ) : usage.kind === 'implausible' ? (
         <>
-          {header(null, false)}
+          {header(null, usage.experimental)}
           <Paragraph size="$2">{inputs(t, usage.distanceKm, usage.runTimeH)}</Paragraph>
           <Paragraph theme="alt2" size="$2">
             {t('lifetime.implausible')}
@@ -111,7 +113,9 @@ function kmh(avg: number): string {
 function hours(h: number): string {
   if (h >= 10) return formatNumber(h, 0, { grouping: true });
   const rounded = Math.round(h * 10) / 10;
-  return rounded > 0 ? formatNumber(rounded, 1) : `< ${formatNumber(0.1, 1)}`;
+  return rounded > 0
+    ? formatNumber(rounded, 1, { minFractionDigits: 1 })
+    : `< ${formatNumber(0.1, 1)}`;
 }
 
 function inputs(t: TFunction, km: number, h: number): string {

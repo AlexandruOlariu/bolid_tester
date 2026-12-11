@@ -22,7 +22,7 @@
       },
       "caution": {
         "title": "Verificare second-hand: atenție ({{score}}/100)",
-        "detail": "S-au găsit coduri în așteptare, o posibilă ștergere recentă a codurilor sau contoare de utilizare resetate. Verifică din nou după un ciclu complet de condus înainte să decizi."
+        "detail": "S-au găsit coduri în așteptare, o posibilă ștergere recentă a codurilor, contoare de utilizare resetate sau km de pe bord sub cei numărați de ECU / o medie neplauzibil de mică. Verifică din nou după un ciclu complet de condus și verifică istoricul de service înainte să decizi."
       },
       "fail": {
         "title": "Verificarea second-hand a picat ({{score}}/100)",
