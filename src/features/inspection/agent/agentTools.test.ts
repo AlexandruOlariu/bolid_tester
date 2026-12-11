@@ -1,3 +1,15 @@
+/** The inspection agent tool (plan 34b, plan 37): `read_inspection` over the simulated car, with
+ *  the dashboard km from its argument or remembered for the active car. The persist storage behind
+ *  the active-car stores runs over a no-op file system. */
+jest.mock('expo-file-system/legacy', () => ({
+  documentDirectory: null,
+  cacheDirectory: null,
+  getInfoAsync: jest.fn(async () => ({ exists: false })),
+  readAsStringAsync: jest.fn(async () => ''),
+  writeAsStringAsync: jest.fn(async () => undefined),
+  deleteAsync: jest.fn(async () => undefined),
+}));
+
 import { DiagnosticSession } from '@/shared/obd-core/session/DiagnosticSession';
 import { MockTransport } from '@/shared/obd-core/transport/MockTransport';
 import type { SimScenario } from '@/shared/obd-core/transport/MockTransport';
@@ -16,9 +28,12 @@ import type {
 } from '@/shared/obd-core';
 import { bytesToString } from '@/shared/lib/bytes';
 import { getVehicleProfile } from '@/shared/vehicles';
+import { activeCarStamp } from '@/shared/state/activeProfile';
+import { historyVehicleKey } from '@/shared/state/historyStore';
 import type { VehicleProfile } from '@/shared/vehicles';
 import en from '@/shared/i18n/locales/en/inspection.json';
 import ro from '@/shared/i18n/locales/ro/inspection.json';
+import { useInspectionStore } from '../model/inspectionStore';
 import { agentTools as inspectionTools } from './agentTools';
 import usedCarCheckSkill from './used_car_check.skill.json';
 
@@ -67,6 +82,40 @@ function toolOf(c: AgentContribution, name: string): AgentTool {
 
 const readInspection = toolOf(inspectionTools, 'read_inspection');
 const NO_CODES: Partial<SimScenario> = { storedDtcs: [], pendingDtcs: [], permanentDtcs: [] };
+const GOLF_PIDS = buildScenario(golf.id).supportedPids;
+/** `0917` payload after `49 17`: recent counters not available, lifetime 224,680 km / 13,480 L. */
+const OBFCM_224K = [
+  0x01, 0xff, 0xff, 0xff, 0xff, 0x00, 0x22, 0x48, 0x90, 0xff, 0xff, 0xff, 0xff, 0x00, 0x14, 0x91,
+  0xa0,
+];
+/** PID 7F data after `41 7F` with only total run time supported. */
+const pid7f = (seconds: number) => [
+  0x01,
+  (seconds >>> 24) & 0xff,
+  (seconds >>> 16) & 0xff,
+  (seconds >>> 8) & 0xff,
+  seconds & 0xff,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+];
+/** A car reporting its OBFCM lifetime distance and its engine hours over PID 7F. */
+const lifetimeCar = (obfcm: number[], runTimeS: number): Partial<SimScenario> => ({
+  obfcm,
+  supportedPids: [...GOLF_PIDS, '017F'],
+  pidBytes: { '017f': pid7f(runTimeS) },
+});
+const CAR_224K = lifetimeCar(OBFCM_224K, 5480 * 3600);
+const ODOMETER_WARN = /^warn: Odometer cross-check — /m;
+const rememberKm = (km: number | null) =>
+  useInspectionStore.getState().setDashboardKm(historyVehicleKey(activeCarStamp()), km);
+
+afterEach(() => rememberKm(null));
 
 describe('inspection agent tools', () => {
   it('reports the verdict, the score and every check as "status: label — detail"', async () => {
@@ -74,6 +123,7 @@ describe('inspection agent tools', () => {
     const r = await readInspection.run({}, ctx);
     expect(r.digest.split('\n')).toEqual([
       'Verdict: fail (score 40/100)',
+      'Lifetime: unavailable (missing: distance, runTime)',
       'fail: Check-engine light — MIL is ON — an emissions fault is currently stored.',
       'fail: Stored fault codes — 3 stored: P2183, P2015, P0121',
       'pass: Emissions readiness — All supported monitors complete.',
@@ -125,7 +175,68 @@ describe('inspection agent tools', () => {
     expect(sent).not.toContain('0902');
   });
 
-  it('is always offered and declares its label, cost and no arguments', () => {
+  it('reports the lifetime average speed and cross-checks the dashboard km it is given', async () => {
+    const r = await readInspection.run({ dashboard_km: 180000 }, (await ctxFor(CAR_224K)).ctx);
+    expect(r.digest.split('\n')[1]).toBe(
+      'Lifetime: 41 km/h (mixed) over 224,680 km / 5,480 h [obfcm + pid7f, experimental]',
+    );
+    expect(r.digest).toMatch(ODOMETER_WARN);
+    expect(r.digest).toContain("Dashboard 180000 km is lower than the engine ECU's 224680 km");
+  });
+
+  it('has no odometer cross-check without a dashboard km', async () => {
+    const r = await readInspection.run({}, (await ctxFor(CAR_224K)).ctx);
+    expect(r.digest).toContain('Lifetime: 41 km/h (mixed)');
+    expect(r.digest).not.toMatch(ODOMETER_WARN);
+  });
+
+  it('falls back to the dashboard km remembered for the active car', async () => {
+    rememberKm(180000);
+    const r = await readInspection.run({}, (await ctxFor(CAR_224K)).ctx);
+    expect(r.digest).toMatch(ODOMETER_WARN);
+  });
+
+  it('prefers the dashboard_km argument over the remembered km', async () => {
+    rememberKm(180000);
+    const r = await readInspection.run({ dashboard_km: 224000.4 }, (await ctxFor(CAR_224K)).ctx);
+    expect(r.digest).not.toMatch(ODOMETER_WARN);
+  });
+
+  it.each([['180000'], [-180000], [0], [Number.NaN], [Infinity], [0.4], [null]])(
+    'ignores a dashboard_km of %p as if it were not given',
+    async (km) => {
+      const none = await readInspection.run({ dashboard_km: km }, (await ctxFor(CAR_224K)).ctx);
+      expect(none.digest).not.toMatch(ODOMETER_WARN);
+      rememberKm(180000);
+      const stored = await readInspection.run({ dashboard_km: km }, (await ctxFor(CAR_224K)).ctx);
+      expect(stored.digest).toMatch(ODOMETER_WARN);
+    },
+  );
+
+  it('uses a dashboard km as the distance when the car reports only engine hours', async () => {
+    const car = { supportedPids: [...GOLF_PIDS, '017F'], pidBytes: { '017f': pid7f(5480 * 3600) } };
+    const r = await readInspection.run({ dashboard_km: 224680 }, (await ctxFor(car)).ctx);
+    expect(r.digest.split('\n')[1]).toBe(
+      'Lifetime: 41 km/h (mixed) over 224,680 km / 5,480 h [dashboard + pid7f]',
+    );
+  });
+
+  it('reports an implausible lifetime pair with sub-10 h to one decimal', async () => {
+    const golf8 = [0x01, 0, 0, 0x9a, 0xb1, 0, 0, 0x9b, 0x0d, 0, 0, 0x8b, 0xf9, 0, 0, 0x8d, 0x28];
+    const r = await readInspection.run({}, (await ctxFor(lifetimeCar(golf8, 7200))).ctx);
+    expect(r.digest.split('\n')[1]).toBe('Lifetime: implausible (3,969 km / 2.0 h)');
+  });
+
+  it('labels the since-clear figure partial and says what is missing', async () => {
+    const car = { supportedPids: [...GOLF_PIDS, '014E'], pidBytes: { '014e': [0x05, 0xdc] } };
+    const r = await readInspection.run({}, (await ctxFor(car)).ctx);
+    expect(r.digest.split('\n')[1]).toBe(
+      'Lifetime: partial 49 km/h (mixed) over 1,234 km / 25 h since codes were cleared ' +
+        '(missing: distance, runTime)',
+    );
+  });
+
+  it('is always offered and declares its label, cost and the dashboard_km argument', () => {
     expect(
       readInspection.available({
         profile: getVehicleProfile('passat-b55-19tdi'),
@@ -136,7 +247,12 @@ describe('inspection agent tools', () => {
     ).toBe(true);
     expect(readInspection.labelKey).toBe('inspection:agent.tool.read_inspection');
     expect(readInspection.costMs).toBe(6000);
-    expect(readInspection.args).toEqual({ type: 'object', properties: {} });
+    expect(readInspection.args.properties).toEqual({
+      dashboard_km: expect.objectContaining({ type: 'number', minimum: 1 }),
+    });
+    expect(readInspection.args.required).toBeUndefined();
+    expect(readInspection.description).toMatch(/lifetime average speed/);
+    expect(readInspection.description).toMatch(/dashboard_km/);
   });
 
   it('the used_car_check procedure runs read_inspection with no arguments', async () => {

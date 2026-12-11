@@ -47,7 +47,11 @@ So **many not-ready monitors + no stored codes + a tiny "distance since codes cl
 ## AI agent
 
 - AI agent: `read_inspection` — `agent/agentTools.ts` contributes the tool (through `runInspection`
-  on the read-only facade with the run's VIN; digest `Verdict: <verdict> (score N/100)` then one
+  on the read-only facade with the run's VIN and the dashboard km — the optional `dashboard_km`
+  argument, else the km typed on the Inspection screen for the active car; digest
+  `Verdict: <verdict> (score N/100)`, then
+  `Lifetime: <avg> km/h (<band>) over <km> km / <h> h [<distance src> + <run-time src>]` (or
+  `partial` / `implausible` / `unavailable` with what is missing), then one
   `<status>: <label> — <detail>` line per check, clamped with `… (N more)`; one finding
   `inspection:agent.finding.<verdict>` — pass `ok`, caution `info`, fail `warn` — with the score),
   the `used_car_check` procedure and the `used_car_check` skill to the
