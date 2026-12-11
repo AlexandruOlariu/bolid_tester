@@ -47,8 +47,16 @@ export const PID_REGISTRY: Record<string, PidDescriptor> = {
     (d) => ((d[0] * 256 + d[1]) * 2) / 65536,
   ),
   '0146': def('0146', 'Ambient air temp', '°C', 1, (d) => d[0] - 40),
+  '014E': def('014E', 'Time since DTCs cleared', 'min', 2, (d) => d[0] * 256 + d[1]),
   '015C': def('015C', 'Engine oil temp', '°C', 1, (d) => d[0] - 40),
   '015E': def('015E', 'Engine fuel rate', 'L/h', 2, (d) => (d[0] * 256 + d[1]) / 20),
+  '01A6': def(
+    '01A6',
+    'Odometer',
+    'km',
+    4,
+    (d) => (d[0] * 0x1000000 + d[1] * 0x10000 + d[2] * 0x100 + d[3]) / 10,
+  ),
 };
 
 /** Decode a PID's data bytes to a number, or null if unknown/short. */

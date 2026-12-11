@@ -118,8 +118,15 @@ lines), reassembled into a single frame.
 | 0133                | Barometric pressure               | A                                                      | kPa  |
 | 0142                | Control module voltage            | (256A+B)/1000                                          | V    |
 | 0146                | Ambient air temp                  | A−40                                                   | °C   |
+| 014E                | Time since DTCs cleared           | 256A+B                                                 | min  |
 | 015C                | Engine oil temp                   | A−40                                                   | °C   |
 | 015E                | Engine fuel rate                  | (256A+B)/20                                            | L/h  |
+| 017F                | Engine run time (lifetime)        | A bit0/1 = total/idle supported; B–E total, F–I idle   | s    |
+| 01A6                | Odometer                          | (A·2²⁴+B·2¹⁶+C·2⁸+D)/10                                | km   |
+
+`017F` is 13 data bytes: each run time is a uint32 big-endian (J–M = PTO). It is decoded by
+`decodePid7F` (`obd/engineRunTime.ts`), not the live-data registry; total unsupported (bit0 clear)
+⇒ no run time.
 
 Diesels typically expose fewer PIDs (often no MAF/lambda the same way; coolant, RPM, speed, IAT,
 MAP, load, run-time, voltage are usually present). The app **only** shows PIDs the ECU reports as

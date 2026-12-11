@@ -28,6 +28,7 @@ export * from './obd/multiPid';
 export * from './obd/liveKeys';
 export * from './obd/canMonitor';
 export * from './obd/captureBuffer';
+export * from './obd/engineRunTime';
 export * from './session/DiagnosticSession';
 export * from './analysis/alerts';
 export * from './analysis/performance';

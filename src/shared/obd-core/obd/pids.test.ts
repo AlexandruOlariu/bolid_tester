@@ -11,6 +11,8 @@ describe('PID decoders', () => {
     expect(decodePid('010E', [0x94])).toBe(10); // timing °
     expect(decodePid('0142', [0x36, 0xb0])).toBeCloseTo(14, 5); // voltage V
     expect(decodePid('0106', [0x80])).toBe(0); // fuel trim %
+    expect(decodePid('014E', [0x01, 0x86])).toBe(390); // time since DTCs cleared, min
+    expect(decodePid('01A6', [0x00, 0x22, 0x48, 0x90])).toBe(224680); // odometer km
   });
 
   it('returns null for unknown or short data', () => {
