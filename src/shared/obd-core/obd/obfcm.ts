@@ -1,8 +1,9 @@
 /** EU OBFCM (on-board fuel consumption monitoring) lifetime counters — Mode 09 InfoType 0x17
  *  (`0917`). Response `49 17`, a data-item count byte (`01`), then four uint32 big-endian:
  *  recent distance (÷10 km), lifetime distance (÷10 km), recent fuel (÷100 L), lifetime fuel
- *  (÷100 L). `FFFFFFFF` = not available. Layout from community captures, unverified against the
- *  SAE text — see docs/obd2-reference.md. */
+ *  (÷100 L). `FFFFFFFF` = not available. Layout per the SAE J1979-DA (2017-02) Annex G InfoType
+ *  table (ITID 0x17 rows), matching published raw + decoded captures; not yet confirmed on a real EU
+ *  car, so the values are experimental — see docs/obd2-reference.md. */
 
 import { readUint32BE } from '../../lib/bytes';
 

@@ -47,21 +47,21 @@ diesels from ~2010+). On the owner's own Golf Plus 2009 it will most likely repo
 
 ## Data sources (researched 2026-12-11)
 
-| Input | Source | Request | Notes |
-| --- | --- | --- | --- |
-| Lifetime distance | EU **OBFCM** counters | Mode 09 InfoType **0x17** (`0917`; VCDS "Type 17" is hex — the OBD-on-UDS alias is DID `F817`) | Mandatory for EU registrations from 2021-01-01 (Reg. 2018/1832 Annex XXII). Response `49 17 01` + 16 bytes: four big-endian uint32 — recent distance (÷10 km), **lifetime distance (÷10 km)**, recent fuel (÷100 L), **lifetime fuel (÷100 L)**. `FFFFFFFF` = not available. OBD-on-UDS fallback DID `22F817` (per one source — verify). Layout from community captures (github.com/Anush-aj/obfcm, forums.ross-tech.com thread 36805) — **unverified against the SAE text**. Resettable on ECU replacement / battery disconnect. |
-| Lifetime engine run time + idle time | Mode 09 InfoType **0x16** (`0916`, VCDS "Type 16", "Engine Run-Idle Time") | `0916` | Seen in VCDS on VAG cars, alongside OBFCM. **Byte layout not yet confirmed** — builder must establish it (SAE J1979-DA table or a published capture) before shipping; hypothesis: same shape as PID 7F (total run s, idle s, …). |
-| Lifetime engine run time + idle time | Mode 01 PID **0x7F** (`017F`) | `017F` | 13 bytes: A = support bits, B–E total run time (s), F–I idle run time (s), J–M PTO run time (s). Mandated by CARB for diesels MY2010+; optional elsewhere. |
-| Odometer | Mode 01 PID **0xA6** (`01A6`) | `01A6` | 4 bytes, ÷10 km. Only very recent cars. |
-| Odometer | **User input** — dashboard km | — | Optional field on the inspection screen. |
-| Partial window (fallback only) | PID **0x31** ÷ PID **0x4E** | `0131`, `014E` | Distance and engine time since DTCs were cleared. **Not lifetime** — see Fallback. |
+| Input                                | Source                                                                     | Request                                                                                        | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| ------------------------------------ | -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Lifetime distance                    | EU **OBFCM** counters                                                      | Mode 09 InfoType **0x17** (`0917`; VCDS "Type 17" is hex — the OBD-on-UDS alias is DID `F817`) | Mandatory for EU registrations from 2021-01-01 (Reg. 2018/1832 Annex XXII). Response `49 17 01` + 16 bytes: four big-endian uint32 — recent distance (÷10 km), **lifetime distance (÷10 km)**, recent fuel (÷100 L), **lifetime fuel (÷100 L)**. `FFFFFFFF` = not available. OBD-on-UDS fallback DID `22F817` (per one source — verify). Layout from community captures (github.com/Anush-aj/obfcm, forums.ross-tech.com thread 36805), later confirmed by the SAE J1979-DA Annex G ITID 0x17 rows; not yet confirmed on a real EU car. Resettable on ECU replacement / battery disconnect. |
+| Lifetime engine run time + idle time | Mode 09 InfoType **0x16** (`0916`, VCDS "Type 16", "Engine Run-Idle Time") | `0916`                                                                                         | Seen in VCDS on VAG cars, alongside OBFCM. Response `49 16 01` + 32 bytes: eight big-endian uint32 as Recent/Lifetime pairs — ignition counter, fuelled ignition cycles, **engine run time (s)**, **idle run time (s)** — per the SAE J1979-DA (2017-02) Annex G InfoType table (established while building, plan 37 Task 3). `FFFFFFFF` = not available. Lifetime values reset only on loss of KAM/NVRAM or ECU reprogramming.                                                                                                                                                             |
+| Lifetime engine run time + idle time | Mode 01 PID **0x7F** (`017F`)                                              | `017F`                                                                                         | 13 bytes: A = support bits, B–E total run time (s), F–I idle run time (s), J–M PTO run time (s). Mandated by CARB for diesels MY2010+; optional elsewhere.                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| Odometer                             | Mode 01 PID **0xA6** (`01A6`)                                              | `01A6`                                                                                         | 4 bytes, ÷10 km. Only very recent cars.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| Odometer                             | **User input** — dashboard km                                              | —                                                                                              | Optional field on the inspection screen.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| Partial window (fallback only)       | PID **0x31** ÷ PID **0x4E**                                                | `0131`, `014E`                                                                                 | Distance and engine time since DTCs were cleared. **Not lifetime** — see Fallback.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 
 Support is detected from the existing supported-PID bitmaps (Mode 01) and the Mode 09 support
 bitmap (`0900`), not by blind requests where avoidable.
 
 ## Approaches considered
 
-1. **Layered lifetime sources, in the inspection** *(chosen by the owner, 2026-12-11)* — try
+1. **Layered lifetime sources, in the inspection** _(chosen by the owner, 2026-12-11)_ — try
    OBFCM + Mode 09 run-time, then PID 7F + odometer, else honest "not available". Works on any car
    that exposes the counters; zero guessing.
 2. **Estimate when lifetime counters are missing** (IUPR / trip length → km/h) — rejected: a guessed
@@ -105,7 +105,7 @@ The result records **which source** fed each input, so the UI and agent can say 
 The check says plainly "this car does not report lifetime engine hours". If PIDs 31 and 4E are
 supported it **also** shows the partial figure, labelled unmistakably: "Partial — only since fault
 codes were last cleared (X km / Y h)". It never uses the mostly-city/long-distance wording for the
-partial figure unless the window is ≥ 1,000 km. *(Confirmed by the owner, 2026-12-11.)*
+partial figure unless the window is ≥ 1,000 km. _(Confirmed by the owner, 2026-12-11.)_
 
 ### Trust in the decoded layouts
 
@@ -117,6 +117,11 @@ the builder finds a published layout or capture** (SAE J1979-DA table, Ross-Tech
 capture with raw bytes); if none is found, its decoder stays behind a code switch, off by default,
 and run time comes from PID 7F only. Real-hardware confirmation is not required to ship (the
 owner's cars likely cannot answer these requests); fixtures from the published captures are.
+
+_Outcome (plan 37, Task 3):_ the SAE J1979-DA (2017-02) Annex G InfoType table was found. Its 0x16
+rows give the `0916` layout in the table above and its 0x17 rows confirm the OBFCM layout, so 0x16
+ships on (`MODE09_RUN_IDLE_ENABLED = true`). Both stay labelled experimental until confirmed on a
+real EU car.
 
 ### Reads (`DiagnosticSession` + read-only facade)
 

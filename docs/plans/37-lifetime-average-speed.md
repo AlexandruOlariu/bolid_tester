@@ -46,11 +46,13 @@ the `simFault` path (`settingsStore.ts` → `connectionService.ts:360-461` → `
 ### Task 1: Mode 01 PIDs `014E`, `01A6` and the PID 7F decoder
 
 **Files:**
+
 - Modify: `src/shared/obd-core/obd/pids.ts` (registry)
 - Create: `src/shared/obd-core/obd/engineRunTime.ts`, `src/shared/obd-core/obd/engineRunTime.test.ts`
 - Modify: `src/shared/obd-core/index.ts` (export), `docs/obd2-reference.md` (Mode 01 table)
 
 **Interfaces:**
+
 - Produces:
   - Registry: `'014E'` "Time since DTCs cleared", `'min'`, 2 bytes, `A*256+B`; `'01A6'` "Odometer", `'km'`, 4 bytes, `(A·2²⁴+B·2¹⁶+C·2⁸+D)/10`.
   - `export interface EngineRunTime { totalS: number; idleS: number | null; source: 'mode09' | 'pid7f' }`
@@ -70,10 +72,12 @@ the `simFault` path (`settingsStore.ts` → `connectionService.ts:360-461` → `
 ### Task 2: OBFCM decoder (Mode 09 `0917`)
 
 **Files:**
+
 - Create: `src/shared/obd-core/obd/obfcm.ts`, `src/shared/obd-core/obd/obfcm.test.ts`
 - Modify: `src/shared/obd-core/index.ts`, `docs/obd2-reference.md` (new "Mode 09 lifetime counters" section citing the spec's sources and the "unverified layout" note)
 
 **Interfaces:**
+
 - Produces:
   - `export interface ObfcmCounters { recentDistanceKm: number | null; lifetimeDistanceKm: number | null; recentFuelL: number | null; lifetimeFuelL: number | null }`
   - `export function decodeObfcm(bytes: number[]): ObfcmCounters | null` — `bytes` = full reassembled response starting `0x49 0x17`, then item index `0x01`, then 16 bytes: four uint32 BE — recent dist ÷10, lifetime dist ÷10, recent fuel ÷100, lifetime fuel ÷100. `0xFFFFFFFF` → `null` for that field. Returns `null` if header wrong or < 16 data bytes, or if all four fields are null.
@@ -91,24 +95,28 @@ the `simFault` path (`settingsStore.ts` → `connectionService.ts:360-461` → `
 ### Task 3: Mode 09 `0916` run/idle time — find the layout, or leave it switched off
 
 **Files:**
+
 - Modify: `src/shared/obd-core/obd/engineRunTime.ts` (+ test)
 - Modify: `docs/obd2-reference.md`
 
 **Interfaces:**
+
 - Produces: `export const MODE09_RUN_IDLE_ENABLED: boolean` and `export function decodeMode09RunIdle(bytes: number[]): EngineRunTime | null` (`bytes` from `0x49 0x16`; `source: 'mode09'`).
 
 - [ ] **Step 1: Research (time-box 1 h).** Look for the byte layout of Mode 09 InfoType `0x16` with raw bytes: SAE J1979-DA tables, `forums.ross-tech.com/index.php?threads/36805/` and links from it, github.com/Anush-aj/obfcm (`obfcm/layouts.py`, `captures/`), python-OBD / other open-source decoders. Accept only a source that shows **raw response bytes with their decoded values**.
 - [ ] **Step 2a (layout found):** write a failing test from that capture's bytes → expected seconds; implement `decodeMode09RunIdle`; set `MODE09_RUN_IDLE_ENABLED = true`; cite the source in the docstring and in `obd2-reference.md`. Run → PASS.
-- [ ] **Step 2b (not found):** export `MODE09_RUN_IDLE_ENABLED = false` and a `decodeMode09RunIdle` that returns `null`, with a docstring saying why; record "0916 layout unknown — capture needed" in this plan's *Deferred* section and the reference doc.
+- [ ] **Step 2b (not found):** export `MODE09_RUN_IDLE_ENABLED = false` and a `decodeMode09RunIdle` that returns `null`, with a docstring saying why; record "0916 layout unknown — capture needed" in this plan's _Deferred_ section and the reference doc.
 - [ ] **Step 3: Commit** `feat(obd): Mode 09 0916 run/idle time` (or `chore(obd): 0916 left off — no published layout`)
 
 ### Task 4: Session reads + read-only facade + simulator scenario fields
 
 **Files:**
+
 - Modify: `src/shared/obd-core/session/DiagnosticSession.ts`, `src/shared/obd-core/agent/readOnlySession.ts`, `src/shared/obd-core/transport/MockTransport.ts`
 - Test: `src/shared/obd-core/session/DiagnosticSession.test.ts` (or the existing session test file), `src/shared/obd-core/agent/readOnlySession.test.ts`
 
 **Interfaces:**
+
 - Consumes: `decodeObfcm`, `decodePid7F`, `decodeMode09RunIdle`, `MODE09_RUN_IDLE_ENABLED`.
 - Produces:
   - `DiagnosticSession.readObfcm(): Promise<ObfcmCounters | null>` — `0917`; notice / short → null. (No `22F817` fallback in this plan.)
@@ -128,36 +136,66 @@ the `simFault` path (`settingsStore.ts` → `connectionService.ts:360-461` → `
 ### Task 5: Pure lifetime-usage analysis
 
 **Files:**
+
 - Create: `src/shared/obd-core/analysis/lifetimeUsage.ts`, `src/shared/obd-core/analysis/lifetimeUsage.test.ts`
 - Modify: `src/shared/obd-core/index.ts`
 
 **Interfaces:**
+
 - Consumes: `ObfcmCounters`, `EngineRunTime`.
 - Produces:
+
 ```ts
 export type UsageBand = 'city' | 'mixed' | 'highway';
 export type DistanceSource = 'obfcm' | 'odometer-pid' | 'dashboard';
 export interface LifetimeUsageInput {
   obfcm: ObfcmCounters | null;
   runTime: EngineRunTime | null;
-  odometerKm: number | null;        // 01A6
-  dashboardKm: number | null;       // typed by the user
-  sinceClearKm: number | null;      // 0131
-  sinceClearMin: number | null;     // 014E
+  odometerKm: number | null; // 01A6
+  dashboardKm: number | null; // typed by the user
+  sinceClearKm: number | null; // 0131
+  sinceClearMin: number | null; // 014E
 }
 export type LifetimeUsage =
-  | { kind: 'lifetime'; avgSpeedKmh: number; band: UsageBand; distanceKm: number; distanceSource: DistanceSource;
-      runTimeH: number; runTimeSource: 'mode09' | 'pid7f'; idleSharePct: number | null;
-      lifetimeL100km: number | null; experimental: boolean;
-      rollback: { ecuKm: number; dashboardKm: number } | null; lowAverage: boolean }
+  | {
+      kind: 'lifetime';
+      avgSpeedKmh: number;
+      band: UsageBand;
+      distanceKm: number;
+      distanceSource: DistanceSource;
+      runTimeH: number;
+      runTimeSource: 'mode09' | 'pid7f';
+      idleSharePct: number | null;
+      lifetimeL100km: number | null;
+      experimental: boolean;
+      rollback: { ecuKm: number; dashboardKm: number } | null;
+      lowAverage: boolean;
+    }
   | { kind: 'implausible'; distanceKm: number; runTimeH: number; avgSpeedKmh: number | null }
-  | { kind: 'partial'; avgSpeedKmh: number; band: UsageBand | null; distanceKm: number; runTimeH: number }
+  | {
+      kind: 'partial';
+      avgSpeedKmh: number;
+      band: UsageBand | null;
+      distanceKm: number;
+      runTimeH: number;
+    }
   | { kind: 'unavailable' };
-export const LIFETIME_LIMITS: { maxKmh: 130; minKmh: 5; minKm: 100; minH: 1; cityBelow: 30; highwayAbove: 60;
-  lowAverageBelow: 15; rollbackMinKm: 1000; rollbackPct: 2; partialBandMinKm: 1000 };
+export const LIFETIME_LIMITS: {
+  maxKmh: 130;
+  minKmh: 5;
+  minKm: 100;
+  minH: 1;
+  cityBelow: 30;
+  highwayAbove: 60;
+  lowAverageBelow: 15;
+  rollbackMinKm: 1000;
+  rollbackPct: 2;
+  partialBandMinKm: 1000;
+};
 export function assessLifetimeUsage(i: LifetimeUsageInput): LifetimeUsage;
 ```
-  Order: distance = OBFCM lifetime → `odometerKm` → `dashboardKm`; run time = `runTime`. `experimental` = OBFCM distance or `mode09` run time used. `lifetimeL100km` only when OBFCM gives both lifetime fuel and distance. `rollback` computed whenever `dashboardKm` and a car distance (OBFCM or A6) both exist, independent of which feeds the average. No lifetime pair → partial when `sinceClearKm` and `sinceClearMin > 0` exist, else `unavailable`.
+
+Order: distance = OBFCM lifetime → `odometerKm` → `dashboardKm`; run time = `runTime`. `experimental` = OBFCM distance or `mode09` run time used. `lifetimeL100km` only when OBFCM gives both lifetime fuel and distance. `rollback` computed whenever `dashboardKm` and a car distance (OBFCM or A6) both exist, independent of which feeds the average. No lifetime pair → partial when `sinceClearKm` and `sinceClearMin > 0` exist, else `unavailable`.
 
 - [ ] **Step 1: Failing tests** (one `it` each):
   - OBFCM 224,680 km + pid7f 5,480 h (19,728,000 s, idle 4,537,440 s) → `lifetime`, avg ≈ 41.0, band `mixed`, idle ≈ 23 %, `experimental: true`, source `obfcm`.
@@ -179,9 +217,11 @@ export function assessLifetimeUsage(i: LifetimeUsageInput): LifetimeUsage;
 ### Task 6: Inspection integration (core assessment + runner)
 
 **Files:**
+
 - Modify: `src/shared/obd-core/analysis/inspection.ts` (+ its test), `src/features/inspection/api/runInspection.ts` (+ `runInspection.test.ts`)
 
 **Interfaces:**
+
 - Consumes: `assessLifetimeUsage`, `readObfcm`, `readEngineRunTime`.
 - Produces:
   - `InspectionInput.lifetime?: LifetimeUsage | null`; `InspectionReport.lifetime: LifetimeUsage | null`.
@@ -200,11 +240,13 @@ export function assessLifetimeUsage(i: LifetimeUsageInput): LifetimeUsage;
 ### Task 7: Screen, store, i18n
 
 **Files:**
+
 - Modify: `src/features/inspection/model/inspectionStore.ts`, `hooks/useInspection.ts`, `ui/InspectionScreen.tsx`
 - Create: `src/features/inspection/ui/LifetimeUsageCard.tsx`, `src/features/inspection/model/parseKm.ts` (+ `parseKm.test.ts`)
 - Modify: `src/shared/i18n/locales/{en,ro}/inspection.json`
 
 **Interfaces:**
+
 - Produces:
   - `parseKm(text: string): number | null` — strips spaces, `.`, `,`; digits only; `null` for empty / non-numeric / 0.
   - Store: `dashboardKm: Record<string, number>` keyed by `historyVehicleKey(activeCarStamp())` (VIN when known, so two cars on one profile do not share a km), `setDashboardKm(carKey: string, km: number | null)`; not persisted (store already in-memory).
@@ -213,15 +255,17 @@ export function assessLifetimeUsage(i: LifetimeUsageInput): LifetimeUsage;
   - i18n keys under `inspection.lifetime.*`: `title`, `dashboardKm`, `dashboardKmHint`, `inputs` (`{{km}} km · {{h}} engine h`), `idle`, `l100km`, `band.city|mixed|highway`, `source.obfcm|odometer-pid|dashboard`, `runSource.mode09|pid7f`, `experimental`, `partial`, `implausible`, `unavailable`. Romanian e.g. `band.city` "Preponderent oraș", `mixed` "Utilizare mixtă", `highway` "Preponderent drum lung", `unavailable` "Mașina nu raportează orele de funcționare ale motorului".
 
 - [ ] **Step 1: Failing tests:** `parseKm('224.680')` → 224680; `'224 680'` → 224680; `'224,680'` → 224680; `''` → null; `'abc'` → null; `'0'` → null. A UI test (`ui` project) rendering `LifetimeUsageCard` with a `lifetime` usage shows "41 km/h" and the band text; with `unavailable` shows the unavailable text.
-- [ ] **Step 2:** run → FAIL. **Step 3:** implement (numeric input above *Run inspection*, card above the checks list). **Step 4:** `npm run test:ui` → PASS.
+- [ ] **Step 2:** run → FAIL. **Step 3:** implement (numeric input above _Run inspection_, card above the checks list). **Step 4:** `npm run test:ui` → PASS.
 - [ ] **Step 5: Commit** `feat(inspection): lifetime average speed card and dashboard km input`
 
 ### Task 8: AI agent
 
 **Files:**
+
 - Modify: `src/features/inspection/agent/agentTools.ts` (+ test), `agent/used_car_check.skill.json`
 
 **Interfaces:**
+
 - `read_inspection` args: `{ dashboard_km?: number }`; uses it, else the store's remembered km for the active car, else null. Digest gains a line `Lifetime: <avg> km/h (<band>) over <km> km / <h> h [<source>]` (or `partial` / `implausible` / `unavailable`) before the checks. Tool description mentions the lifetime average speed and that the user's dashboard km can be passed. Skill text: ask for the dashboard km when the car reports engine hours and none was given.
 
 - [ ] **Step 1: Failing test:** the tool run with `{ dashboard_km: 180000 }` on an OBFCM+7F scenario → digest contains `Lifetime:` and an `odometer` warn line; without the arg and no stored value → no `odometer` line.
@@ -231,9 +275,11 @@ export function assessLifetimeUsage(i: LifetimeUsageInput): LifetimeUsage;
 ### Task 9: Simulator preset + developer toggle
 
 **Files:**
+
 - Modify: `src/shared/obd-core/transport/scenarios.ts`, `src/shared/state/settingsStore.ts`, `src/shared/connection/connectionService.ts`, `src/features/settings/ui/DeveloperSettingsScreen.tsx`, `src/shared/i18n/locales/{en,ro}/settings.json`, `docs/simulator.md`
 
 **Interfaces:**
+
 - `export function lifetimeCountersPreset(): Pick<SimScenario, 'obfcm' | 'pidBytes'> & { extraSupportedPids: string[] }` — OBFCM 224,680 km / 13,480.8 L, `017F` 5,480 h total / 1,260 h idle, `014E` 23,400 min (`0131` from SIM_PID_BYTES as today); `extraSupportedPids: ['014E', '017F']` (no `01A6` — an EU 2021 car is not required to report it).
 - Settings: `simLifetimeCounters: boolean`, `setSimLifetimeCounters(b)` — runtime only, like `simFault`. `connectionService` merges the preset (and appends `extraSupportedPids`) when true.
 - Developer screen: a switch "Lifetime counters (2021+ EU car)" under the scripted-fault section, help text "Applied on the next simulator connect".
@@ -245,6 +291,7 @@ export function assessLifetimeUsage(i: LifetimeUsageInput): LifetimeUsage;
 ### Task 10: Docs, graph, finish gate
 
 **Files:**
+
 - Modify: `docs/features/used-car-inspection.md` (new section "Lifetime average speed": sources in order, plausibility, bands, flags, partial fallback, experimental label; Acceptance lines), `docs/plans/README.md` (index row for plan 37), `.claude/skills/bolid-context/graph/curated.json` **and** `.agents/skills/bolid-context/graph/curated.json` (concept `lifetime-average-speed` linking `core:analysis/lifetimeUsage`, `core:obd/obfcm`, `core:obd/engineRunTime`, `feature:inspection`).
 
 - [ ] **Step 1:** write the docs.
@@ -254,5 +301,5 @@ export function assessLifetimeUsage(i: LifetimeUsageInput): LifetimeUsage;
 ## Deferred until an on-car session
 
 - **Confirm `0917` / `017F` / `0916` on a real 2021+ EU car** (any VAG with VCDS): connect the app, run the inspection, and in parallel read VCDS `[33-OBD] Mode 9 Type 16/17`; compare numbers. Save the raw response bytes as fixtures in `obfcm.test.ts` / `engineRunTime.test.ts` and drop the "unverified" note.
-- **`0916` layout** if Task 3 ended in 2b: capture the raw response with the Bus Sniffer while VCDS reads Type 16, then implement `decodeMode09RunIdle` and flip `MODE09_RUN_IDLE_ENABLED`.
-- **Owner's Golf Plus 2009:** check in *Vehicle info* whether `014E` / `017F` appear in the supported-PID list; record the result in `docs/vehicles/golf-plus-2009-20tdi.md`.
+- ~~**`0916` layout** if Task 3 ended in 2b: capture the raw response with the Bus Sniffer while VCDS reads Type 16, then implement `decodeMode09RunIdle` and flip `MODE09_RUN_IDLE_ENABLED`.~~ **Resolved without the car:** Task 3 ended in 2a — the layout comes from the SAE J1979-DA (2017-02) Annex G InfoType table (ITID 0x16 rows), so `decodeMode09RunIdle` is implemented and `MODE09_RUN_IDLE_ENABLED` is `true` ([OBD2 reference](../obd2-reference.md#mode-09-lifetime-counters)). Confirming it on a real car stays in the first item.
+- **Owner's Golf Plus 2009:** check in _Vehicle info_ whether `014E` / `017F` appear in the supported-PID list; record the result in `docs/vehicles/golf-plus-2009-20tdi.md`.

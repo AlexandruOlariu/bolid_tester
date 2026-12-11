@@ -180,6 +180,11 @@ How it works (`src/shared/telemetry/`, [architecture → Telemetry](../architect
     rejected); codes are uppercased, invalid ones ignored, duplicates dropped (`parseDtcList` in
     `settingsStore.ts`). The injected set is read
     when the simulator connects, so reconnect to apply a change.
+  - **Lifetime counters (2021+ EU car)** (simulator only, plan 37) — a switch under the scripted
+    fault (`simLifetimeCounters`, off by default, runtime only, never persisted): the next simulator
+    connect answers OBFCM `0917`, `0916` run / idle time and `014E`, so the used-car inspection's
+    [lifetime average speed](./used-car-inspection.md#lifetime-average-speed) renders without a car
+    ([simulator](../simulator.md#lifetime-counters-plan-37)).
   - **Simulator test controls** (simulator only) — two test controls for the link-robustness paths
     (plan 12): **Simulate a link drop** (enabled while connected; calls
     `connectionService.__sim.simulateDrop()` → `MockTransport.simulateDisconnect()`, so

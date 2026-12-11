@@ -579,6 +579,34 @@
     ],
     "type": "concept"
   },
+  "concept:lifetime-average-speed": {
+    "path": null,
+    "summary": "Plan 37: the used-car inspection's lifetime average speed = lifetime distance / lifetime engine run time (city < 30 / mixed / highway > 60 km/h). Dis\u2026",
+    "tokens": [
+      "014e",
+      "017f",
+      "01a6",
+      "0916",
+      "0917",
+      "average",
+      "avg",
+      "city",
+      "dashboard",
+      "engine",
+      "highway",
+      "hours",
+      "idle",
+      "kmh",
+      "lifetime",
+      "mileage",
+      "obfcm",
+      "odometer",
+      "rollback",
+      "runtime",
+      "speed"
+    ],
+    "type": "concept"
+  },
   "concept:live-data-charts": {
     "path": null,
     "summary": "Live telemetry: poll Mode 01 PIDs, ring-buffer samples (chartBuffer) and render gauges/charts. The hot path for live-data and live-charts.",
@@ -1406,6 +1434,19 @@
     ],
     "type": "core"
   },
+  "core:analysis/lifetimeUsage": {
+    "path": "src/shared/obd-core/analysis/lifetimeUsage.ts",
+    "summary": "Pure lifetime average-speed assessment for the used-car inspection.",
+    "tests": [
+      "src/shared/obd-core/analysis/lifetimeUsage.test.ts"
+    ],
+    "tokens": [
+      "analysis",
+      "lifetime",
+      "usage"
+    ],
+    "type": "core"
+  },
   "core:analysis/maintenance": {
     "path": "src/shared/obd-core/analysis/maintenance.ts",
     "summary": "Pure maintenance-logbook math: service items, log entries, and \"what's due\" computation from an odometer + dates.",
@@ -1815,6 +1856,19 @@
     ],
     "type": "core"
   },
+  "core:obd/engineRunTime": {
+    "path": "src/shared/obd-core/obd/engineRunTime.ts",
+    "summary": "Lifetime engine run time, from Mode 01 PID 7F or Mode 09 InfoType 0x16.",
+    "tests": [
+      "src/shared/obd-core/obd/engineRunTime.test.ts"
+    ],
+    "tokens": [
+      "engine",
+      "run",
+      "time"
+    ],
+    "type": "core"
+  },
   "core:obd/iupr": {
     "path": "src/shared/obd-core/obd/iupr.ts",
     "summary": "IUPR \u2014 In-Use Performance Ratios (Mode 09 PID 08 spark / PID 0B compression).",
@@ -1871,6 +1925,17 @@
     "tokens": [
       "multi",
       "pid"
+    ],
+    "type": "core"
+  },
+  "core:obd/obfcm": {
+    "path": "src/shared/obd-core/obd/obfcm.ts",
+    "summary": "EU OBFCM (on-board fuel consumption monitoring) lifetime counters \u2014 Mode 09 InfoType 0x17 (`0917`).",
+    "tests": [
+      "src/shared/obd-core/obd/obfcm.test.ts"
+    ],
+    "tokens": [
+      "obfcm"
     ],
     "type": "core"
   },
@@ -3408,6 +3473,23 @@
     ],
     "type": "doc"
   },
+  "doc:plans/37-lifetime-average-speed": {
+    "path": "docs/plans/37-lifetime-average-speed.md",
+    "summary": "Plan 37 \u2014 Lifetime average speed (used-car inspection) Implementation Plan",
+    "tokens": [
+      "37",
+      "average",
+      "car",
+      "implementation",
+      "inspection",
+      "lifetime",
+      "plan",
+      "plans",
+      "speed",
+      "used"
+    ],
+    "type": "doc"
+  },
   "doc:plans/README": {
     "path": "docs/plans/README.md",
     "summary": "Implementation plans \u2014 handoff guide",
@@ -3476,6 +3558,22 @@
       "diagnose",
       "diagnostic",
       "specs",
+      "superpowers"
+    ],
+    "type": "doc"
+  },
+  "doc:superpowers/specs/2026-12-11-lifetime-average-speed-design": {
+    "path": "docs/superpowers/specs/2026-12-11-lifetime-average-speed-design.md",
+    "summary": "Lifetime average speed \u2014 design (2026-12-11)",
+    "tokens": [
+      "11",
+      "12",
+      "2026",
+      "average",
+      "design",
+      "lifetime",
+      "specs",
+      "speed",
       "superpowers"
     ],
     "type": "doc"
@@ -3857,7 +3955,10 @@
     "summary": "Inspection feature (screen + hooks + model).",
     "tests": [
       "src/features/inspection/agent/agentTools.test.ts",
-      "src/features/inspection/api/runInspection.test.ts"
+      "src/features/inspection/api/runInspection.test.ts",
+      "src/features/inspection/model/parseKm.test.ts",
+      "src/features/inspection/ui/InspectionScreen.test.tsx",
+      "src/features/inspection/ui/LifetimeUsageCard.test.tsx"
     ],
     "tokens": [
       "inspection"
@@ -4150,6 +4251,9 @@
   "lib:bytes": {
     "path": "src/shared/lib/bytes.ts",
     "summary": "ASCII <-> byte helpers used to move text over the (byte-oriented) transport.",
+    "tests": [
+      "src/shared/lib/bytes.test.ts"
+    ],
     "tokens": [
       "bytes"
     ],

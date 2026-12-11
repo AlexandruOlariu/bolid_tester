@@ -655,6 +655,41 @@
     "relates"
   ],
   [
+    "concept:lifetime-average-speed",
+    "concept:used-car-inspection",
+    "relates"
+  ],
+  [
+    "concept:lifetime-average-speed",
+    "core:analysis/lifetimeUsage",
+    "relates"
+  ],
+  [
+    "concept:lifetime-average-speed",
+    "core:obd/engineRunTime",
+    "relates"
+  ],
+  [
+    "concept:lifetime-average-speed",
+    "core:obd/obfcm",
+    "relates"
+  ],
+  [
+    "concept:lifetime-average-speed",
+    "doc:features/used-car-inspection",
+    "relates"
+  ],
+  [
+    "concept:lifetime-average-speed",
+    "doc:superpowers/specs/2026-12-11-lifetime-average-speed-design",
+    "relates"
+  ],
+  [
+    "concept:lifetime-average-speed",
+    "feature:inspection",
+    "relates"
+  ],
+  [
     "concept:live-data-charts",
     "core:analysis/chartBuffer",
     "relates"
@@ -1691,6 +1726,11 @@
   ],
   [
     "core:agent/readOnlySession",
+    "core:obd/engineRunTime",
+    "imports"
+  ],
+  [
+    "core:agent/readOnlySession",
     "core:obd/iupr",
     "imports"
   ],
@@ -1702,6 +1742,11 @@
   [
     "core:agent/readOnlySession",
     "core:obd/mode06",
+    "imports"
+  ],
+  [
+    "core:agent/readOnlySession",
+    "core:obd/obfcm",
     "imports"
   ],
   [
@@ -1936,6 +1981,11 @@
   ],
   [
     "core:analysis/inspection",
+    "core:analysis/lifetimeUsage",
+    "imports"
+  ],
+  [
+    "core:analysis/inspection",
     "core:obd/dtc",
     "imports"
   ],
@@ -1950,8 +2000,23 @@
     "imports"
   ],
   [
-    "core:analysis/inspection",
-    "doc:features/used-car-inspection",
+    "core:analysis/lifetimeUsage",
+    "core:obd/engineRunTime",
+    "imports"
+  ],
+  [
+    "core:analysis/lifetimeUsage",
+    "core:obd/obfcm",
+    "imports"
+  ],
+  [
+    "core:analysis/lifetimeUsage",
+    "doc:plans/37-lifetime-average-speed",
+    "named"
+  ],
+  [
+    "core:analysis/lifetimeUsage",
+    "doc:superpowers/specs/2026-12-11-lifetime-average-speed-design",
     "named"
   ],
   [
@@ -2180,6 +2245,21 @@
     "imports"
   ],
   [
+    "core:obd/engineRunTime",
+    "doc:features/engine-host",
+    "named"
+  ],
+  [
+    "core:obd/engineRunTime",
+    "doc:plans/01-production-first-run",
+    "named"
+  ],
+  [
+    "core:obd/engineRunTime",
+    "lib:bytes",
+    "imports"
+  ],
+  [
     "core:obd/liveKeys",
     "core:obd/pids",
     "imports"
@@ -2220,9 +2300,19 @@
     "imports"
   ],
   [
+    "core:obd/obfcm",
+    "lib:bytes",
+    "imports"
+  ],
+  [
     "core:obd/pids",
     "doc:features/extended-pids",
     "named"
+  ],
+  [
+    "core:obd/pids",
+    "lib:bytes",
+    "imports"
   ],
   [
     "core:obd/supportedPids",
@@ -2297,6 +2387,11 @@
   [
     "core:public-api",
     "core:analysis/inspection",
+    "imports"
+  ],
+  [
+    "core:public-api",
+    "core:analysis/lifetimeUsage",
     "imports"
   ],
   [
@@ -2401,6 +2496,11 @@
   ],
   [
     "core:public-api",
+    "core:obd/engineRunTime",
+    "imports"
+  ],
+  [
+    "core:public-api",
     "core:obd/iupr",
     "imports"
   ],
@@ -2422,6 +2522,11 @@
   [
     "core:public-api",
     "core:obd/multiPid",
+    "imports"
+  ],
+  [
+    "core:public-api",
+    "core:obd/obfcm",
     "imports"
   ],
   [
@@ -2556,6 +2661,11 @@
   ],
   [
     "core:session/DiagnosticSession",
+    "core:obd/engineRunTime",
+    "imports"
+  ],
+  [
+    "core:session/DiagnosticSession",
     "core:obd/iupr",
     "imports"
   ],
@@ -2572,6 +2682,11 @@
   [
     "core:session/DiagnosticSession",
     "core:obd/multiPid",
+    "imports"
+  ],
+  [
+    "core:session/DiagnosticSession",
+    "core:obd/obfcm",
     "imports"
   ],
   [
@@ -4001,6 +4116,11 @@
   ],
   [
     "feature:engine-host",
+    "core:obd/engineRunTime",
+    "named"
+  ],
+  [
+    "feature:engine-host",
     "core:obd/liveKeys",
     "imports"
   ],
@@ -4556,13 +4676,18 @@
   ],
   [
     "feature:inspection",
+    "core:analysis/lifetimeUsage",
+    "imports"
+  ],
+  [
+    "feature:inspection",
     "core:obd/vinDecode",
     "imports"
   ],
   [
     "feature:inspection",
-    "doc:features/used-car-inspection",
-    "named"
+    "lib:format",
+    "imports"
   ],
   [
     "feature:inspection",
@@ -6366,16 +6491,6 @@
   ],
   [
     "screen:inspection",
-    "core:analysis/inspection",
-    "named"
-  ],
-  [
-    "screen:inspection",
-    "doc:features/used-car-inspection",
-    "named"
-  ],
-  [
-    "screen:inspection",
     "feature:inspection",
     "serves"
   ],
@@ -7382,16 +7497,6 @@
   [
     "vehicle:faultGuides",
     "doc:features/fault-codes",
-    "named"
-  ],
-  [
-    "vehicle:fiat-punto-2008-12",
-    "doc:improvement-plan-2026-07",
-    "named"
-  ],
-  [
-    "vehicle:fiat-punto-2008-12",
-    "doc:plans/12-ble-robustness",
     "named"
   ],
   [

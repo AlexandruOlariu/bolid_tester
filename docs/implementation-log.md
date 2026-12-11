@@ -5,6 +5,50 @@ other docs; this file is the "what we did" history.)
 
 ---
 
+## Lifetime average speed in the used-car inspection (plan 37) (2026-12-11)
+
+- **Why:** a buyer of a used car — especially a diesel — wants to know whether it was driven mostly
+  in town or mostly on long trips, as one number: the average speed over the car's whole life
+  (lifetime distance ÷ lifetime engine run time). Standard OBD2 has no such value, so the
+  inspection finds both inputs from what the car exposes and never estimates
+  ([spec](./superpowers/specs/2026-12-11-lifetime-average-speed-design.md),
+  [plan 37](./plans/37-lifetime-average-speed.md)).
+- **Decoders and reads:** Mode 01 PIDs `014E` (run time since codes cleared) and `01A6` (odometer)
+  in the registry; `decodePid7F` (PID 7F lifetime run / idle time), `decodeObfcm` (EU OBFCM, Mode
+  09 `0917`: recent / lifetime distance and fuel) and `decodeMode09RunIdle` (Mode 09 `0916`:
+  Recent/Lifetime ignition counters, run time, idle time). `FFFFFFFF`, truncated or wrong-header
+  answers decode to not available. The `0916` layout comes from the SAE J1979-DA (2017-02) Annex G
+  InfoType table (whose `0x17` rows also confirm the OBFCM layout), so `MODE09_RUN_IDLE_ENABLED`
+  is on. `DiagnosticSession.readObfcm()` and `readEngineRunTime()` (`0916`, then `017F`), both on
+  the agent's read-only facade; `017F` and `014E` are sent only when the supported-PID list allows,
+  `0917`, `0916` and `01A6` directly.
+- **Assessment:** `obd-core/analysis/lifetimeUsage.ts` — distance OBFCM → A6 → dashboard km, run
+  time `0916` → `017F`; `LIFETIME_LIMITS` refuse > 130 km/h, < 100 km, < 1 h, and < 5 km/h only for
+  a car-reported distance; bands < 30 / 30–60 / > 60 km/h; idle share; lifetime L/100 km from OBFCM
+  only; odometer rollback (dashboard lower than the car's distance by more than max(1,000 km, 2 %))
+  on every outcome; low-average flag (< 15 km/h on dashboard km); without a lifetime pair a partial
+  `0131` ÷ `014E` figure (band only from 1,000 km) or `unavailable` with what is `missing`.
+  `assessInspection` adds the `info` `avg-speed` check and the `warn` `odometer` / `low-average`
+  checks (never `fail`) and carries `report.lifetime`.
+- **Screen:** an optional **Dashboard km** field (spaces / dots / commas as thousands separators,
+  `parseKm`), remembered per car in memory, and the `LifetimeUsageCard` above the checks (figure,
+  inputs, band, sources, **Experimental** tag for Mode 09 values; partial / implausible / not
+  available variants), `en` + `ro`.
+- **AI agent:** `read_inspection` takes an optional `dashboard_km` (else the km remembered for the
+  active car) and adds a `Lifetime: …` line to the digest; the `used_car_check` skill asks for the
+  dashboard km when the car reports engine hours but not its distance.
+- **Simulator:** `SimScenario.obfcm` / `runIdle` / `pidBytes`; `lifetimeCountersPreset()` /
+  `withLifetimeCounters()` model a 2021+ EU car (OBFCM + `0916` + `014E`, ≈ 41 km/h); Settings →
+  Developer & simulator → **Lifetime counters (2021+ EU car)**, runtime only
+  ([simulator](./simulator.md#lifetime-counters-plan-37)).
+- **Docs:** [used-car inspection](./features/used-car-inspection.md#lifetime-average-speed),
+  [OBD2 reference](./obd2-reference.md#mode-09-lifetime-counters), simulator, the plans index, the
+  roadmap row; context-graph concept `lifetime-average-speed`.
+- **Open (on-car):** confirm `0917` / `0916` / `017F` on a real 2021+ EU car against VCDS
+  `[33-OBD] Mode 9 Type 16/17` and save the raw bytes as fixtures (then drop the experimental
+  note); on the owner's Golf Plus 2009, check whether `014E` / `017F` are in the supported-PID list
+  and record it in its vehicle doc.
+
 ## Code practices: enforced formatting, stricter lint, layering (plan 36) (2026-12-01)
 
 - **Why:** a best-practices review found the code disciplined and CI green, but the conventions

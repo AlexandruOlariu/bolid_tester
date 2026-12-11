@@ -113,6 +113,12 @@ New registry cars, written from what the owner can prove about them (see
 | --- | -------------------------------------------------------------------------------------- | ---------- | --------------------- |
 | 36  | [Code practices: enforced formatting, stricter lint, layering](./36-code-practices.md) | —          | —                     |
 
+### Used-car inspection
+
+| #   | Plan                                                                                  | Depends on | Deferred / owner part                                                                     |
+| --- | ------------------------------------------------------------------------------------- | ---------- | ----------------------------------------------------------------------------------------- |
+| 37  | [Lifetime average speed (lifetime km ÷ engine hours)](./37-lifetime-average-speed.md) | —          | Confirm `0917` / `0916` / `017F` on a real 2021+ EU car; `014E` / `017F` on the Golf Plus |
+
 ## Repo rules the plans assume
 
 - **Docs first.** Specs live in `docs/features/<slug>.md` and map 1:1 to `src/features/<slug>`
