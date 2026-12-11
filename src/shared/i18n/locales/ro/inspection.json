@@ -4,6 +4,8 @@
   "subtitle": "Verifică ECU-ul motorului/emisiilor — nu este o verificare mecanică.",
   "running": "Se rulează…",
   "run": "Rulează verificarea",
+  "dashboardKm": "Km de pe bord (opțional)",
+  "dashboardKmHint": "Kilometrajul afișat la bord. Folosit când mașina nu-și raportează distanța și pentru a o verifica.",
   "verdict": {
     "pass": "TRECUT",
     "caution": "ATENȚIE",
@@ -26,6 +28,35 @@
         "title": "Verificarea second-hand a picat ({{score}}/100)",
         "detail": "Martorul de motor este aprins sau există coduri de eroare memorate / permanente: un defect actual trebuie diagnosticat înainte de cumpărare sau vânzare."
       }
+    }
+  },
+  "lifetime": {
+    "title": "Viteza medie pe viață",
+    "inputs": "{{km}} km · {{h}} ore motor",
+    "idle": "ralanti {{pct}} %",
+    "l100km": "{{value}} L/100 km pe viață",
+    "band": {
+      "city": "Preponderent oraș",
+      "mixed": "Utilizare mixtă",
+      "highway": "Preponderent drum lung"
+    },
+    "source": {
+      "obfcm": "distanța OBFCM (Mode 09)",
+      "odometer-pid": "kilometrajul (PID A6)",
+      "dashboard": "km de pe bord introduși de tine"
+    },
+    "runSource": {
+      "mode09": "orele de funcționare ale motorului (Mode 09)",
+      "pid7f": "orele de funcționare ale motorului (PID 7F)"
+    },
+    "sourceLine": "Sursă: {{distance}} + {{runTime}}",
+    "experimental": "Experimental",
+    "partial": "Parțial — doar de la ultima ștergere a codurilor de eroare, nu pe toată viața mașinii",
+    "implausible": "Mașina raportează o pereche distanță / ore de funcționare neplauzibilă — nu se afișează media",
+    "unavailable": "Mașina nu raportează orele de funcționare ale motorului",
+    "missing": {
+      "distance": "Mașina nu raportează kilometrajul pe viață — introdu km de pe bord",
+      "runTime": "Mașina nu raportează orele de funcționare ale motorului"
     }
   }
 }

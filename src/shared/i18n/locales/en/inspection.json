@@ -4,6 +4,8 @@
   "subtitle": "Screens the engine/emissions ECU — not a mechanical check.",
   "running": "Running…",
   "run": "Run inspection",
+  "dashboardKm": "Dashboard km (optional)",
+  "dashboardKmHint": "The odometer reading on the instrument cluster. Used when the car does not report its own distance, and to cross-check it.",
   "verdict": {
     "pass": "PASS",
     "caution": "CAUTION",
@@ -26,6 +28,35 @@
         "title": "Used-car check failed ({{score}}/100)",
         "detail": "The check-engine light is on or stored / permanent fault codes are present: a current fault needs a diagnosis before you buy or sell."
       }
+    }
+  },
+  "lifetime": {
+    "title": "Lifetime average speed",
+    "inputs": "{{km}} km · {{h}} engine h",
+    "idle": "idle {{pct}} %",
+    "l100km": "{{value}} L/100 km lifetime",
+    "band": {
+      "city": "Mostly city",
+      "mixed": "Mixed use",
+      "highway": "Mostly long-distance"
+    },
+    "source": {
+      "obfcm": "OBFCM distance (Mode 09)",
+      "odometer-pid": "odometer (PID A6)",
+      "dashboard": "dashboard km you entered"
+    },
+    "runSource": {
+      "mode09": "engine run time (Mode 09)",
+      "pid7f": "engine run time (PID 7F)"
+    },
+    "sourceLine": "Source: {{distance}} + {{runTime}}",
+    "experimental": "Experimental",
+    "partial": "Partial — only since the fault codes were last cleared, not the whole life of the car",
+    "implausible": "The car reports an implausible distance / run-time pair — no average shown",
+    "unavailable": "The car does not report engine run time",
+    "missing": {
+      "distance": "The car does not report its lifetime distance — enter the dashboard km",
+      "runTime": "The car does not report engine run time"
     }
   }
 }
