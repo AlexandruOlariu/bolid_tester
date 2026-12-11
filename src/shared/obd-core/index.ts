@@ -44,6 +44,7 @@ export * from './analysis/battery';
 export * from './analysis/dpf';
 export * from './analysis/maintenance';
 export * from './analysis/inspection';
+export * from './analysis/lifetimeUsage';
 export * from './analysis/fuelTrims';
 export * from './analysis/boost';
 export * from './analysis/cooling';
