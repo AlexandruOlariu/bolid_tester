@@ -1,7 +1,7 @@
 import { assessInspection } from './inspection';
 import type { MonitorStatus, Monitor } from '../obd/readiness';
 import type { Dtc } from '../obd/dtc';
-import type { LifetimeUsage } from './lifetimeUsage';
+import { assessLifetimeUsage, type LifetimeUsage } from './lifetimeUsage';
 
 function dtc(code: string): Dtc {
   return { code, description: code };
@@ -212,16 +212,15 @@ describe('lifetime average speed checks (plan 37)', () => {
     );
   });
 
-  it('names both missing inputs when neither is reported', () => {
+  it('names both missing inputs without the dashboard-km hint when neither is reported', () => {
     const r = assessInspection({
       ...clean,
       lifetime: { kind: 'unavailable', rollback: null, missing: ['distance', 'runTime'] },
     });
-    const detail = r.checks.find((c) => c.id === 'avg-speed')?.detail;
-    expect(detail).toContain(
-      'this car does not report a lifetime distance — enter the dashboard km to get the lifetime average',
+    // Without engine hours the dashboard km cannot give an average, so it is not asked for.
+    expect(r.checks.find((c) => c.id === 'avg-speed')?.detail).toBe(
+      'Not available — this car does not report a lifetime distance; this car does not report lifetime engine hours.',
     );
-    expect(detail).toContain('this car does not report lifetime engine hours');
     expect(r.score).toBe(100);
   });
 
@@ -242,8 +241,8 @@ describe('lifetime average speed checks (plan 37)', () => {
     expect(c?.status).toBe('info');
     expect(c?.detail).toContain('42 km/h');
     expect(c?.detail).toContain('mixed');
-    expect(c?.detail).toContain('182000 km');
-    expect(c?.detail).toContain('4293 engine hours');
+    expect(c?.detail).toContain('182,000 km');
+    expect(c?.detail).toContain('4,293 engine hours');
     expect(c?.detail).not.toMatch(/experimental/i);
     expect(r.score).toBe(100);
   });
@@ -278,7 +277,7 @@ describe('lifetime average speed checks (plan 37)', () => {
       ...clean,
       lifetime: {
         kind: 'unavailable',
-        rollback: { ecuKm: 245000, dashboardKm: 150000 },
+        rollback: { ecuKm: 245000, ecuSource: 'odometer-pid', dashboardKm: 150000 },
         missing: ['runTime'],
       },
     });
@@ -286,9 +285,43 @@ describe('lifetime average speed checks (plan 37)', () => {
     expect(r.score).toBe(88);
     const c = r.checks.find((c) => c.id === 'odometer');
     expect(c).toMatchObject({ label: 'Odometer cross-check', status: 'warn' });
-    expect(c?.detail).toContain('150000 km');
-    expect(c?.detail).toContain('245000 km');
-    expect(c?.detail).toMatch(/rollback/i);
+    expect(c?.detail).toBe(
+      "Dashboard 150,000 km is lower than the engine ECU's 245,000 km — possible odometer rollback.",
+    );
+  });
+
+  it('labels a rollback against the OBFCM distance experimental', () => {
+    const r = assessInspection({
+      ...clean,
+      lifetime: {
+        kind: 'unavailable',
+        rollback: { ecuKm: 224680, ecuSource: 'obfcm', dashboardKm: 180000 },
+        missing: ['runTime'],
+      },
+    });
+    expect(r.checks.find((c) => c.id === 'odometer')?.detail).toBe(
+      "Dashboard 180,000 km is lower than the engine ECU's 224,680 km (OBFCM, experimental) — possible odometer rollback.",
+    );
+  });
+
+  it('raises no odometer warning when a corrupt OBFCM distance made the figure implausible', () => {
+    const lifetime = assessLifetimeUsage({
+      obfcm: {
+        recentDistanceKm: null,
+        lifetimeDistanceKm: 378000,
+        recentFuelL: null,
+        lifetimeFuelL: null,
+      },
+      runTime: { totalS: 1000 * 3600, idleS: null, source: 'pid7f' },
+      odometerKm: null,
+      dashboardKm: 120000,
+      sinceClearKm: null,
+      sinceClearMin: null,
+    });
+    const r = assessInspection({ ...clean, lifetime });
+    expect(lifetime).toMatchObject({ kind: 'implausible', rollback: null });
+    expect(r.checks.some((c) => c.id === 'odometer')).toBe(false);
+    expect(r.verdict).toBe('pass');
   });
 
   it('warns on a very low average with a dashboard-typed distance', () => {
@@ -317,13 +350,34 @@ describe('lifetime average speed checks (plan 37)', () => {
         distanceKm: 3969,
         runTimeH: 876.8,
         avgSpeedKmh: 4.5,
+        experimental: false,
         rollback: null,
       },
     });
     const c = r.checks.find((c) => c.id === 'avg-speed');
     expect(c?.status).toBe('info');
-    expect(c?.detail).toMatch(/implausible/i);
-    expect(c?.detail).not.toContain('km/h');
+    expect(c?.detail).toBe(
+      'Values look implausible (3,969 km over 877 engine hours) — no average shown.',
+    );
+  });
+
+  it('shows an implausible short run time to one decimal and labels Mode 09 inputs experimental', () => {
+    const implausible = (runTimeH: number) =>
+      assessInspection({
+        ...clean,
+        lifetime: {
+          kind: 'implausible',
+          distanceKm: 37800,
+          runTimeH,
+          avgSpeedKmh: null,
+          experimental: true,
+          rollback: null,
+        },
+      }).checks.find((c) => c.id === 'avg-speed')?.detail;
+    expect(implausible(2)).toBe(
+      'Values look implausible (37,800 km over 2.0 engine hours) — no average shown. Experimental — decoded from Mode 09 data.',
+    );
+    expect(implausible(0.01)).toContain('(37,800 km over <0.1 engine hours)');
   });
 
   it('labels a since-clear figure partial and bands it only with a long window', () => {
@@ -340,9 +394,10 @@ describe('lifetime average speed checks (plan 37)', () => {
       },
     });
     const longDetail = long.checks.find((c) => c.id === 'avg-speed')?.detail;
-    expect(longDetail).toContain('partial — only since codes were last cleared');
-    expect(longDetail).toContain('70 km/h');
-    expect(longDetail).toContain('long-distance');
+    expect(longDetail).toBe(
+      'Not available — this car does not report lifetime engine hours; partial — only since codes ' +
+        'were last cleared (1,400 km / 20 h): 70 km/h, mostly long-distance driving.',
+    );
 
     const short = assessInspection({
       ...clean,
@@ -357,9 +412,27 @@ describe('lifetime average speed checks (plan 37)', () => {
       },
     });
     const shortDetail = short.checks.find((c) => c.id === 'avg-speed')?.detail;
-    expect(shortDetail).toContain('partial — only since codes were last cleared');
+    expect(shortDetail).toContain('partial — only since codes were last cleared (140 km / 2.0 h)');
     expect(shortDetail).toContain('enter the dashboard km');
     expect(shortDetail).not.toMatch(/city|mixed|long-distance/);
     expect(short.score).toBe(100);
+  });
+
+  it('never shows a partial window as 0 h, nor the dashboard-km hint without engine hours', () => {
+    const r = assessInspection({
+      ...clean,
+      lifetime: {
+        kind: 'partial',
+        avgSpeedKmh: 100,
+        band: null,
+        distanceKm: 1,
+        runTimeH: 0.01,
+        rollback: null,
+        missing: ['distance', 'runTime'],
+      },
+    });
+    const detail = r.checks.find((c) => c.id === 'avg-speed')?.detail;
+    expect(detail).toContain('(1 km / <0.1 h)');
+    expect(detail).not.toContain('enter the dashboard km');
   });
 });

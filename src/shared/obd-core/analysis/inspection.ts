@@ -71,22 +71,43 @@ const DISTANCE_SOURCE_TEXT = {
 const RUN_TIME_SOURCE_TEXT = { mode09: 'Mode 09', pid7f: 'PID 7F' } as const;
 
 const MISSING_TEXT: Record<MissingLifetimeInput, string> = {
-  distance:
-    'this car does not report a lifetime distance — enter the dashboard km to get the lifetime average',
+  distance: 'this car does not report a lifetime distance',
   runTime: 'this car does not report lifetime engine hours',
 };
 
-/** Why there is no lifetime figure, e.g. "Not available — this car does not report …". */
+/** Why there is no lifetime figure, e.g. "Not available — this car does not report …". The
+ *  dashboard km is asked for only when the engine hours are there: without them it cannot help. */
 function notAvailable(missing: MissingLifetimeInput[]): string {
-  return `Not available — ${missing.map((m) => MISSING_TEXT[m]).join('; ')}`;
+  const hint = missing.includes('runTime')
+    ? ''
+    : ' — enter the dashboard km to get the lifetime average';
+  return `Not available — ${missing.map((m) => MISSING_TEXT[m]).join('; ')}${hint}`;
 }
+
+/** A whole number with thousands separators, e.g. "224,680". */
+function grouped(n: number): string {
+  return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+
+/** Whole km with thousands separators, e.g. "224,680 km". */
+function km(n: number): string {
+  return `${grouped(n)} km`;
+}
+
+/** Engine hours for a check row: one decimal below 10 h, whole hours with separators above,
+ *  never "0" — e.g. "5,480", "2.0", "<0.1". */
+function hours(h: number): string {
+  if (h >= 9.95) return grouped(h);
+  return h < 0.05 ? '<0.1' : h.toFixed(1);
+}
+
+const EXPERIMENTAL_NOTE = 'Experimental — decoded from Mode 09 data.';
 
 /** The `info` avg-speed check plus any tampering `warn`s for a lifetime assessment. */
 function lifetimeChecks(u: LifetimeUsage, diesel: boolean): InspectionCheck[] {
   const checks: InspectionCheck[] = [];
   const label = 'Lifetime average speed';
-  const km = (n: number) => `${Math.round(n)} km`;
-  const h = (n: number) => `${Math.round(n)} engine hours`;
+  const h = (n: number) => `${hours(n)} engine hours`;
   if (u.kind === 'lifetime') {
     const parts = [
       `${Math.round(u.avgSpeedKmh)} km/h — ${BAND_TEXT[u.band]} (${km(u.distanceKm)} from the ${
@@ -100,14 +121,17 @@ function lifetimeChecks(u: LifetimeUsage, diesel: boolean): InspectionCheck[] {
       parts.push(
         'Mostly-city use on a diesel wears the DPF and EGR — check the DPF soot load and regeneration history.',
       );
-    if (u.experimental) parts.push('Experimental — decoded from Mode 09 data.');
+    if (u.experimental) parts.push(EXPERIMENTAL_NOTE);
     checks.push({ id: 'avg-speed', label, status: 'info', detail: parts.join(' ') });
   } else if (u.kind === 'implausible') {
     checks.push({
       id: 'avg-speed',
       label,
       status: 'info',
-      detail: `Values look implausible (${km(u.distanceKm)} over ${h(u.runTimeH)}) — no average shown.`,
+      detail: [
+        `Values look implausible (${km(u.distanceKm)} over ${h(u.runTimeH)}) — no average shown.`,
+        ...(u.experimental ? [EXPERIMENTAL_NOTE] : []),
+      ].join(' '),
     });
   } else if (u.kind === 'partial') {
     const band = u.band ? `, ${BAND_TEXT[u.band]}` : '';
@@ -117,7 +141,7 @@ function lifetimeChecks(u: LifetimeUsage, diesel: boolean): InspectionCheck[] {
       status: 'info',
       detail: `${notAvailable(u.missing)}; partial — only since codes were last cleared (${km(
         u.distanceKm,
-      )} / ${Math.round(u.runTimeH)} h): ${Math.round(u.avgSpeedKmh)} km/h${band}.`,
+      )} / ${hours(u.runTimeH)} h): ${Math.round(u.avgSpeedKmh)} km/h${band}.`,
     });
   } else {
     checks.push({
@@ -129,13 +153,14 @@ function lifetimeChecks(u: LifetimeUsage, diesel: boolean): InspectionCheck[] {
   }
 
   if (u.rollback) {
+    const ecuNote = u.rollback.ecuSource === 'obfcm' ? ' (OBFCM, experimental)' : '';
     checks.push({
       id: 'odometer',
       label: 'Odometer cross-check',
       status: 'warn',
       detail: `Dashboard ${km(u.rollback.dashboardKm)} is lower than the engine ECU's ${km(
         u.rollback.ecuKm,
-      )} — possible odometer rollback.`,
+      )}${ecuNote} — possible odometer rollback.`,
     });
   }
   if (u.kind === 'lifetime' && u.lowAverage) {

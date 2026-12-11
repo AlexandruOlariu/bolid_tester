@@ -99,6 +99,7 @@ it('refuses an implausible figure instead of showing it', () => {
         distanceKm: 224680,
         runTimeH: 900,
         avgSpeedKmh: 249.6,
+        experimental: false,
         rollback: null,
       }}
     />,

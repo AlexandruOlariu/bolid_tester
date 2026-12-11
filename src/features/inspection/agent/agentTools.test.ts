@@ -129,7 +129,7 @@ describe('inspection agent tools', () => {
       'pass: Emissions readiness — All supported monitors complete.',
       'info: Freeze frame — A freeze frame is present — a fault was recorded at some point.',
       'pass: In-use counters (IUPR) — 1500 monitoring cycles / 1800 ignition cycles — consistent with a driven car.',
-      'info: Lifetime average speed — Not available — this car does not report a lifetime distance — enter the dashboard km to get the lifetime average; this car does not report lifetime engine hours.',
+      'info: Lifetime average speed — Not available — this car does not report a lifetime distance; this car does not report lifetime engine hours.',
     ]);
     expect(r.summary).toBe('Used-car check: fail, score 40/100');
     expect(r.findings).toEqual([
@@ -181,7 +181,9 @@ describe('inspection agent tools', () => {
       'Lifetime: 41 km/h (mixed) over 224,680 km / 5,480 h [obfcm + pid7f, experimental]',
     );
     expect(r.digest).toMatch(ODOMETER_WARN);
-    expect(r.digest).toContain("Dashboard 180000 km is lower than the engine ECU's 224680 km");
+    expect(r.digest).toContain(
+      "Dashboard 180,000 km is lower than the engine ECU's 224,680 km (OBFCM, experimental)",
+    );
   });
 
   it('has no odometer cross-check without a dashboard km', async () => {

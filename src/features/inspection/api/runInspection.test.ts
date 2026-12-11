@@ -117,7 +117,11 @@ describe('runInspection', () => {
   it('flags a dashboard km well below the distance the car reports', async () => {
     const { session } = await sessionFor({ obfcm: GOLF8_OBFCM });
     const report = await runInspection(createReadOnlySession(session), null, 1500);
-    expect(report.lifetime?.rollback).toEqual({ ecuKm: expect.closeTo(3969.3), dashboardKm: 1500 });
+    expect(report.lifetime?.rollback).toEqual({
+      ecuKm: expect.closeTo(3969.3),
+      ecuSource: 'obfcm',
+      dashboardKm: 1500,
+    });
     expect(report.checks.find((c) => c.id === 'odometer')).toMatchObject({ status: 'warn' });
   });
 
@@ -136,7 +140,7 @@ describe('runInspection', () => {
       band: 'mixed',
     });
     expect(report.checks.find((c) => c.id === 'avg-speed')?.detail).toContain(
-      'partial — only since codes were last cleared (1234 km / 25 h): 49 km/h, mixed driving',
+      'partial — only since codes were last cleared (1,234 km / 25 h): 49 km/h, mixed driving',
     );
   });
 

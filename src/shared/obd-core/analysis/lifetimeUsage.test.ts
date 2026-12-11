@@ -88,10 +88,42 @@ describe('lifetime usage', () => {
     expect(lifetime({ odometerKm: 200000, runTime: hours(5000) }).idleSharePct).toBeNull();
   });
 
+  it('reports no idle share when the idle time exceeds the run time', () => {
+    const runTime = { totalS: 5000 * 3600, idleS: 5001 * 3600, source: 'pid7f' as const };
+    expect(lifetime({ odometerKm: 200000, runTime }).idleSharePct).toBeNull();
+    const equal = { totalS: 5000 * 3600, idleS: 5000 * 3600, source: 'pid7f' as const };
+    expect(lifetime({ odometerKm: 200000, runTime: equal }).idleSharePct).toBe(100);
+  });
+
+  it('gives no L/100 km outside 2-40 L/100 km', () => {
+    const l100 = (fuelL: number) =>
+      lifetime({ obfcm: obfcm(100000, fuelL), runTime: hours(2500) }).lifetimeL100km;
+    expect(l100(1999)).toBeNull();
+    expect(l100(2000)).toBeCloseTo(2, 6);
+    expect(l100(40000)).toBeCloseTo(40, 6);
+    expect(l100(40001)).toBeNull();
+  });
+
   it('refuses Tiguan-like garbage (378 km/h)', () => {
     const r = assessLifetimeUsage({ ...NONE, odometerKm: 37800, runTime: hours(100) });
-    expect(r).toMatchObject({ kind: 'implausible', distanceKm: 37800, runTimeH: 100 });
+    expect(r).toMatchObject({
+      kind: 'implausible',
+      distanceKm: 37800,
+      runTimeH: 100,
+      experimental: false,
+    });
     if (r.kind === 'implausible') expect(r.avgSpeedKmh).toBeCloseTo(378, 6);
+  });
+
+  it('marks an implausible figure experimental when a Mode 09 value fed it', () => {
+    const fromObfcm = assessLifetimeUsage({ ...NONE, obfcm: obfcm(37800), runTime: hours(100) });
+    expect(fromObfcm).toMatchObject({ kind: 'implausible', experimental: true });
+    const fromMode09 = assessLifetimeUsage({
+      ...NONE,
+      odometerKm: 37800,
+      runTime: hours(100, 'mode09'),
+    });
+    expect(fromMode09).toMatchObject({ kind: 'implausible', experimental: true });
   });
 
   it('refuses a car-reported average below 5 km/h', () => {
@@ -123,8 +155,12 @@ describe('lifetime usage', () => {
   });
 
   it('refuses a run time under 1 h', () => {
-    expect(assessLifetimeUsage({ ...NONE, odometerKm: 200, runTime: hours(0.5) }).kind).toBe(
+    // 100 km / 0.9 h ≈ 111 km/h: within every other limit, refused only by the 1 h gate.
+    expect(assessLifetimeUsage({ ...NONE, odometerKm: 100, runTime: hours(0.9) }).kind).toBe(
       'implausible',
+    );
+    expect(assessLifetimeUsage({ ...NONE, odometerKm: 100, runTime: hours(1) }).kind).toBe(
+      'lifetime',
     );
   });
 
@@ -138,7 +174,11 @@ describe('lifetime usage', () => {
       lifetime({ odometerKm: ecuKm, dashboardKm, runTime: hours(5000) }).rollback;
 
     it('flags a dashboard well below the ECU distance', () => {
-      expect(rollback(224680, 180000)).toEqual({ ecuKm: 224680, dashboardKm: 180000 });
+      expect(rollback(224680, 180000)).toEqual({
+        ecuKm: 224680,
+        ecuSource: 'odometer-pid',
+        dashboardKm: 180000,
+      });
     });
 
     it('tolerates a gap under 1,000 km', () => {
@@ -146,7 +186,11 @@ describe('lifetime usage', () => {
     });
 
     it('flags a gap above 2 % of the ECU distance', () => {
-      expect(rollback(100000, 97500)).toEqual({ ecuKm: 100000, dashboardKm: 97500 });
+      expect(rollback(100000, 97500)).toEqual({
+        ecuKm: 100000,
+        ecuSource: 'odometer-pid',
+        dashboardKm: 97500,
+      });
     });
 
     it('tolerates a gap under 2 % of the ECU distance', () => {
@@ -160,29 +204,34 @@ describe('lifetime usage', () => {
     it('cross-checks against OBFCM distance while OBFCM feeds the average', () => {
       const r = lifetime({ obfcm: obfcm(224680), dashboardKm: 180000, runTime: hours(5480) });
       expect(r.distanceSource).toBe('obfcm');
-      expect(r.rollback).toEqual({ ecuKm: 224680, dashboardKm: 180000 });
+      expect(r.rollback).toEqual({ ecuKm: 224680, ecuSource: 'obfcm', dashboardKm: 180000 });
     });
 
     it('cross-checks even without a run time', () => {
       const r = assessLifetimeUsage({ ...NONE, obfcm: obfcm(224680), dashboardKm: 180000 });
       expect(r).toEqual({
         kind: 'unavailable',
-        rollback: { ecuKm: 224680, dashboardKm: 180000 },
+        rollback: { ecuKm: 224680, ecuSource: 'obfcm', dashboardKm: 180000 },
         missing: ['runTime'],
       });
     });
 
-    it('cross-checks on an implausible result', () => {
+    it('does not cross-check against a car distance that made the result implausible', () => {
+      // Corrupt OBFCM: 378,000 km over 1,000 h = 378 km/h.
       const r = assessLifetimeUsage({
+        ...NONE,
+        obfcm: obfcm(378000),
+        dashboardKm: 120000,
+        runTime: hours(1000),
+      });
+      expect(r).toMatchObject({ kind: 'implausible', distanceKm: 378000, rollback: null });
+      const fromA6 = assessLifetimeUsage({
         ...NONE,
         odometerKm: 37800,
         dashboardKm: 20000,
         runTime: hours(100),
       });
-      expect(r).toMatchObject({
-        kind: 'implausible',
-        rollback: { ecuKm: 37800, dashboardKm: 20000 },
-      });
+      expect(fromA6).toMatchObject({ kind: 'implausible', rollback: null });
     });
   });
 
@@ -206,6 +255,27 @@ describe('lifetime usage', () => {
     it('is unavailable above 130 km/h', () => {
       const r = assessLifetimeUsage({ ...NONE, sinceClearKm: 600, sinceClearMin: 60 });
       expect(r.kind).toBe('unavailable');
+    });
+
+    it('is unavailable when PID 31 or PID 4E is saturated at 65,535', () => {
+      const saturatedKm = assessLifetimeUsage({
+        ...NONE,
+        sinceClearKm: 65535,
+        sinceClearMin: 65520,
+      });
+      expect(saturatedKm).toEqual({
+        kind: 'unavailable',
+        rollback: null,
+        missing: ['distance', 'runTime'],
+      });
+      const saturatedMin = assessLifetimeUsage({
+        ...NONE,
+        sinceClearKm: 60000,
+        sinceClearMin: 65535,
+      });
+      expect(saturatedMin.kind).toBe('unavailable');
+      const below = assessLifetimeUsage({ ...NONE, sinceClearKm: 65534, sinceClearMin: 65534 });
+      expect(below.kind).toBe('partial');
     });
 
     it('is unavailable under 1 km', () => {
@@ -282,6 +352,9 @@ describe('lifetime usage', () => {
       rollbackPct: 2,
       partialBandMinKm: 1000,
       partialMinKm: 1,
+      sinceClearMax: 0xffff,
+      minL100km: 2,
+      maxL100km: 40,
     });
   });
 });
