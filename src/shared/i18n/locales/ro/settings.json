@@ -215,6 +215,8 @@
       "weak_charging": "Încărcare slabă"
     },
     "simFaultHelp": "Un defect pe care diagnoza AI îl poate găsi: presiune turbo care rămâne în jur de 104 kPa la turație, corecții de amestec sărac (+12,5 % / +18,0 % la ralanti) sau o baterie la 12,1 V cu motorul pornit. Reconectează simulatorul pentru a aplica; se resetează la repornirea aplicației.",
+    "simLifetimeCounters": "Contoare pe viață (mașină UE 2021+)",
+    "simLifetimeCountersHelp": "Se aplică la următoarea conectare la simulator.",
     "dropped": "Legătură întreruptă. Cu reconectarea automată activă, se reconectează în 2 s; trei întreruperi într-un minut o opresc.",
     "connectSimFirst": "Conectează-te mai întâi la simulator.",
     "armed": "Pregătit: următoarea conectare la simulator nu primește răspuns la ATZ. Conectează-te ca să vezi diagnoza.",

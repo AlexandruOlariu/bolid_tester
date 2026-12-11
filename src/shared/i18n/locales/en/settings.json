@@ -211,6 +211,8 @@
       "weak_charging": "Weak charging"
     },
     "simFaultHelp": "A fault the AI diagnosis can find: boost that stays near 104 kPa while revving, lean fuel trims (+12.5 % / +18.0 % at idle), or a battery at 12.1 V with the engine running. Reconnect the simulator to apply; it resets when the app restarts.",
+    "simLifetimeCounters": "Lifetime counters (2021+ EU car)",
+    "simLifetimeCountersHelp": "Applied on the next simulator connect.",
     "dropped": "Link dropped. With auto-reconnect on it reconnects in 2 s; three drops in a minute pause it.",
     "connectSimFirst": "Connect to the simulator first.",
     "armed": "Armed: the next simulator connect gets no reply to ATZ. Connect to see the diagnostics.",

@@ -1,7 +1,7 @@
 import { DiagnosticSession } from '@/shared/obd-core/session/DiagnosticSession';
 import { MockTransport } from '@/shared/obd-core/transport/MockTransport';
 import type { SimScenario } from '@/shared/obd-core/transport/MockTransport';
-import { buildScenario } from '@/shared/obd-core/transport/scenarios';
+import { buildScenario, withLifetimeCounters } from '@/shared/obd-core/transport/scenarios';
 import { createReadOnlySession } from '@/shared/obd-core';
 import { bytesToString } from '@/shared/lib/bytes';
 import { runInspection } from './runInspection';
@@ -158,5 +158,42 @@ describe('runInspection', () => {
       ['iupr', 'pass'],
       ['avg-speed', 'info'],
     ]);
+  });
+});
+
+describe('the simulator lifetime-counter preset (plan 37)', () => {
+  it('the default Golf scenario has no lifetime counters', async () => {
+    const { session } = await sessionFor();
+    expect(await session.readObfcm()).toBeNull();
+    expect(await session.readEngineRunTime()).toBeNull();
+  });
+
+  it('answers 0917 and 0916 like a 2021+ EU car', async () => {
+    const { session } = await sessionFor(withLifetimeCounters(buildScenario(GOLF)));
+    const obfcm = await session.readObfcm();
+    expect(obfcm?.lifetimeDistanceKm).toBeCloseTo(224680);
+    expect(obfcm?.lifetimeFuelL).toBeCloseTo(13480.8);
+    expect(await session.readEngineRunTime()).toEqual({
+      totalS: 19_728_000,
+      idleS: 4_536_000,
+      source: 'mode09',
+    });
+  });
+
+  it('gives the inspection a lifetime average of about 41 km/h, mixed driving', async () => {
+    const { session, sent } = await sessionFor(withLifetimeCounters(buildScenario(GOLF)));
+    const report = await runInspection(createReadOnlySession(session), null);
+    expect(report.lifetime).toMatchObject({
+      kind: 'lifetime',
+      band: 'mixed',
+      distanceSource: 'obfcm',
+      runTimeSource: 'mode09',
+      experimental: true,
+    });
+    if (report.lifetime?.kind !== 'lifetime') throw new Error('expected a lifetime figure');
+    expect(report.lifetime.avgSpeedKmh).toBeCloseTo(41, 0);
+    expect(report.lifetime.idleSharePct).toBeCloseTo(23, 0);
+    // PID 4E is supported by the preset, so it is read too.
+    expect(sent).toContain('014E');
   });
 });

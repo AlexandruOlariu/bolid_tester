@@ -281,6 +281,48 @@ export function buildScenario(
   return { ...base, ...overrides };
 }
 
+/** A uint32 as 4 big-endian bytes. */
+const u32 = (n: number) => [(n >>> 24) & 0xff, (n >>> 16) & 0xff, (n >>> 8) & 0xff, n & 0xff];
+
+/** The answers of a 2021+ EU car with lifetime counters (plan 37), for any simulated profile: OBFCM
+ *  `0917` (lifetime 224,680 km / 13,480.8 L), `0916` (lifetime 5,480 h run, 1,260 h idle) and PID
+ *  `4E` (23,400 min since codes were cleared). No `017F` and no `01A6`: an EU 2021 car is not
+ *  required to report them. Lifetime average 224,680 km / 5,480 h ≈ 41 km/h, idle ≈ 23 %. Opt-in
+ *  (Settings → Developer, `withLifetimeCounters`); default scenarios carry none of it. See
+ *  docs/simulator.md. */
+export function lifetimeCountersPreset(): Pick<SimScenario, 'obfcm' | 'runIdle' | 'pidBytes'> & {
+  extraSupportedPids: string[];
+} {
+  return {
+    // Item count, then recent distance (÷10 km), lifetime distance, recent fuel (÷100 L), lifetime fuel.
+    obfcm: [0x01, ...u32(12_500), ...u32(2_246_800), ...u32(7_500), ...u32(1_348_080)],
+    // Item count, then Recent/Lifetime pairs: ignition cycles, fuelled ignition cycles, engine run
+    // time (s), idle run time (s).
+    runIdle: [
+      0x01,
+      ...[60, 9_800].flatMap(u32),
+      ...[58, 9_640].flatMap(u32),
+      ...[109_800, 19_728_000].flatMap(u32),
+      ...[25_200, 4_536_000].flatMap(u32),
+    ],
+    // 23,400 min = 0x5B68.
+    pidBytes: { '014e': [0x5b, 0x68] },
+    extraSupportedPids: ['014E'],
+  };
+}
+
+/** `scenario` answering like a 2021+ EU car with lifetime counters: the preset's answers on top
+ *  (its PID bytes merged with the scenario's) and its extra PIDs added to the supported set. */
+export function withLifetimeCounters(scenario: SimScenario): SimScenario {
+  const { extraSupportedPids, pidBytes, ...answers } = lifetimeCountersPreset();
+  return {
+    ...scenario,
+    ...answers,
+    pidBytes: { ...scenario.pidBytes, ...pidBytes },
+    supportedPids: [...new Set([...scenario.supportedPids, ...extraSupportedPids])],
+  };
+}
+
 function mergeCoding(
   a?: Record<string, Record<string, number[]>>,
   b?: Record<string, Record<string, number[]>>,

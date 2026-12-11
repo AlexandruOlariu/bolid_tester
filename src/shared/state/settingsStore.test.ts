@@ -102,6 +102,14 @@ describe('settings defaults', () => {
     });
   });
 
+  it('the simulator lifetime counters start off and are never persisted (plan 37)', () => {
+    expect(useSettingsStore.getInitialState().simLifetimeCounters).toBe(false);
+    const partialize = useSettingsStore.persist.getOptions().partialize!;
+    expect(
+      partialize({ ...useSettingsStore.getInitialState(), simLifetimeCounters: true }),
+    ).not.toHaveProperty('simLifetimeCounters');
+  });
+
   it('is metric only: no units field in state or in the written file (plan 07)', () => {
     expect(useSettingsStore.getInitialState()).not.toHaveProperty('units');
     expect(useSettingsStore.getInitialState()).not.toHaveProperty('setUnits');

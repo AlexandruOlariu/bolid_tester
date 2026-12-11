@@ -10,7 +10,7 @@
 
 import { Transport, TransportStatus } from '@/shared/obd-core/transport/Transport';
 import { MockTransport } from '@/shared/obd-core/transport/MockTransport';
-import { buildScenario } from '@/shared/obd-core/transport/scenarios';
+import { buildScenario, withLifetimeCounters } from '@/shared/obd-core/transport/scenarios';
 import { DiagnosticSession } from '@/shared/obd-core/session/DiagnosticSession';
 import { DEFAULT_WAKE_AFTER_IDLE_MS } from '@/shared/obd-core/elm327/Elm327Client';
 import { logRxText, logTxText } from '@/shared/obd-core/transport/recordingTransport';
@@ -357,7 +357,7 @@ function linkInfoOf(t: Transport) {
 /** Build the transport + session, run init, and publish the connected state. Does NOT touch the
  *  auto-reconnect controller, so it is safe to call from within a reconnect attempt. */
 async function connectInternal(target?: ConnectTarget): Promise<void> {
-  const { adapterSource, simulatedVehicleId, injectedDtcs, simFault, wifi } =
+  const { adapterSource, simulatedVehicleId, injectedDtcs, simFault, simLifetimeCounters, wifi } =
     useSettingsStore.getState();
   const epoch = connectEpoch;
   /** True once the adapter source was switched while this connect was in flight. */
@@ -451,15 +451,16 @@ async function connectInternal(target?: ConnectTarget): Promise<void> {
       // A garage car as the simulated vehicle (plan 06) simulates its base profile with the learned
       // VIN / supported-PID set on top, so a car learned in the simulator reconnects as itself.
       const sim = simulatorSourceFor(simulatedVehicleId, useGarageStore.getState().vehicles);
-      // A scripted fault (plan 34c, Settings → Developer) is opt-in: without one the scenario is
-      // the default, byte for byte.
-      const scenario = buildScenario(sim.profileId, {
+      // A scripted fault (plan 34c) and the lifetime counters of a 2021+ EU car (plan 37), both
+      // Settings → Developer, are opt-in: without them the scenario is the default, byte for byte.
+      const built = buildScenario(sim.profileId, {
         ...sim.overrides,
         storedDtcs: injectedDtcs,
         pendingDtcs: [],
         permanentDtcs: [],
         ...(simFault ? { simFault } : {}),
       });
+      const scenario = simLifetimeCounters ? withLifetimeCounters(built) : built;
       const mock = new MockTransport(scenario);
       if (failNextSimConnect) {
         // Settings → Developer → "Fail next connect": the simulated adapter ignores ATZ.

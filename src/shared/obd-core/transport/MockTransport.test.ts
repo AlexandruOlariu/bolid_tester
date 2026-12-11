@@ -1,8 +1,8 @@
 import { MockTransport } from './MockTransport';
 import type { TransportStatus } from './Transport';
 import type { SimScenario } from './MockTransport';
-import { buildScenario, kwpLoginSeeds } from './scenarios';
-import { getVehicleProfile } from '../../vehicles';
+import { buildScenario, kwpLoginSeeds, withLifetimeCounters } from './scenarios';
+import { getVehicleProfile, VEHICLE_PROFILES } from '../../vehicles';
 import { bytesToString, stringToBytes } from '../../lib/bytes';
 
 const scenario: SimScenario = { protocol: 'ISO_15765_4_CAN_11_500', supportedPids: ['0105'] };
@@ -432,6 +432,30 @@ describe('MockTransport SecurityAccess model (plan 23)', () => {
     ]) {
       expect(buildScenario(id).security).toBeUndefined();
     }
+  });
+});
+
+describe('lifetime-counter preset (plan 37)', () => {
+  it('no default scenario carries lifetime counters', () => {
+    for (const { id } of VEHICLE_PROFILES) {
+      const s = buildScenario(id);
+      expect([s.obfcm, s.runIdle, s.pidBytes]).toEqual([undefined, undefined, undefined]);
+      expect(s.supportedPids.filter((p) => ['014E', '017F', '01A6'].includes(p))).toEqual([]);
+    }
+  });
+
+  it('adds 0917, 0916 and PID 4E on top of any scenario, keeping its own PIDs and bytes', () => {
+    const base = buildScenario('golf-plus-2009-20tdi', {
+      supportedPids: ['010C', '014E'],
+      pidBytes: { '010c': [0x0c, 0xd0] },
+    });
+    const s = withLifetimeCounters(base);
+    expect(s.supportedPids).toEqual(['010C', '014E']);
+    expect(s.pidBytes).toEqual({ '010c': [0x0c, 0xd0], '014e': [0x5b, 0x68] });
+    expect(s.obfcm).toHaveLength(17);
+    expect(s.runIdle).toHaveLength(33);
+    expect(s.vin).toBe(base.vin);
+    expect(withLifetimeCounters(buildScenario('generic')).supportedPids).toContain('014E');
   });
 });
 

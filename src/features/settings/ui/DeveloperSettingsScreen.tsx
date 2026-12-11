@@ -3,7 +3,14 @@ import { useState } from 'react';
 import { Platform } from 'react-native';
 import { useRouter } from 'expo-router';
 import { YStack, XStack, Paragraph, Button, Input, Spinner } from 'tamagui';
-import { Screen, appAlert, SegmentedControl, HIT_SLOP, type SegmentOption } from '@/shared/ui';
+import {
+  Screen,
+  appAlert,
+  SegmentedControl,
+  LabeledSwitch,
+  HIT_SLOP,
+  type SegmentOption,
+} from '@/shared/ui';
 import {
   useSettingsStore,
   parseDtcList,
@@ -142,6 +149,28 @@ function SimFaultSection() {
       />
       <Paragraph theme="alt2" fontSize="$1">
         {t('dev.simFaultHelp')}
+      </Paragraph>
+    </YStack>
+  );
+}
+
+/** Simulator **Lifetime counters (2021+ EU car)** (plan 37): the simulated car also answers OBFCM
+ *  `0917`, `0916` run/idle time and PID `4E`, so the inspection's lifetime average speed can be
+ *  tried. Applied on the next simulator connect; runtime only. See docs/simulator.md. */
+function SimLifetimeCountersSection() {
+  const { t } = useTranslation('settings');
+  const on = useSettingsStore((st) => st.simLifetimeCounters);
+  const setOn = useSettingsStore((st) => st.setSimLifetimeCounters);
+  return (
+    <YStack gap="$1">
+      <LabeledSwitch
+        label={t('dev.simLifetimeCounters')}
+        checked={on}
+        onCheckedChange={setOn}
+        testID="dev-sim-lifetime-counters"
+      />
+      <Paragraph theme="alt2" fontSize="$1">
+        {t('dev.simLifetimeCountersHelp')}
       </Paragraph>
     </YStack>
   );
@@ -392,6 +421,8 @@ export function DeveloperSettingsScreen({ resetAppData }: { resetAppData?: Reset
               <InjectedDtcsSection />
 
               <SimFaultSection />
+
+              <SimLifetimeCountersSection />
 
               <SimulatorDeveloperSection />
             </>

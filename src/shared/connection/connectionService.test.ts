@@ -67,7 +67,12 @@ import { useLinkStore } from '@/shared/state/linkStore';
 
 beforeEach(async () => {
   await disconnect();
-  useSettingsStore.setState({ adapterSource: 'mock', injectedDtcs: [], simFault: null });
+  useSettingsStore.setState({
+    adapterSource: 'mock',
+    injectedDtcs: [],
+    simFault: null,
+    simLifetimeCounters: false,
+  });
 });
 
 afterAll(async () => {
@@ -284,6 +289,22 @@ describe('simulator scripted faults (plan 34c)', () => {
     expect(useSettingsStore.getState().simFault).toBeNull();
     await connect();
     expect(useSessionStore.getState().info?.voltage).toBeCloseTo(12.3);
+  });
+
+  it('connect applies the lifetime-counter preset from settings (plan 37)', async () => {
+    useSettingsStore.setState({ adapterSource: 'mock', simLifetimeCounters: true });
+    await connect();
+    const session = useSessionStore.getState().session!;
+    expect(session.supportedPids).toContain('014E');
+    expect((await session.readObfcm())?.lifetimeDistanceKm).toBeCloseTo(224680);
+  });
+
+  it('no lifetime counters by default: the simulated Golf does not answer 0917', async () => {
+    expect(useSettingsStore.getState().simLifetimeCounters).toBe(false);
+    await connect();
+    const session = useSessionStore.getState().session!;
+    expect(session.supportedPids).not.toContain('014E');
+    expect(await session.readObfcm()).toBeNull();
   });
 
   it('holdRevs reaches the live simulator, and is a no-op without one', async () => {

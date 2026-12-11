@@ -133,6 +133,25 @@ describe('DeveloperSettingsScreen', () => {
     expect(screen.queryByText('Scripted fault')).toBeNull();
   });
 
+  it('the lifetime-counters switch turns the simulator preset on and off (plan 37)', () => {
+    useSettingsStore.setState({ adapterSource: 'mock', simLifetimeCounters: false });
+    renderWithProviders(<DeveloperSettingsScreen resetAppData={resetAllAppData} />);
+    expect(screen.getByText('Applied on the next simulator connect.')).toBeTruthy();
+
+    const toggle = screen.getByRole('switch', { name: 'Lifetime counters (2021+ EU car)' });
+    expect(toggle).not.toBeChecked();
+    fireEvent.press(toggle);
+    expect(useSettingsStore.getState().simLifetimeCounters).toBe(true);
+    fireEvent.press(screen.getByRole('switch', { name: 'Lifetime counters (2021+ EU car)' }));
+    expect(useSettingsStore.getState().simLifetimeCounters).toBe(false);
+  });
+
+  it('the lifetime-counters switch is a simulator control only', () => {
+    useSettingsStore.setState({ adapterSource: 'ble' });
+    renderWithProviders(<DeveloperSettingsScreen />);
+    expect(screen.queryByText('Lifetime counters (2021+ EU car)')).toBeNull();
+  });
+
   it('Preview feedback bundle opens Report a problem in preview mode (plan 32)', () => {
     renderWithProviders(<DeveloperSettingsScreen />);
     fireEvent.press(screen.getByText('Preview feedback bundle'));

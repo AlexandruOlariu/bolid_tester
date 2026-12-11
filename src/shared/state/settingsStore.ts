@@ -102,6 +102,10 @@ export interface SettingsState {
   /** Runtime only (never persisted, plan 34c): the simulator's scripted fault, applied on the next
    *  simulator connect. Null = none, the default — every app start begins without one. */
   simFault: SimFaultId | null;
+  /** Runtime only (never persisted, plan 37): the simulator answers like a 2021+ EU car with
+   *  lifetime counters (`withLifetimeCounters`), applied on the next simulator connect. Off by
+   *  default — every app start begins without it. */
+  simLifetimeCounters: boolean;
   pollIntervalMs: number;
   /** Automatically retry the last device with backoff after an unexpected link drop. Default on
    *  (plan 12); connectionService's flap guard pauses it after 3 drops in a minute. */
@@ -126,6 +130,7 @@ export interface SettingsState {
   setSimulatedVehicle: (id: string) => void;
   setInjectedDtcs: (codes: string[]) => void;
   setSimFault: (f: SimFaultId | null) => void;
+  setSimLifetimeCounters: (on: boolean) => void;
   setPollInterval: (ms: number) => void;
   setAutoReconnect: (v: boolean) => void;
   setAutoSelectByVin: (v: boolean) => void;
@@ -227,6 +232,7 @@ export const useSettingsStore = create<SettingsState>()(
       simulatedVehicleId: 'golf-plus-2009-20tdi',
       injectedDtcs: [],
       simFault: null,
+      simLifetimeCounters: false,
       pollIntervalMs: 1000,
       // On by default (plan 12): a drop on the Live tab reconnects on its own; the flap guard in
       // connectionService pauses it after 3 drops in a minute.
@@ -246,6 +252,7 @@ export const useSettingsStore = create<SettingsState>()(
       setSimulatedVehicle: (simulatedVehicleId) => set({ simulatedVehicleId }),
       setInjectedDtcs: (injectedDtcs) => set({ injectedDtcs }),
       setSimFault: (simFault) => set({ simFault }),
+      setSimLifetimeCounters: (simLifetimeCounters) => set({ simLifetimeCounters }),
       setPollInterval: (pollIntervalMs) => set({ pollIntervalMs }),
       setAutoReconnect: (autoReconnect) => set({ autoReconnect }),
       setAutoSelectByVin: (autoSelectByVin) => set({ autoSelectByVin }),
@@ -282,8 +289,8 @@ export const useSettingsStore = create<SettingsState>()(
       storage: createJSONStorage(() => fileStateStorage),
       migrate: (persisted, version) => migrateSettings(persisted, version) as SettingsState,
       // Persist user config only — never the live adapter I/O log, never the simulator's scripted
-      // fault (plan 34c, a per-session test switch), and never the AI apiKey (redacted here; it is
-      // stored in the OS keystore instead — finding F8).
+      // fault (plan 34c) or lifetime counters (plan 37), per-session test switches, and never the
+      // AI apiKey (redacted here; it is stored in the OS keystore instead — finding F8).
       partialize: (s) => ({
         adapterSource: s.adapterSource,
         simulatedVehicleId: s.simulatedVehicleId,

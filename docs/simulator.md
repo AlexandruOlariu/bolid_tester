@@ -201,6 +201,42 @@ nothing, because the Golf does not report `0106`/`0107`.
   "hold 2500 rpm" it calls `__sim.holdRevs(15_000)`, so in simulator mode the hold step triggers a
   15 s hold the boost and fuel-trim procedures can measure. With a real adapter it does nothing.
 
+## Lifetime counters (plan 37)
+
+Three optional `SimScenario` fields carry the counters the inspection's lifetime average speed
+reads ([inspection](./features/used-car-inspection.md)). **Default scenarios carry none of them**:
+every profile answers `0917` and `0916` with `NO DATA` and none lists `014E`, `017F` or `01A6`, so
+the inspection reports the lifetime figure as not available.
+
+- `obfcm?: number[]` — the `0917` payload after `49 17`: item count `01`, then four uint32 BE:
+  recent distance (÷10 km), lifetime distance (÷10 km), recent fuel (÷100 L), lifetime fuel
+  (÷100 L). Omitted → `NO DATA`.
+- `runIdle?: number[]` — the `0916` payload after `49 16`: item count `01`, then eight uint32 BE as
+  Recent/Lifetime pairs: ignition cycles, fuelled ignition cycles, engine run time (s), idle run
+  time (s). Omitted → `NO DATA`.
+- `pidBytes?: Record<string, number[]>` — Mode 01 data bytes per PID (lower-case, e.g. `'014e'`),
+  consulted before the simulator's defaults. The PID must still be in `supportedPids` to answer.
+
+`lifetimeCountersPreset()` (`src/shared/obd-core/transport/scenarios.ts`) models a 2021+ EU car:
+
+| Read   | Recent                           | Lifetime                                    |
+| ------ | -------------------------------- | ------------------------------------------- |
+| `0917` | 1,250.0 km, 75.0 L               | 224,680.0 km, 13,480.8 L                    |
+| `0916` | 30.5 h run, 7 h idle             | 5,480 h run, 1,260 h idle (9,800 ignitions) |
+| `014E` | 23,400 min since clear (`5B 68`) | —                                           |
+
+No `017F` and no `01A6` (an EU 2021 car is not required to report them). `withLifetimeCounters(s)`
+puts the preset on top of any scenario `s`: its answers, its PID bytes merged with `s.pidBytes`, and
+`014E` added to `s.supportedPids` (deduplicated). The inspection on it reports a lifetime average of
+≈ 41 km/h (mixed driving), idle ≈ 23 %, distance from OBFCM and run time from Mode 09 — both
+experimental.
+
+- **Developer switch** — Settings → Developer & simulator → **Lifetime counters (2021+ EU car)**.
+  Stored as `useSettingsStore.simLifetimeCounters` (off by default), runtime only like the scripted
+  fault (never persisted); `connectionService` applies `withLifetimeCounters` to the scenario on the
+  next simulator connect, so reconnect to apply. Works for every simulated vehicle, garage cars
+  included.
+
 ## Replay fixtures
 
 A **replay fixture** is a recorded adapter session: every command the app sent, paired with the
