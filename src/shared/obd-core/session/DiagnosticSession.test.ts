@@ -444,6 +444,33 @@ describe('DiagnosticSession lifetime counter reads (plan 37)', () => {
     expect(sent).not.toContain('017F');
   });
 
+  it('readEngineRunTime falls through to PID 7F when 0916 reads all zeros', async () => {
+    const zeros = [0x01, ...new Array<number>(32).fill(0)];
+    const { session, sent } = await golf({
+      runIdle: zeros,
+      supportedPids: [...GOLF_PIDS, '017F'],
+      pidBytes: { '017f': PID_7F },
+    });
+    expect(await session.readEngineRunTime()).toEqual({
+      totalS: 3156608,
+      idleS: 736000,
+      source: 'pid7f',
+    });
+    expect(sent).toEqual(expect.arrayContaining(['0916', '017F']));
+  });
+
+  it('readEngineRunTime ignores a 017F answer that is not 41 7F', async () => {
+    const { session, sent } = await golf({ supportedPids: [...GOLF_PIDS, '017F'] });
+    // The ECU answers 017F with an unrelated 20-byte frame (here the VIN's `49 02 01 …`), whose
+    // bytes after the first two would otherwise decode as a PID 7F run time.
+    const client = (session as unknown as { client: { command(cmd: string): Promise<unknown> } })
+      .client;
+    const command = client.command.bind(client);
+    client.command = (cmd: string) => command(cmd === '017F' ? '0902' : cmd);
+    expect(await session.readEngineRunTime()).toBeNull();
+    expect(sent).toContain('0902');
+  });
+
   it('readEngineRunTime returns null when neither 0916 nor PID 7F answers', async () => {
     const { session } = await golf({ supportedPids: [...GOLF_PIDS, '017F'] });
     expect(await session.readEngineRunTime()).toBeNull();

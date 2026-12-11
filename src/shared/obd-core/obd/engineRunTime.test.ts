@@ -31,6 +31,10 @@ describe('decodePid7F', () => {
     expect(decodePid7F([0x03, ...NA, 0, 0x0b, 0x3b, 0x00, 0, 0, 0, 0])).toBeNull();
   });
 
+  it('returns null when total run time reads 0 (never a 0 h figure)', () => {
+    expect(decodePid7F([0x03, 0, 0, 0, 0, 0, 0x0b, 0x3b, 0x00, 0, 0, 0, 0])).toBeNull();
+  });
+
   it('reports idle as null when it reads FFFFFFFF (not available)', () => {
     expect(decodePid7F([0x03, 0, 0x30, 0x2a, 0x80, ...NA, 0, 0, 0, 0])).toEqual({
       totalS: 3156608,
@@ -81,6 +85,22 @@ describe('decodeMode09RunIdle', () => {
       ...fueled,
       ...runRecent,
       ...NA,
+      ...idleRecent,
+      ...idleLifetime,
+    ];
+    expect(decodeMode09RunIdle(bytes)).toBeNull();
+  });
+
+  it('returns null when the lifetime run time reads 0', () => {
+    const bytes = [
+      ...header,
+      ...ign,
+      ...fueled,
+      ...runRecent,
+      0,
+      0,
+      0,
+      0,
       ...idleRecent,
       ...idleLifetime,
     ];

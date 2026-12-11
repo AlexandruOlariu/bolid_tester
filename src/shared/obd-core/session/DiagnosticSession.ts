@@ -495,7 +495,7 @@ export class DiagnosticSession {
 
   /** Lifetime engine run (and idle) time: Mode 09 `0916` (experimental) when enabled, else / then
    *  Mode 01 PID 7F. `017F` is skipped when the discovered supported PIDs exclude it. Null when
-   *  neither answers. */
+   *  neither answers (a 0 run time, or a `017F` answer that is not `41 7F`, counts as none). */
   async readEngineRunTime(): Promise<EngineRunTime | null> {
     if (MODE09_RUN_IDLE_ENABLED) {
       const r = await this.client.command('0916');
@@ -504,7 +504,7 @@ export class DiagnosticSession {
     }
     if (this.supported.length > 0 && !this.supported.includes('017F')) return null;
     const r = await this.client.command('017F');
-    if (r.notice || r.bytes.length < 2) return null;
+    if (r.notice || r.bytes[0] !== 0x41 || r.bytes[1] !== 0x7f) return null;
     return decodePid7F(r.bytes.slice(2));
   }
 
