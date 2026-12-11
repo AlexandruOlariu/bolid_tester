@@ -174,6 +174,31 @@ Request `0902`. On CAN the response is a multi-frame (ISO-TP) message; on K-line
 several lines. The app strips the `49 02` headers and a leading frame/count byte, concatenates the
 remaining bytes, and decodes ASCII to the 17-character VIN.
 
+## Mode 09 lifetime counters
+
+**OBFCM** (on-board fuel consumption monitoring) — Mode 09 InfoType `0x17`, request `0917` (VCDS
+"Type 17" is hex; the OBD-on-UDS alias is DID `F817`). Mandatory for EU registrations from
+2021-01-01 (Reg. (EU) 2018/1832, Annex XXII). Response `49 17 01` + 16 bytes, four uint32
+big-endian:
+
+| Bytes | Counter                | Scale  |
+| ----- | ---------------------- | ------ |
+| 0–3   | Recent distance        | ÷10 km |
+| 4–7   | Lifetime distance      | ÷10 km |
+| 8–11  | Recent fuel consumed   | ÷100 L |
+| 12–15 | Lifetime fuel consumed | ÷100 L |
+
+`FFFFFFFF` = not available for that counter. Decoded by `decodeObfcm` (`obd/obfcm.ts`): a field
+reading `FFFFFFFF` is `null`; a response that is not `49 17`, has fewer than 16 data bytes, or has
+every counter unavailable decodes to `null`. Example (Golf 8):
+`49 17 01 00 00 9A B1 00 00 9B 0D 00 00 8B F9 00 00 8D 28` → 3960.1 km / 3969.3 km / 358.33 L /
+361.36 L.
+
+**Unverified layout:** the byte layout comes from community captures (github.com/Anush-aj/obfcm;
+forums.ross-tech.com thread 36805), **not** checked against the SAE J1979-DA text, so the app
+labels these values **experimental**. The counters can reset on ECU replacement or battery
+disconnect.
+
 ## Error/notice strings from the ELM327
 
 `NO DATA`, `SEARCHING...`, `UNABLE TO CONNECT`, `BUS INIT: ...`, `STOPPED`, `BUFFER FULL`, `?`

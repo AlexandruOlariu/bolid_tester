@@ -18,3 +18,13 @@ export function bytesToString(bytes: Uint8Array | number[]): string {
 export function asciiToBytes(s: string): number[] {
   return Array.from(s).map((c) => c.charCodeAt(0) & 0xff);
 }
+
+/** uint32 big-endian at `offset` (multiplication, not shifts, so values ≥ 2³¹ stay positive). */
+export function readUint32BE(bytes: number[], offset: number): number {
+  return (
+    bytes[offset] * 0x1000000 +
+    bytes[offset + 1] * 0x10000 +
+    bytes[offset + 2] * 0x100 +
+    bytes[offset + 3]
+  );
+}
