@@ -188,15 +188,41 @@ describe('lifetime average speed checks (plan 37)', () => {
     }) as LifetimeUsage;
 
   it('adds only an info check when the car reports nothing new (score unchanged)', () => {
-    const r = assessInspection({ ...clean, lifetime: { kind: 'unavailable', rollback: null } });
+    const r = assessInspection({
+      ...clean,
+      lifetime: { kind: 'unavailable', rollback: null, missing: ['runTime'] },
+    });
     expect(r.verdict).toBe('pass');
     expect(r.score).toBe(100);
     expect(r.checks.find((c) => c.id === 'avg-speed')).toMatchObject({
       label: 'Lifetime average speed',
       status: 'info',
-      detail: expect.stringContaining('this car does not report lifetime engine hours'),
+      detail: 'Not available — this car does not report lifetime engine hours.',
     });
     expect(r.checks.some((c) => c.id === 'odometer' || c.id === 'low-average')).toBe(false);
+  });
+
+  it('asks for the dashboard km when only the lifetime distance is missing', () => {
+    const r = assessInspection({
+      ...clean,
+      lifetime: { kind: 'unavailable', rollback: null, missing: ['distance'] },
+    });
+    expect(r.checks.find((c) => c.id === 'avg-speed')?.detail).toBe(
+      'Not available — this car does not report a lifetime distance — enter the dashboard km to get the lifetime average.',
+    );
+  });
+
+  it('names both missing inputs when neither is reported', () => {
+    const r = assessInspection({
+      ...clean,
+      lifetime: { kind: 'unavailable', rollback: null, missing: ['distance', 'runTime'] },
+    });
+    const detail = r.checks.find((c) => c.id === 'avg-speed')?.detail;
+    expect(detail).toContain(
+      'this car does not report a lifetime distance — enter the dashboard km to get the lifetime average',
+    );
+    expect(detail).toContain('this car does not report lifetime engine hours');
+    expect(r.score).toBe(100);
   });
 
   it('adds no avg-speed check when no lifetime assessment was given', () => {
@@ -250,7 +276,11 @@ describe('lifetime average speed checks (plan 37)', () => {
   it('warns on a possible odometer rollback (score 88)', () => {
     const r = assessInspection({
       ...clean,
-      lifetime: { kind: 'unavailable', rollback: { ecuKm: 245000, dashboardKm: 150000 } },
+      lifetime: {
+        kind: 'unavailable',
+        rollback: { ecuKm: 245000, dashboardKm: 150000 },
+        missing: ['runTime'],
+      },
     });
     expect(r.verdict).toBe('caution');
     expect(r.score).toBe(88);
@@ -306,6 +336,7 @@ describe('lifetime average speed checks (plan 37)', () => {
         distanceKm: 1400,
         runTimeH: 20,
         rollback: null,
+        missing: ['runTime'],
       },
     });
     const longDetail = long.checks.find((c) => c.id === 'avg-speed')?.detail;
@@ -322,10 +353,12 @@ describe('lifetime average speed checks (plan 37)', () => {
         distanceKm: 140,
         runTimeH: 2,
         rollback: null,
+        missing: ['distance'],
       },
     });
     const shortDetail = short.checks.find((c) => c.id === 'avg-speed')?.detail;
     expect(shortDetail).toContain('partial — only since codes were last cleared');
+    expect(shortDetail).toContain('enter the dashboard km');
     expect(shortDetail).not.toMatch(/city|mixed|long-distance/);
     expect(short.score).toBe(100);
   });

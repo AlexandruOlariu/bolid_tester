@@ -13,7 +13,7 @@
 import type { MonitorStatus } from '../obd/readiness';
 import type { Dtc } from '../obd/dtc';
 import { IuprReport } from '../obd/iupr';
-import type { LifetimeUsage, UsageBand } from './lifetimeUsage';
+import type { LifetimeUsage, MissingLifetimeInput, UsageBand } from './lifetimeUsage';
 
 export interface InspectionInput {
   vinValid: boolean | null;
@@ -70,7 +70,16 @@ const DISTANCE_SOURCE_TEXT = {
 
 const RUN_TIME_SOURCE_TEXT = { mode09: 'Mode 09', pid7f: 'PID 7F' } as const;
 
-const NO_LIFETIME = 'this car does not report lifetime engine hours';
+const MISSING_TEXT: Record<MissingLifetimeInput, string> = {
+  distance:
+    'this car does not report a lifetime distance — enter the dashboard km to get the lifetime average',
+  runTime: 'this car does not report lifetime engine hours',
+};
+
+/** Why there is no lifetime figure, e.g. "Not available — this car does not report …". */
+function notAvailable(missing: MissingLifetimeInput[]): string {
+  return `Not available — ${missing.map((m) => MISSING_TEXT[m]).join('; ')}`;
+}
 
 /** The `info` avg-speed check plus any tampering `warn`s for a lifetime assessment. */
 function lifetimeChecks(u: LifetimeUsage, diesel: boolean): InspectionCheck[] {
@@ -106,7 +115,7 @@ function lifetimeChecks(u: LifetimeUsage, diesel: boolean): InspectionCheck[] {
       id: 'avg-speed',
       label,
       status: 'info',
-      detail: `Not available — ${NO_LIFETIME}; partial — only since codes were last cleared (${km(
+      detail: `${notAvailable(u.missing)}; partial — only since codes were last cleared (${km(
         u.distanceKm,
       )} / ${Math.round(u.runTimeH)} h): ${Math.round(u.avgSpeedKmh)} km/h${band}.`,
     });
@@ -115,7 +124,7 @@ function lifetimeChecks(u: LifetimeUsage, diesel: boolean): InspectionCheck[] {
       id: 'avg-speed',
       label,
       status: 'info',
-      detail: `Not available — ${NO_LIFETIME}.`,
+      detail: `${notAvailable(u.missing)}.`,
     });
   }
 

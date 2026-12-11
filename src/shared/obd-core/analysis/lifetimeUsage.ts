@@ -28,6 +28,9 @@ export interface LifetimeUsageInput {
   sinceClearMin: number | null;
 }
 
+/** The lifetime inputs that were not available, distance first. */
+export type MissingLifetimeInput = 'distance' | 'runTime';
+
 /** Dashboard km lower than the car's own distance by more than the tolerance. */
 export type OdometerRollback = { ecuKm: number; dashboardKm: number } | null;
 
@@ -63,8 +66,10 @@ export type LifetimeUsage =
       distanceKm: number;
       runTimeH: number;
       rollback: OdometerRollback;
+      /** Why there is no lifetime figure. */
+      missing: MissingLifetimeInput[];
     }
-  | { kind: 'unavailable'; rollback: OdometerRollback };
+  | { kind: 'unavailable'; rollback: OdometerRollback; missing: MissingLifetimeInput[] };
 
 /** Every threshold of the assessment, in one place. */
 export const LIFETIME_LIMITS = {
@@ -119,7 +124,11 @@ function rollbackOf(ecuKm: number | null, dashboardKm: number | null): OdometerR
   return ecuKm - dashboardKm > tolerance ? { ecuKm, dashboardKm } : null;
 }
 
-function partialOrUnavailable(i: LifetimeUsageInput, rollback: OdometerRollback): LifetimeUsage {
+function partialOrUnavailable(
+  i: LifetimeUsageInput,
+  rollback: OdometerRollback,
+  missing: MissingLifetimeInput[],
+): LifetimeUsage {
   const km = i.sinceClearKm;
   const min = i.sinceClearMin;
   if (positive(km) && km >= L.partialMinKm && positive(min)) {
@@ -127,10 +136,10 @@ function partialOrUnavailable(i: LifetimeUsageInput, rollback: OdometerRollback)
     const avgSpeedKmh = km / runTimeH;
     if (avgSpeedKmh <= L.maxKmh) {
       const band = km >= L.partialBandMinKm ? bandOf(avgSpeedKmh) : null;
-      return { kind: 'partial', avgSpeedKmh, band, distanceKm: km, runTimeH, rollback };
+      return { kind: 'partial', avgSpeedKmh, band, distanceKm: km, runTimeH, rollback, missing };
     }
   }
-  return { kind: 'unavailable', rollback };
+  return { kind: 'unavailable', rollback, missing };
 }
 
 /** Assess lifetime usage from whatever distance / run-time sources the car (and user) gave. */
@@ -140,7 +149,12 @@ export function assessLifetimeUsage(i: LifetimeUsageInput): LifetimeUsage {
   const distance =
     car ?? (positive(i.dashboardKm) ? { km: i.dashboardKm, source: 'dashboard' as const } : null);
   const runTime = i.runTime && positive(i.runTime.totalS) ? i.runTime : null;
-  if (!distance || !runTime) return partialOrUnavailable(i, rollback);
+  if (!distance || !runTime) {
+    const missing: MissingLifetimeInput[] = [];
+    if (!distance) missing.push('distance');
+    if (!runTime) missing.push('runTime');
+    return partialOrUnavailable(i, rollback, missing);
+  }
 
   const distanceKm = distance.km;
   const runTimeH = runTime.totalS / 3600;

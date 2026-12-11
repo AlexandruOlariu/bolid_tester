@@ -79,7 +79,7 @@ describe('inspection agent tools', () => {
       'pass: Emissions readiness — All supported monitors complete.',
       'info: Freeze frame — A freeze frame is present — a fault was recorded at some point.',
       'pass: In-use counters (IUPR) — 1500 monitoring cycles / 1800 ignition cycles — consistent with a driven car.',
-      'info: Lifetime average speed — Not available — this car does not report lifetime engine hours.',
+      'info: Lifetime average speed — Not available — this car does not report a lifetime distance — enter the dashboard km to get the lifetime average; this car does not report lifetime engine hours.',
     ]);
     expect(r.summary).toBe('Used-car check: fail, score 40/100');
     expect(r.findings).toEqual([

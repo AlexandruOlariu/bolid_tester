@@ -130,7 +130,7 @@ describe('lifetime usage', () => {
 
   it('treats a zero run time as no run time, never dividing by zero', () => {
     const r = assessLifetimeUsage({ ...NONE, odometerKm: 200000, runTime: hours(0) });
-    expect(r).toEqual({ kind: 'unavailable', rollback: null });
+    expect(r).toEqual({ kind: 'unavailable', rollback: null, missing: ['runTime'] });
   });
 
   describe('odometer rollback cross-check', () => {
@@ -165,7 +165,11 @@ describe('lifetime usage', () => {
 
     it('cross-checks even without a run time', () => {
       const r = assessLifetimeUsage({ ...NONE, obfcm: obfcm(224680), dashboardKm: 180000 });
-      expect(r).toEqual({ kind: 'unavailable', rollback: { ecuKm: 224680, dashboardKm: 180000 } });
+      expect(r).toEqual({
+        kind: 'unavailable',
+        rollback: { ecuKm: 224680, dashboardKm: 180000 },
+        missing: ['runTime'],
+      });
     });
 
     it('cross-checks on an implausible result', () => {
@@ -223,12 +227,46 @@ describe('lifetime usage', () => {
         sinceClearKm: 18300,
         sinceClearMin: 23400,
       });
-      expect(r.kind).toBe('partial');
+      expect(r).toMatchObject({ kind: 'partial', missing: ['distance'] });
+    });
+
+    it('records what was missing on a partial result', () => {
+      const r = assessLifetimeUsage({ ...NONE, sinceClearKm: 18300, sinceClearMin: 23400 });
+      expect(r).toMatchObject({ kind: 'partial', missing: ['distance', 'runTime'] });
     });
   });
 
   it('is unavailable with nothing', () => {
-    expect(assessLifetimeUsage(NONE)).toEqual({ kind: 'unavailable', rollback: null });
+    expect(assessLifetimeUsage(NONE)).toEqual({
+      kind: 'unavailable',
+      rollback: null,
+      missing: ['distance', 'runTime'],
+    });
+  });
+
+  describe('what was missing', () => {
+    it('is the distance when only PID 7F run time is reported', () => {
+      expect(assessLifetimeUsage({ ...NONE, runTime: hours(5000) })).toEqual({
+        kind: 'unavailable',
+        rollback: null,
+        missing: ['distance'],
+      });
+    });
+
+    it('is the run time when only the OBFCM distance is reported', () => {
+      expect(assessLifetimeUsage({ ...NONE, obfcm: obfcm(224680) })).toEqual({
+        kind: 'unavailable',
+        rollback: null,
+        missing: ['runTime'],
+      });
+    });
+
+    it('is the run time when the dashboard km stands in for the distance', () => {
+      expect(assessLifetimeUsage({ ...NONE, dashboardKm: 150000 })).toMatchObject({
+        kind: 'unavailable',
+        missing: ['runTime'],
+      });
+    });
   });
 
   it('keeps every threshold in LIFETIME_LIMITS', () => {

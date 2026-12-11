@@ -143,7 +143,11 @@ describe('runInspection', () => {
   it('leaves every pre-existing check of the default Golf unchanged', async () => {
     const { session } = await sessionFor();
     const report = await runInspection(createReadOnlySession(session), null);
-    expect(report.lifetime).toEqual({ kind: 'unavailable', rollback: null });
+    expect(report.lifetime).toEqual({
+      kind: 'unavailable',
+      rollback: null,
+      missing: ['distance', 'runTime'],
+    });
     expect(report.verdict).toBe('fail');
     expect(report.score).toBe(40);
     expect(report.checks.map((c) => [c.id, c.status])).toEqual([
