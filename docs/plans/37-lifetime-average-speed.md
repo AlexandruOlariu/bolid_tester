@@ -300,6 +300,6 @@ Order: distance = OBFCM lifetime → `odometerKm` → `dashboardKm`; run time = 
 
 ## Deferred until an on-car session
 
-- **Confirm `0917` / `017F` / `0916` on a real 2021+ EU car** (any VAG with VCDS): connect the app, run the inspection, and in parallel read VCDS `[33-OBD] Mode 9 Type 16/17`; compare numbers. Save the raw response bytes as fixtures in `obfcm.test.ts` / `engineRunTime.test.ts` and drop the "unverified" note.
+- **Confirm `0917` / `017F` / `0916` on a real 2021+ EU car** (any VAG with VCDS): connect the app, run the inspection, and in parallel read VCDS `[33-OBD] Mode 9 Type 16/17`; compare numbers. Save the raw response bytes as fixtures in `obfcm.test.ts` / `engineRunTime.test.ts` and drop the experimental / not-confirmed-on-a-real-car caveat.
 - ~~**`0916` layout** if Task 3 ended in 2b: capture the raw response with the Bus Sniffer while VCDS reads Type 16, then implement `decodeMode09RunIdle` and flip `MODE09_RUN_IDLE_ENABLED`.~~ **Resolved without the car:** Task 3 ended in 2a — the layout comes from the SAE J1979-DA (2017-02) Annex G InfoType table (ITID 0x16 rows), so `decodeMode09RunIdle` is implemented and `MODE09_RUN_IDLE_ENABLED` is `true` ([OBD2 reference](../obd2-reference.md#mode-09-lifetime-counters)). Confirming it on a real car stays in the first item.
 - **Owner's Golf Plus 2009:** check in _Vehicle info_ whether `014E` / `017F` appear in the supported-PID list; record the result in `docs/vehicles/golf-plus-2009-20tdi.md`.

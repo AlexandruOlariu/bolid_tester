@@ -49,9 +49,11 @@ honest "not available".
   `014E` and `017F` are sent only when the car's supported-PID list includes them (or when the
   list is empty).
 - A counter reading `FFFFFFFF` (not available), 0, or a truncated answer counts as not reported and
-  falls through to the next source — never shown as a number.
-- **Idle share** (% of run time at idle) when the run-time source gives idle time; **lifetime
-  L/100 km** only when OBFCM gives both lifetime fuel and lifetime distance.
+  falls through to the next source — never shown as a number (an all-zero `0916` falls through to
+  `017F`; a `017F` answer that does not start `41 7F` is ignored).
+- **Idle share** (% of run time at idle) when the run-time source gives idle time, and not when
+  the idle time exceeds the run time; **lifetime L/100 km** only when OBFCM gives both lifetime
+  fuel and lifetime distance, and only within **2–40 L/100 km**.
 - **Experimental:** values decoded from Mode 09 (OBFCM distance, `0916` run time) are labelled
   experimental — the layouts come from the SAE J1979-DA table and published captures, not yet from
   a real EU car.
@@ -70,12 +72,17 @@ wear.
 **Checks** (the number itself never changes the score):
 
 - `avg-speed` **Lifetime average speed** — always `info`: the figure, band, inputs and sources; or
-  "values look implausible"; or "Not available — …" saying what is missing (no lifetime distance →
-  "enter the dashboard km"; no engine hours; or both).
+  "values look implausible" with the raw inputs; or "Not available — …" saying what is missing (no
+  lifetime distance → "enter the dashboard km"; no engine hours; or both — then without the
+  dashboard-km hint, which cannot help without engine hours). Km have thousands separators; engine
+  hours have one decimal below 10 h and never read "0" (`<0.1`). A figure — or a refused pair — fed
+  by a Mode 09 value ends "Experimental — decoded from Mode 09 data".
 - `odometer` **Odometer cross-check** — `warn` when the user typed the dashboard km and the car
   reports a distance (OBFCM or A6), and the dashboard is **lower** than the car's figure by more
-  than **max(1,000 km, 2 %)**: "possible odometer rollback". Computed whatever the outcome of the
-  average (also when it is partial, implausible or not available).
+  than **max(1,000 km, 2 %)**: "possible odometer rollback" — with "(OBFCM, experimental)" after the
+  ECU km when that distance is the OBFCM one. Computed whether the average is shown, partial or not
+  available — but **not when it is implausible**: the car's own distance fed the refused pair
+  (e.g. a corrupt 378,000 km OBFCM count), so it is not trusted for the cross-check.
 - `low-average` **Very low average for its engine hours** — `warn` when the average is below
   **15 km/h** and the distance is the dashboard km: extreme city use, or a rolled-back odometer.
   With a car-reported distance a low average is just "mostly city".
@@ -85,8 +92,9 @@ Tampering flags are `warn`, never `fail` (−12 each, verdict at most **caution*
 **Partial fallback.** Without a lifetime pair, when PIDs `0131` (distance since codes cleared) and
 `014E` (run time since codes cleared) both answer, the check and card **also** show a partial figure,
 always labelled "Partial — only since the fault codes were last cleared". It gets a band only when
-its window is at least **1,000 km**; a partial figure above 130 km/h is not shown. Otherwise the
-result is "not available".
+its window is at least **1,000 km**; a partial figure above 130 km/h is not shown, nor one where
+`0131` or `014E` reads **65,535** (km / min — the counters saturate there, so the ratio would be
+garbage). Otherwise the result is "not available".
 
 **Dashboard km.** An optional numeric field "Dashboard km (optional)" above **Run inspection**
 (spaces, dots and commas read as thousands separators: `224.680`, `224 680` → 224,680; empty, 0 or
@@ -103,8 +111,9 @@ old reading goes stale — and pre-filled when the car is selected again; the AI
 - **LifetimeUsageCard** — above the checks: "Lifetime average speed" with the km/h figure, the
   inputs (`224,680 km · 5,480 engine h · idle 23 % · 6.0 L/100 km lifetime`), the band and a source
   line (e.g. "Source: OBFCM distance (Mode 09) + engine run time (Mode 09)"); an **Experimental**
-  tag when a Mode 09 value fed the figure. Partial: the figure, its inputs, the partial label and
-  what is missing; implausible: the inputs and "no average shown"; not available: what is missing.
+  tag when a Mode 09 value fed the figure (also on an implausible one). Partial: the figure, its
+  inputs, the partial label and what is missing; implausible: the inputs and "no average shown";
+  not available: what is missing.
   The odometer / low-average warnings are check rows, not repeated on the card. Strings in `en`
   and `ro` (`inspection:lifetime.*`, `inspection:dashboardKm*`).
 
@@ -120,8 +129,10 @@ old reading goes stale — and pre-filled when the car is selected again; the AI
   `{ verdict, score, checks[], lifetime }`. No I/O; unit-tested, incl. the recently-cleared
   heuristic and the lifetime checks.
 - `obd-core/analysis/lifetimeUsage.ts` — `assessLifetimeUsage(input)` → a `LifetimeUsage`
-  (`lifetime` | `implausible` | `partial` | `unavailable`; every kind carries `rollback`, the last
-  two also `missing: ('distance' | 'runTime')[]`) and `LIFETIME_LIMITS`. Decoders `decodeObfcm`
+  (`lifetime` | `implausible` | `partial` | `unavailable`; every kind carries `rollback` —
+  `{ ecuKm, ecuSource: 'obfcm' | 'odometer-pid', dashboardKm }`, always null on `implausible` —
+  the first two `experimental`, the last two `missing: ('distance' | 'runTime')[]`) and
+  `LIFETIME_LIMITS`. Decoders `decodeObfcm`
   (`obd/obfcm.ts`), `decodeMode09RunIdle` / `decodePid7F` (`obd/engineRunTime.ts`); session reads
   `readObfcm()` and `readEngineRunTime()` (`0916`, then `017F`), both on the read-only facade.
 - `api/runInspection.ts` — `runInspection(ro, knownVin, dashboardKm = null)`: the reads
@@ -138,8 +149,9 @@ old reading goes stale — and pre-filled when the car is selected again; the AI
   on the read-only facade with the run's VIN and the dashboard km — the optional `dashboard_km`
   argument, else the km typed on the Inspection screen for the active car; digest
   `Verdict: <verdict> (score N/100)`, then
-  `Lifetime: <avg> km/h (<band>) over <km> km / <h> h [<distance src> + <run-time src>]` (or
-  `partial` / `implausible` / `unavailable` with what is missing), then one
+  `Lifetime: <avg> km/h (<band>) over <km> km / <h> h [<distance src> + <run-time src>, experimental]`
+  (the `, experimental` suffix only when a Mode 09 value fed it; or `partial` / `unavailable` with
+  what is missing, or `implausible (<km> km / <h> h[, experimental])`), then one
   `<status>: <label> — <detail>` line per check, clamped with `… (N more)`; one finding
   `inspection:agent.finding.<verdict>` — pass `ok`, caution `info`, fail `warn` — with the score),
   the `used_car_check` procedure and the `used_car_check` skill to the

@@ -126,7 +126,8 @@ lines), reassembled into a single frame.
 
 `017F` is 13 data bytes: each run time is a uint32 big-endian (J–M = PTO). It is decoded by
 `decodePid7F` (`obd/engineRunTime.ts`), not the live-data registry; total unsupported (bit0 clear)
-or reading `FFFFFFFF` (not available) ⇒ no run time; idle unsupported or `FFFFFFFF` ⇒ no idle time.
+or reading `FFFFFFFF` (not available) or 0 ⇒ no run time; idle unsupported or `FFFFFFFF` ⇒ no idle
+time. The session decodes a `017F` answer only when it starts `41 7F`.
 
 Diesels typically expose fewer PIDs (often no MAF/lambda the same way; coolant, RPM, speed, IAT,
 MAP, load, run-time, voltage are usually present). The app **only** shows PIDs the ECU reports as
@@ -217,7 +218,8 @@ Recent/Lifetime pairs:
 
 Decoded by `decodeMode09RunIdle` (`obd/engineRunTime.ts`) into the **Lifetime** run and idle
 times; switched on by `MODE09_RUN_IDLE_ENABLED`. A response that is not `49 16`, has fewer than 32
-data bytes, or reads `FFFFFFFF` for lifetime run time decodes to `null`; lifetime idle reading
+data bytes, or reads `FFFFFFFF` or 0 for lifetime run time decodes to `null` (so the session falls
+through to `017F`); lifetime idle reading
 `FFFFFFFF` ⇒ no idle time. "Recent" values reset with Service $04 or after 50 h of propulsion
 time; "Lifetime" values reset only on loss of KAM/NVRAM (keep-alive / non-volatile memory) or ECU
 reprogramming.

@@ -56,8 +56,10 @@ diesels from ~2010+). On the owner's own Golf Plus 2009 it will most likely repo
 | Odometer                             | **User input** — dashboard km                                              | —                                                                                              | Optional field on the inspection screen.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | Partial window (fallback only)       | PID **0x31** ÷ PID **0x4E**                                                | `0131`, `014E`                                                                                 | Distance and engine time since DTCs were cleared. **Not lifetime** — see Fallback.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 
-Support is detected from the existing supported-PID bitmaps (Mode 01) and the Mode 09 support
-bitmap (`0900`), not by blind requests where avoidable.
+Support detection, as built: `014E` and `017F` are sent only when the Mode 01 supported-PID
+discovery lists them (or the list is empty); `0917`, `0916` and `01A6` are sent directly — no
+`0900` Mode 09 bitmap is read, and the Mode 01 discovery stops at `0160` — and a `NO DATA` answer
+means not available.
 
 ## Approaches considered
 
@@ -109,8 +111,8 @@ partial figure unless the window is ≥ 1,000 km. _(Confirmed by the owner, 2026
 
 ### Trust in the decoded layouts
 
-Both Mode 09 layouts (0x17 OBFCM, 0x16 run/idle time) come from community captures, not the SAE
-text. Following the project's existing convention for experimental data (Mode 22 DIDs, DPF):
+When this was written, both Mode 09 layouts (0x17 OBFCM, 0x16 run/idle time) were known only from
+community captures, not the SAE text — superseded by the _Outcome_ note below. Following the project's existing convention for experimental data (Mode 22 DIDs, DPF):
 values decoded from them **are shown, labelled "experimental"**, and always pass the plausibility
 gate first. 0x17 has a published layout and worked examples, so it ships on. **0x16 ships only if
 the builder finds a published layout or capture** (SAE J1979-DA table, Ross-Tech / community
