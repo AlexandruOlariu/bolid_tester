@@ -40,6 +40,15 @@ export interface SimScenario {
   /** IUPR (Mode 09 08/0B) payload after the 0x49 0x08/0x0B echo: [itemCount, ...2-byte items]. */
   iuprSpark?: number[];
   iuprCompression?: number[];
+  /** OBFCM lifetime counters (Mode 09 17) payload after the 0x49 0x17 echo: [itemCount, 16 bytes];
+   *  omitted -> "NO DATA". */
+  obfcm?: number[];
+  /** Engine run/idle time (Mode 09 16) payload after the 0x49 0x16 echo: [itemCount, 32 bytes];
+   *  omitted -> "NO DATA". */
+  runIdle?: number[];
+  /** Live Mode 01 data bytes per PID (lower-case, e.g. '017f'), consulted before the defaults. The
+   *  PID must still be in `supportedPids` to answer. */
+  pidBytes?: Record<string, number[]>;
   /** Ignition type reported in Mode 01 PID 01 byte B bit 3 (readiness monitor set). Default spark;
    *  diesel profiles use 'compression' (buildScenario sets it from the profile's fuel). */
   ignition?: 'spark' | 'compression';
@@ -195,9 +204,12 @@ export class MockTransport implements Transport {
     this.holdUntil = Date.now() + Math.max(0, ms);
   }
 
-  /** The live data bytes of Mode 01 PID `pid` (lower-case, e.g. `010c`): the rev hold and the
-   *  scripted fault on top of the default idle bytes. Undefined when there is no default either. */
+  /** The live data bytes of Mode 01 PID `pid` (lower-case, e.g. `010c`): the scenario's `pidBytes`,
+   *  else the rev hold and the scripted fault on top of the default idle bytes. Undefined when there
+   *  is no default either. */
   private livePidBytes(pid: string): number[] | undefined {
+    const scripted = this.scenario.pidBytes?.[pid];
+    if (scripted) return scripted;
     const holding = Date.now() < this.holdUntil;
     const fault = this.scenario.simFault;
     if (holding && pid === '010c') return HOLD_RPM_BYTES;
@@ -635,6 +647,15 @@ export class MockTransport implements Transport {
     if (h === '090B') {
       const d = this.scenario.iuprCompression;
       return d ? '490B' + toHex(d) : 'NO DATA';
+    }
+    // Mode 09 16 / 17 — engine run/idle time and OBFCM lifetime counters.
+    if (h === '0916') {
+      const d = this.scenario.runIdle;
+      return d ? '4916' + toHex(d) : 'NO DATA';
+    }
+    if (h === '0917') {
+      const d = this.scenario.obfcm;
+      return d ? '4917' + toHex(d) : 'NO DATA';
     }
 
     // Mode 05 — O2 monitoring results (tid + sensor).

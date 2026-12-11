@@ -94,6 +94,28 @@ describe('createReadOnlySession', () => {
     expect(typeof (await ro.adapterVersion())).toBe('string');
   });
 
+  it('reads the lifetime counters (0917, 0916 / 017F) through the session', async () => {
+    const mock = new MockTransport(
+      buildScenario('golf-plus-2009-20tdi', {
+        obfcm: [0x01, 0, 0, 0x9a, 0xb1, 0, 0, 0x9b, 0x0d, 0, 0, 0x8b, 0xf9, 0, 0, 0x8d, 0x28],
+        supportedPids: [...buildScenario('golf-plus-2009-20tdi').supportedPids, '017F'],
+        pidBytes: { '017f': [0x03, 0, 0x30, 0x2a, 0x80, 0, 0x0b, 0x3b, 0x00, 0, 0, 0, 0] },
+      }),
+    );
+    const s = new DiagnosticSession(mock, { commandTimeoutMs: 1000, firstCommandTimeoutMs: 1000 });
+    await s.connect();
+    const facade = createReadOnlySession(s);
+    const obfcm = await facade.readObfcm();
+    expect(obfcm).toEqual(await s.readObfcm());
+    expect(obfcm?.lifetimeDistanceKm).toBeCloseTo(3969.3);
+    const runTime = await facade.readEngineRunTime();
+    expect(runTime).toEqual(await s.readEngineRunTime());
+    expect(runTime).toEqual({ totalS: 3156608, idleS: 736000, source: 'pid7f' });
+    // The Golf default scenario answers neither.
+    expect(await ro.readObfcm()).toBeNull();
+    expect(await ro.readEngineRunTime()).toBeNull();
+  });
+
   it('request() sends a read and returns the response bytes', async () => {
     const bytes = await ro.request('0100');
     expect(bytes?.[0]).toBe(0x41);

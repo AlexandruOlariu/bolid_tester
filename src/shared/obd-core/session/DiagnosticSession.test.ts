@@ -1,5 +1,5 @@
 import { DiagnosticSession } from './DiagnosticSession';
-import { MockTransport } from '../transport/MockTransport';
+import { MockTransport, type SimScenario } from '../transport/MockTransport';
 import { buildScenario } from '../transport/scenarios';
 import { getVehicleProfile } from '../../vehicles';
 import { ProtocolId } from '../obd/protocols';
@@ -371,5 +371,89 @@ describe('DiagnosticSession.exclusive', () => {
     await expect(failing).rejects.toThrow('boom');
     await expect(throwing).rejects.toThrow('sync');
     await expect(next).resolves.toBe('ok');
+  });
+});
+
+describe('DiagnosticSession lifetime counter reads (plan 37)', () => {
+  /** `0917` payload after `49 17` from the Ross-Tech Golf 8 capture (lifetime 3969.3 km). */
+  const GOLF8_OBFCM = [
+    0x01, 0, 0, 0x9a, 0xb1, 0, 0, 0x9b, 0x0d, 0, 0, 0x8b, 0xf9, 0, 0, 0x8d, 0x28,
+  ];
+  /** PID 7F data after `41 7F`: total + idle supported, 3156608 s total, 736000 s idle. */
+  const PID_7F = [0x03, 0, 0x30, 0x2a, 0x80, 0, 0x0b, 0x3b, 0x00, 0, 0, 0, 0];
+  /** `0916` payload after `49 16` (SAE J1979-DA ITID 0x16): lifetime run 181545 s, idle 20231 s. */
+  const RUN_IDLE = [
+    0x01, 0, 0, 0, 0x77, 0, 0, 0, 0x9b, 0, 0, 0, 0x77, 0, 0, 0, 0x9b, 0x00, 0x02, 0xb7, 0x68, 0x00,
+    0x02, 0xc5, 0x29, 0x00, 0x00, 0x48, 0xba, 0x00, 0x00, 0x4f, 0x07,
+  ];
+  const GOLF_PIDS = buildScenario('golf-plus-2009-20tdi').supportedPids;
+
+  /** A connected session on the Golf simulator with `overrides`, logging every command sent. */
+  async function golf(overrides: Partial<SimScenario> = {}) {
+    const mock = new MockTransport(buildScenario('golf-plus-2009-20tdi', overrides));
+    const sent: string[] = [];
+    const write = mock.write.bind(mock);
+    mock.write = (b: Uint8Array) => {
+      sent.push(bytesToString(b).trim());
+      return write(b);
+    };
+    const session = new DiagnosticSession(mock, {
+      commandTimeoutMs: 1000,
+      firstCommandTimeoutMs: 1000,
+    });
+    await session.connect();
+    return { session, sent };
+  }
+
+  it('readObfcm decodes the lifetime counters from 0917', async () => {
+    const { session } = await golf({ obfcm: GOLF8_OBFCM });
+    const c = await session.readObfcm();
+    expect(c?.lifetimeDistanceKm).toBeCloseTo(3969.3);
+    expect(c?.lifetimeFuelL).toBeCloseTo(361.36);
+  });
+
+  it('readObfcm returns null when the car does not answer 0917', async () => {
+    const { session } = await golf();
+    expect(await session.readObfcm()).toBeNull();
+  });
+
+  it('readEngineRunTime reads PID 7F when 0916 gets no answer', async () => {
+    const { session } = await golf({
+      supportedPids: [...GOLF_PIDS, '017F'],
+      pidBytes: { '017f': PID_7F },
+    });
+    expect(session.supportedPids).toContain('017F');
+    expect(await session.readEngineRunTime()).toEqual({
+      totalS: 3156608,
+      idleS: 736000,
+      source: 'pid7f',
+    });
+  });
+
+  it('readEngineRunTime prefers the Mode 09 0916 lifetime run/idle time', async () => {
+    const { session, sent } = await golf({
+      runIdle: RUN_IDLE,
+      supportedPids: [...GOLF_PIDS, '017F'],
+      pidBytes: { '017f': PID_7F },
+    });
+    expect(await session.readEngineRunTime()).toEqual({
+      totalS: 181545,
+      idleS: 20231,
+      source: 'mode09',
+    });
+    expect(sent).not.toContain('017F');
+  });
+
+  it('readEngineRunTime returns null when neither 0916 nor PID 7F answers', async () => {
+    const { session } = await golf({ supportedPids: [...GOLF_PIDS, '017F'] });
+    expect(await session.readEngineRunTime()).toBeNull();
+  });
+
+  it('readEngineRunTime does not send 017F when the discovered PIDs exclude it', async () => {
+    const { session, sent } = await golf({ pidBytes: { '017f': PID_7F } });
+    expect(session.supportedPids.length).toBeGreaterThan(0);
+    expect(await session.readEngineRunTime()).toBeNull();
+    expect(sent).toContain('0916');
+    expect(sent).not.toContain('017F');
   });
 });

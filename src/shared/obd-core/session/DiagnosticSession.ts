@@ -13,6 +13,13 @@ import { parseDtcBytes, decodeDtcBytes, toDtc, Dtc } from '../obd/dtc';
 import { parseVin, parseCalibrationId } from '../obd/vin';
 import { decodeMonitorStatus, MonitorStatus } from '../obd/readiness';
 import { decodeMode06, Mode06Result } from '../obd/mode06';
+import { decodeObfcm, ObfcmCounters } from '../obd/obfcm';
+import {
+  decodeMode09RunIdle,
+  decodePid7F,
+  EngineRunTime,
+  MODE09_RUN_IDLE_ENABLED,
+} from '../obd/engineRunTime';
 
 export interface LiveValue {
   pid: string;
@@ -476,6 +483,29 @@ export class DiagnosticSession {
       if (report) return report;
     }
     return null;
+  }
+
+  /** EU OBFCM lifetime distance / fuel counters (Mode 09 InfoType 17). Null when the car does not
+   *  answer `0917` or the answer does not decode. */
+  async readObfcm(): Promise<ObfcmCounters | null> {
+    const r = await this.client.command('0917');
+    if (r.notice || r.bytes.length < 3) return null;
+    return decodeObfcm(r.bytes);
+  }
+
+  /** Lifetime engine run (and idle) time: Mode 09 `0916` (experimental) when enabled, else / then
+   *  Mode 01 PID 7F. `017F` is skipped when the discovered supported PIDs exclude it. Null when
+   *  neither answers. */
+  async readEngineRunTime(): Promise<EngineRunTime | null> {
+    if (MODE09_RUN_IDLE_ENABLED) {
+      const r = await this.client.command('0916');
+      const runIdle = r.notice || r.bytes.length < 3 ? null : decodeMode09RunIdle(r.bytes);
+      if (runIdle) return runIdle;
+    }
+    if (this.supported.length > 0 && !this.supported.includes('017F')) return null;
+    const r = await this.client.command('017F');
+    if (r.notice || r.bytes.length < 2) return null;
+    return decodePid7F(r.bytes.slice(2));
   }
 
   /** Mode 05 O2 monitoring result (non-CAN links only — CAN cars use Mode 06). */

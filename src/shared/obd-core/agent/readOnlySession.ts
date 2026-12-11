@@ -19,6 +19,8 @@ import type { MonitorStatus } from '../obd/readiness';
 import type { Mode06Result } from '../obd/mode06';
 import type { Mode05Result } from '../obd/mode05';
 import type { IuprReport } from '../obd/iupr';
+import type { ObfcmCounters } from '../obd/obfcm';
+import type { EngineRunTime } from '../obd/engineRunTime';
 import { MONITOR_UNAVAILABLE_MESSAGE } from '../transport/Transport';
 import { VAG_UDS_HEADER_CANDIDATES } from '../uds/vagHeaders';
 
@@ -97,6 +99,8 @@ export interface ReadOnlySession {
   readMode06(mid: string): Promise<Mode06Result[]>;
   readMode05(tid: string, sensor?: string): Promise<Mode05Result | null>;
   readIupr(): Promise<IuprReport | null>;
+  readObfcm(): Promise<ObfcmCounters | null>;
+  readEngineRunTime(): Promise<EngineRunTime | null>;
   voltage(): Promise<number | null>;
   adapterVersion(): Promise<string>;
   protocolNumber(): Promise<ProtocolId>;
@@ -233,6 +237,8 @@ export function createReadOnlySession(session: DiagnosticSession): ReadOnlySessi
       return session.readMode05(tid, sensor);
     },
     readIupr: () => session.readIupr(),
+    readObfcm: () => session.readObfcm(),
+    readEngineRunTime: () => session.readEngineRunTime(),
     voltage: () => session.client.voltage(),
     adapterVersion: () => session.client.version(),
     protocolNumber: () => session.client.protocolNumber(),
