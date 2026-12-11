@@ -5,11 +5,15 @@
  *  The headline check is the "recently-cleared" heuristic: a seller can clear fault codes right before
  *  a viewing, but that also resets the emissions readiness monitors, which then take a full drive cycle
  *  to re-complete. Many not-ready monitors + no stored codes + a tiny distance-since-clear is a classic
- *  tell that codes were wiped to hide a fault. */
+ *  tell that codes were wiped to hide a fault.
+ *
+ *  The lifetime average speed (plan 37, `assessLifetimeUsage`) adds an `info` check on how the car
+ *  was driven, plus `warn` checks for an odometer rollback and a very low dashboard-km average. */
 
 import type { MonitorStatus } from '../obd/readiness';
 import type { Dtc } from '../obd/dtc';
 import { IuprReport } from '../obd/iupr';
+import type { LifetimeUsage, UsageBand } from './lifetimeUsage';
 
 export interface InspectionInput {
   vinValid: boolean | null;
@@ -22,6 +26,8 @@ export interface InspectionInput {
   distanceSinceClearKm?: number | null;
   /** In-use performance ratios (Mode 09 08/0B), if the ECU answers. */
   iupr?: IuprReport | null;
+  /** Lifetime average-speed assessment (`assessLifetimeUsage`); omitted → no avg-speed check. */
+  lifetime?: LifetimeUsage | null;
 }
 
 export type CheckStatus = 'pass' | 'warn' | 'fail' | 'info';
@@ -39,6 +45,8 @@ export interface InspectionReport {
   verdict: Verdict;
   score: number; // 0–100
   checks: InspectionCheck[];
+  /** The lifetime average-speed assessment the checks were built from, if one was given. */
+  lifetime: LifetimeUsage | null;
 }
 
 const PENALTY: Record<CheckStatus, number> = { pass: 0, info: 0, warn: 12, fail: 30 };
@@ -46,6 +54,92 @@ const PENALTY: Record<CheckStatus, number> = { pass: 0, info: 0, warn: 12, fail:
 function notReadyCount(r: MonitorStatus): { notReady: number; supported: number } {
   const supported = r.monitors.filter((m) => m.supported);
   return { notReady: supported.filter((m) => !m.complete).length, supported: supported.length };
+}
+
+const BAND_TEXT: Record<UsageBand, string> = {
+  city: 'mostly city driving',
+  mixed: 'mixed driving',
+  highway: 'mostly long-distance driving',
+};
+
+const DISTANCE_SOURCE_TEXT = {
+  obfcm: 'lifetime distance (OBFCM)',
+  'odometer-pid': 'odometer (PID A6)',
+  dashboard: 'dashboard km you entered',
+} as const;
+
+const RUN_TIME_SOURCE_TEXT = { mode09: 'Mode 09', pid7f: 'PID 7F' } as const;
+
+const NO_LIFETIME = 'this car does not report lifetime engine hours';
+
+/** The `info` avg-speed check plus any tampering `warn`s for a lifetime assessment. */
+function lifetimeChecks(u: LifetimeUsage, diesel: boolean): InspectionCheck[] {
+  const checks: InspectionCheck[] = [];
+  const label = 'Lifetime average speed';
+  const km = (n: number) => `${Math.round(n)} km`;
+  const h = (n: number) => `${Math.round(n)} engine hours`;
+  if (u.kind === 'lifetime') {
+    const parts = [
+      `${Math.round(u.avgSpeedKmh)} km/h — ${BAND_TEXT[u.band]} (${km(u.distanceKm)} from the ${
+        DISTANCE_SOURCE_TEXT[u.distanceSource]
+      } over ${h(u.runTimeH)} from ${RUN_TIME_SOURCE_TEXT[u.runTimeSource]}).`,
+    ];
+    if (u.idleSharePct !== null) parts.push(`${Math.round(u.idleSharePct)}% of it idling.`);
+    if (u.lifetimeL100km !== null)
+      parts.push(`Lifetime consumption ${u.lifetimeL100km.toFixed(1)} L/100 km.`);
+    if (u.band === 'city' && diesel)
+      parts.push(
+        'Mostly-city use on a diesel wears the DPF and EGR — check the DPF soot load and regeneration history.',
+      );
+    if (u.experimental) parts.push('Experimental — decoded from Mode 09 data.');
+    checks.push({ id: 'avg-speed', label, status: 'info', detail: parts.join(' ') });
+  } else if (u.kind === 'implausible') {
+    checks.push({
+      id: 'avg-speed',
+      label,
+      status: 'info',
+      detail: `Values look implausible (${km(u.distanceKm)} over ${h(u.runTimeH)}) — no average shown.`,
+    });
+  } else if (u.kind === 'partial') {
+    const band = u.band ? `, ${BAND_TEXT[u.band]}` : '';
+    checks.push({
+      id: 'avg-speed',
+      label,
+      status: 'info',
+      detail: `Not available — ${NO_LIFETIME}; partial — only since codes were last cleared (${km(
+        u.distanceKm,
+      )} / ${Math.round(u.runTimeH)} h): ${Math.round(u.avgSpeedKmh)} km/h${band}.`,
+    });
+  } else {
+    checks.push({
+      id: 'avg-speed',
+      label,
+      status: 'info',
+      detail: `Not available — ${NO_LIFETIME}.`,
+    });
+  }
+
+  if (u.rollback) {
+    checks.push({
+      id: 'odometer',
+      label: 'Odometer cross-check',
+      status: 'warn',
+      detail: `Dashboard ${km(u.rollback.dashboardKm)} is lower than the engine ECU's ${km(
+        u.rollback.ecuKm,
+      )} — possible odometer rollback.`,
+    });
+  }
+  if (u.kind === 'lifetime' && u.lowAverage) {
+    checks.push({
+      id: 'low-average',
+      label: 'Very low average for its engine hours',
+      status: 'warn',
+      detail: `${Math.round(u.avgSpeedKmh)} km/h from the dashboard km over ${h(
+        u.runTimeH,
+      )} — extreme city use, or the odometer may have been rolled back.`,
+    });
+  }
+  return checks;
 }
 
 /** Assess a used-car snapshot. */
@@ -173,6 +267,11 @@ export function assessInspection(i: InspectionInput): InspectionReport {
     }
   }
 
+  // Lifetime average speed and the odometer cross-checks (plan 37).
+  if (i.lifetime) {
+    checks.push(...lifetimeChecks(i.lifetime, i.readiness?.ignition === 'compression'));
+  }
+
   // VIN read.
   if (i.vinValid === false) {
     checks.push({
@@ -190,5 +289,5 @@ export function assessInspection(i: InspectionInput): InspectionReport {
       ? 'caution'
       : 'pass';
 
-  return { verdict, score, checks };
+  return { verdict, score, checks, lifetime: i.lifetime ?? null };
 }

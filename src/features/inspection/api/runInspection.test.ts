@@ -7,6 +7,11 @@ import { bytesToString } from '@/shared/lib/bytes';
 import { runInspection } from './runInspection';
 
 const GOLF = 'golf-plus-2009-20tdi';
+const GOLF_PIDS = buildScenario(GOLF).supportedPids;
+/** `0917` payload after `49 17` from the Ross-Tech Golf 8 capture (lifetime 3969.3 km, 361.36 L). */
+const GOLF8_OBFCM = [0x01, 0, 0, 0x9a, 0xb1, 0, 0, 0x9b, 0x0d, 0, 0, 0x8b, 0xf9, 0, 0, 0x8d, 0x28];
+/** PID 7F data after `41 7F`: only total run time supported, 360000 s (100 h). */
+const PID_7F_100H = [0x01, 0x00, 0x05, 0x7e, 0x40, 0, 0, 0, 0, 0, 0, 0, 0];
 
 /** A connected simulated session, plus every command sent after connect. */
 async function sessionFor(
@@ -87,5 +92,67 @@ describe('runInspection', () => {
     const { session } = await sessionFor({ vinSupported: false });
     const report = await runInspection(createReadOnlySession(session), null);
     expect(report.checks.find((c) => c.id === 'vin')).toMatchObject({ status: 'info' });
+  });
+
+  it('reads the lifetime counters into a lifetime average speed', async () => {
+    const { session, sent } = await sessionFor({
+      obfcm: GOLF8_OBFCM,
+      supportedPids: [...GOLF_PIDS, '017F'],
+      pidBytes: { '017f': PID_7F_100H },
+    });
+    const report = await runInspection(createReadOnlySession(session), null);
+    expect(report.lifetime).toMatchObject({
+      kind: 'lifetime',
+      distanceSource: 'obfcm',
+      runTimeSource: 'pid7f',
+      experimental: true,
+    });
+    expect(report.lifetime?.kind === 'lifetime' && report.lifetime.avgSpeedKmh).toBeCloseTo(39.693);
+    expect(report.checks.find((c) => c.id === 'avg-speed')).toMatchObject({ status: 'info' });
+    expect(sent).toEqual(expect.arrayContaining(['0917', '017F', '01A6']));
+    // PID 4E is not in the Golf's supported set, so it is not asked for.
+    expect(sent).not.toContain('014E');
+  });
+
+  it('flags a dashboard km well below the distance the car reports', async () => {
+    const { session } = await sessionFor({ obfcm: GOLF8_OBFCM });
+    const report = await runInspection(createReadOnlySession(session), null, 1500);
+    expect(report.lifetime?.rollback).toEqual({ ecuKm: expect.closeTo(3969.3), dashboardKm: 1500 });
+    expect(report.checks.find((c) => c.id === 'odometer')).toMatchObject({ status: 'warn' });
+  });
+
+  it('reads PID 4E when supported, for the partial since-clear figure', async () => {
+    const { session, sent } = await sessionFor({
+      supportedPids: [...GOLF_PIDS, '014E'],
+      pidBytes: { '014e': [0x05, 0xdc] },
+    });
+    const report = await runInspection(createReadOnlySession(session), null);
+    expect(sent).toContain('014E');
+    // 1234 km (the simulator's PID 31) over 1500 min.
+    expect(report.lifetime).toMatchObject({
+      kind: 'partial',
+      distanceKm: 1234,
+      runTimeH: 25,
+      band: 'mixed',
+    });
+    expect(report.checks.find((c) => c.id === 'avg-speed')?.detail).toContain(
+      'partial — only since codes were last cleared (1234 km / 25 h): 49 km/h, mixed driving',
+    );
+  });
+
+  it('leaves every pre-existing check of the default Golf unchanged', async () => {
+    const { session } = await sessionFor();
+    const report = await runInspection(createReadOnlySession(session), null);
+    expect(report.lifetime).toEqual({ kind: 'unavailable', rollback: null });
+    expect(report.verdict).toBe('fail');
+    expect(report.score).toBe(40);
+    expect(report.checks.map((c) => [c.id, c.status])).toEqual([
+      ['mil', 'fail'],
+      ['stored', 'fail'],
+      ['readiness', 'pass'],
+      ['freeze', 'info'],
+      ['iupr', 'pass'],
+      ['avg-speed', 'info'],
+    ]);
   });
 });

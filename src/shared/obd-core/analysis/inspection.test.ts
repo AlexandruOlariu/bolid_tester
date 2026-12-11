@@ -1,6 +1,7 @@
 import { assessInspection } from './inspection';
 import type { MonitorStatus, Monitor } from '../obd/readiness';
 import type { Dtc } from '../obd/dtc';
+import type { LifetimeUsage } from './lifetimeUsage';
 
 function dtc(code: string): Dtc {
   return { code, description: code };
@@ -158,5 +159,174 @@ describe('IUPR checks', () => {
   it('adds no IUPR check when the ECU does not answer', () => {
     const r = assessInspection({ ...baseInput, iupr: null });
     expect(r.checks.find((c) => c.id === 'iupr')).toBeUndefined();
+  });
+});
+
+describe('lifetime average speed checks (plan 37)', () => {
+  const clean = {
+    vinValid: true,
+    readiness: readiness(false, [true, true, true, true, true]),
+    stored: [],
+    pending: [],
+    permanent: [],
+  };
+  const lifetime = (over: Partial<Extract<LifetimeUsage, { kind: 'lifetime' }>> = {}) =>
+    ({
+      kind: 'lifetime',
+      avgSpeedKmh: 42.4,
+      band: 'mixed',
+      distanceKm: 182000,
+      distanceSource: 'odometer-pid',
+      runTimeH: 4292.5,
+      runTimeSource: 'pid7f',
+      idleSharePct: null,
+      lifetimeL100km: null,
+      experimental: false,
+      rollback: null,
+      lowAverage: false,
+      ...over,
+    }) as LifetimeUsage;
+
+  it('adds only an info check when the car reports nothing new (score unchanged)', () => {
+    const r = assessInspection({ ...clean, lifetime: { kind: 'unavailable', rollback: null } });
+    expect(r.verdict).toBe('pass');
+    expect(r.score).toBe(100);
+    expect(r.checks.find((c) => c.id === 'avg-speed')).toMatchObject({
+      label: 'Lifetime average speed',
+      status: 'info',
+      detail: expect.stringContaining('this car does not report lifetime engine hours'),
+    });
+    expect(r.checks.some((c) => c.id === 'odometer' || c.id === 'low-average')).toBe(false);
+  });
+
+  it('adds no avg-speed check when no lifetime assessment was given', () => {
+    const r = assessInspection(clean);
+    expect(r.checks.some((c) => c.id === 'avg-speed')).toBe(false);
+    expect(r.lifetime).toBeNull();
+  });
+
+  it('carries the lifetime assessment on the report', () => {
+    const usage = lifetime();
+    expect(assessInspection({ ...clean, lifetime: usage }).lifetime).toBe(usage);
+  });
+
+  it('states the average, band and inputs for a lifetime figure', () => {
+    const r = assessInspection({ ...clean, lifetime: lifetime() });
+    const c = r.checks.find((c) => c.id === 'avg-speed');
+    expect(c?.status).toBe('info');
+    expect(c?.detail).toContain('42 km/h');
+    expect(c?.detail).toContain('mixed');
+    expect(c?.detail).toContain('182000 km');
+    expect(c?.detail).toContain('4293 engine hours');
+    expect(c?.detail).not.toMatch(/experimental/i);
+    expect(r.score).toBe(100);
+  });
+
+  it('labels a Mode 09 figure experimental', () => {
+    const r = assessInspection({
+      ...clean,
+      lifetime: lifetime({ distanceSource: 'obfcm', experimental: true }),
+    });
+    expect(r.checks.find((c) => c.id === 'avg-speed')?.detail).toMatch(/experimental/i);
+  });
+
+  it('adds the DPF/EGR wear note for a diesel used mostly in the city', () => {
+    const r = assessInspection({
+      ...clean,
+      lifetime: lifetime({ avgSpeedKmh: 22, band: 'city' }),
+    });
+    expect(r.checks.find((c) => c.id === 'avg-speed')?.detail).toContain('DPF');
+  });
+
+  it('adds no DPF note for a petrol car used mostly in the city', () => {
+    const r = assessInspection({
+      ...clean,
+      readiness: { ...clean.readiness, ignition: 'spark' },
+      lifetime: lifetime({ avgSpeedKmh: 22, band: 'city' }),
+    });
+    expect(r.checks.find((c) => c.id === 'avg-speed')?.detail).not.toContain('DPF');
+  });
+
+  it('warns on a possible odometer rollback (score 88)', () => {
+    const r = assessInspection({
+      ...clean,
+      lifetime: { kind: 'unavailable', rollback: { ecuKm: 245000, dashboardKm: 150000 } },
+    });
+    expect(r.verdict).toBe('caution');
+    expect(r.score).toBe(88);
+    const c = r.checks.find((c) => c.id === 'odometer');
+    expect(c).toMatchObject({ label: 'Odometer cross-check', status: 'warn' });
+    expect(c?.detail).toContain('150000 km');
+    expect(c?.detail).toContain('245000 km');
+    expect(c?.detail).toMatch(/rollback/i);
+  });
+
+  it('warns on a very low average with a dashboard-typed distance', () => {
+    const r = assessInspection({
+      ...clean,
+      lifetime: lifetime({
+        avgSpeedKmh: 11,
+        band: 'city',
+        distanceSource: 'dashboard',
+        lowAverage: true,
+      }),
+    });
+    expect(r.verdict).toBe('caution');
+    expect(r.checks.find((c) => c.id === 'low-average')).toMatchObject({
+      label: 'Very low average for its engine hours',
+      status: 'warn',
+    });
+    expect(r.checks.some((c) => c.id === 'odometer')).toBe(false);
+  });
+
+  it('says implausible instead of showing a number', () => {
+    const r = assessInspection({
+      ...clean,
+      lifetime: {
+        kind: 'implausible',
+        distanceKm: 3969,
+        runTimeH: 876.8,
+        avgSpeedKmh: 4.5,
+        rollback: null,
+      },
+    });
+    const c = r.checks.find((c) => c.id === 'avg-speed');
+    expect(c?.status).toBe('info');
+    expect(c?.detail).toMatch(/implausible/i);
+    expect(c?.detail).not.toContain('km/h');
+  });
+
+  it('labels a since-clear figure partial and bands it only with a long window', () => {
+    const long = assessInspection({
+      ...clean,
+      lifetime: {
+        kind: 'partial',
+        avgSpeedKmh: 70,
+        band: 'highway',
+        distanceKm: 1400,
+        runTimeH: 20,
+        rollback: null,
+      },
+    });
+    const longDetail = long.checks.find((c) => c.id === 'avg-speed')?.detail;
+    expect(longDetail).toContain('partial — only since codes were last cleared');
+    expect(longDetail).toContain('70 km/h');
+    expect(longDetail).toContain('long-distance');
+
+    const short = assessInspection({
+      ...clean,
+      lifetime: {
+        kind: 'partial',
+        avgSpeedKmh: 70,
+        band: null,
+        distanceKm: 140,
+        runTimeH: 2,
+        rollback: null,
+      },
+    });
+    const shortDetail = short.checks.find((c) => c.id === 'avg-speed')?.detail;
+    expect(shortDetail).toContain('partial — only since codes were last cleared');
+    expect(shortDetail).not.toMatch(/city|mixed|long-distance/);
+    expect(short.score).toBe(100);
   });
 });

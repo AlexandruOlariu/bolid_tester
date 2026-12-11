@@ -186,6 +186,7 @@ describe('simple mappers', () => {
       verdict: 'caution',
       score: 70,
       checks: [{ id: 'mil', label: 'MIL', status: 'warn', detail: 'on' }],
+      lifetime: null,
     };
     expect(inspectionFrom(insp, T)).toEqual({
       ts: T,
